@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open World · language in the city</title>
+<style>
+:root{--paper:#f6f1e4;--ink:#1b1b1d;--dim:#6b665c;--line:rgba(27,27,29,.18);--accent:#c2362b;--gold:#f2c230;--blue:#1f4fa8;--green:#2f7d3a;
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0e12;color:var(--ink);font:14px/1.45 var(--sans)}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;transition:filter .8s}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.10;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+body.sketching canvas#gl{filter:grayscale(1) contrast(1.4) brightness(1.15)!important}
+.card{background:var(--paper);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.22);border-radius:3px}
+#zone{position:fixed;left:14px;top:14px;width:min(320px,calc(100% - 28px));padding:12px 14px}
+#zone small,.eyebrow{font:600 11px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+#zone h2{margin:2px 0 4px;font:700 26px/1.1 var(--serif)}
+#zone .painter{margin:0 0 8px;font:italic 13px/1.35 var(--serif);color:var(--dim)}#zone .painter b{font-style:normal;color:var(--ink)}
+.mixh{margin:0 0 4px;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between}.mixh span{color:var(--dim);font-weight:500}
+.bar{display:grid;grid-template-columns:96px 1fr 62px;gap:8px;align-items:center;font-size:12px;margin:2px 0}
+.bar i{position:relative;height:9px;background:rgba(27,27,29,.08);border-radius:2px}
+.bar i::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--m);background:var(--c);border-radius:2px}
+.bar i::after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--t);width:2px;background:var(--ink)}
+.bar em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--dim);text-align:right}
+.bar[data-t=py]{--c:#3776ab}.bar[data-t="3js"]{--c:#1b1b1d}.bar[data-t=bl]{--c:#e87d0d}.bar[data-t=mc]{--c:#9b59d0}
+.themes{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px}.themes span{font-size:11px;border:1px solid var(--line);padding:1px 6px;border-radius:9px}
+#mini{position:fixed;right:14px;top:14px;width:240px;height:180px;border:3px solid var(--paper);box-shadow:0 6px 24px rgba(0,0,0,.3);border-radius:3px;background:#8a9a6a}
+#quest{position:fixed;left:14px;bottom:14px;max-width:min(520px,calc(100% - 28px));padding:10px 14px 10px 54px}
+#quest small{display:block;font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}#quest b{display:block;font:600 17px/1.25 var(--serif)}#quest i{color:var(--accent);font-style:normal;font-weight:600}
+#arrow{position:fixed;left:24px;bottom:30px;width:28px;height:28px;transition:transform .2s;z-index:2}
+#jbtn{position:fixed;right:14px;bottom:14px;padding:8px 12px;font:600 13px var(--sans)}
+#keys{position:fixed;right:14px;top:202px;width:240px;font-size:11px;color:#fff;text-shadow:0 1px 3px #000;opacity:.85}
+#dot{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,253,246,.9);box-shadow:0 0 0 1.5px rgba(0,0,0,.35);pointer-events:none}
+#label{position:fixed;left:0;top:0;pointer-events:auto;min-width:150px;text-align:center;padding:10px 16px 12px;opacity:0;transition:opacity .25s;z-index:3}
+#label.on{opacity:1}#label .w{font:700 30px/1.1 var(--serif);display:block;padding-bottom:4px;position:relative;z-index:0}
+#label .w::after{content:"";position:absolute;left:10%;right:10%;bottom:-2px;height:4px;border-radius:3px;background:var(--g,#999)}
+#label[data-g=m]{--g:var(--blue)}#label[data-g=f]{--g:var(--accent)}#label[data-g=n]{--g:var(--green)}
+#label.brush .w::before{content:"";position:absolute;left:-6%;right:-6%;bottom:-16px;height:44px;background:var(--brush) var(--bx,0) var(--by,0)/600% 600% no-repeat;opacity:.55;z-index:-1}
+#label .c{display:block;font:600 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:10px}
+#label .k{display:block;font-size:12px;color:var(--dim)}#label .say{all:unset;cursor:pointer;position:absolute;right:6px;top:4px;font-size:15px}
+#riddle{position:fixed;left:50%;top:14px;transform:translateX(-50%);padding:10px 18px;text-align:center;min-width:260px}#riddle h3{margin:0;font:700 15px var(--serif)}#riddle .word{font:700 26px var(--serif);color:var(--accent)}#riddle .hint{margin:0;font-size:12px;color:var(--dim)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,10px);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:3px;opacity:0;transition:.25s;pointer-events:none;font-weight:600}#toast.on{opacity:1;transform:translate(-50%,0)}
+.panel{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,10,14,.45);z-index:10}
+.panel .card{width:min(760px,calc(100% - 24px));max-height:calc(100% - 40px);overflow:auto;padding:22px 26px;position:relative}
+.panel h1{margin:2px 0;font:700 40px/1.05 var(--serif)}.panel h2{margin:2px 0;font:700 28px/1.1 var(--serif)}.panel h3{margin:18px 0 6px;font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.panel .sub{margin:2px 0 12px;color:var(--dim);font:italic 15px var(--serif)}
+.panel section{border-top:1px solid var(--line);margin-top:10px}.panel p{margin:6px 0}
+.panel button,.btn{font:600 13px var(--sans);border:1px solid var(--ink);background:transparent;color:var(--ink);padding:5px 10px;border-radius:2px;cursor:pointer;margin:2px 4px 2px 0}
+.panel button:hover{background:var(--ink);color:var(--paper)}
+.panel .x{position:absolute;right:12px;top:10px;border:none;font-size:22px}
+.words{display:flex;flex-wrap:wrap;gap:4px}.words button{font:600 15px var(--serif);border-color:var(--line)}
+.opts button.yes{background:var(--green);border-color:var(--green);color:#fff}.opts button.no{background:var(--accent);border-color:var(--accent);color:#fff;text-decoration:line-through}
+.panel textarea{width:100%;min-height:90px;font:15px var(--serif);border:1px solid var(--line);background:#fffdf6;padding:8px}
+details summary{cursor:pointer;color:var(--dim);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}.grid label{display:grid;gap:4px;font:600 12px var(--sans)}
+select{font:14px var(--sans);padding:6px;border:1px solid var(--line);background:#fffdf6}
+fieldset{border:none;border-top:1px solid var(--line);margin:8px 0 0;padding:8px 0 0;display:flex;flex-wrap:wrap;gap:4px}
+legend{font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding-right:8px}legend button{font-size:11px!important;padding:1px 6px!important}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);padding:3px 8px;border-radius:12px;font-size:12px;cursor:pointer;background:#fffdf6}
+.chip input{margin:0}.keys{font-size:12px;color:var(--dim)}
+.go{font-size:16px!important;padding:10px 18px!important;background:var(--ink)!important;color:var(--paper)!important;margin-top:10px!important}
+#sketch .card{background:rgba(255,253,246,.55);backdrop-filter:blur(1px)}#sketch canvas{width:100%;aspect-ratio:4/3;background:rgba(255,253,246,.35);border:1px dashed var(--ink);touch-action:none;cursor:crosshair}
+#sketch .prompt{font:700 20px var(--serif);margin:0 0 6px}#sketch .tools{display:flex;gap:8px;align-items:center;margin-top:6px}
+.sketches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.sketches figure{margin:0}.sketches img{width:100%;border:1px solid var(--line)}.sketches figcaption{font-size:11px;color:var(--dim)}
+#loading,#resume{position:fixed;left:50%;top:58%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:3px;font:600 15px var(--serif);cursor:pointer;z-index:4}
+[hidden]{display:none!important}
+@media (max-width:700px){#mini,#keys{display:none}#zone{width:calc(100% - 28px)}#zone .bar{grid-template-columns:80px 1fr 56px}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="dot"></div>
+<div id="zone" class="card"></div>
+<canvas id="mini" width="320" height="240"></canvas>
+<div id="keys"></div>
+<svg id="arrow" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 L24 24 L14 18 L4 24 Z" fill="#c2362b" stroke="#1b1b1d" stroke-width="1.2"/></svg>
+<div id="quest" class="card"></div>
+<button id="jbtn" class="card btn" onclick="LEARN.openJournal()">📓 <span id="jcount">0</span></button>
+<div id="label" class="card"><button class="say" title="Listen">🔊</button><span class="w"></span><span class="c"></span><span class="k"></span></div>
+<div id="riddle" class="card" hidden><h3></h3><div class="word"></div><p class="hint"></p></div>
+<div id="toast"></div>
+<div id="loading" hidden></div><div id="resume" hidden></div>
+<div id="setup" class="panel" hidden><div class="card body"></div></div>
+<div id="station" class="panel" hidden><div class="card"><button class="x" data-close>×</button><div class="body"></div></div></div>
+<div id="journal" class="panel" hidden><div class="card"><button class="x" data-close>×</button><div class="body"></div></div></div>
+<div id="sketch" class="panel" hidden><div class="card"><button class="x" data-close>×</button><p class="prompt"></p><canvas width="800" height="600"></canvas>
+  <div class="tools"><input type="color" value="#1b1b1d"><input type="range" min="1" max="18" value="4"><button data-act="clear">⌫</button><button data-act="save">✓</button></div></div></div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/pf-movement.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/world.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

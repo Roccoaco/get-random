@@ -1,0 +1,15 @@
+{
+ "size": 192,
+ "cols": 6,
+ "frames": 36,
+ "fps": 12,
+ "sheets": {
+  "kandinsky": "kandinsky.jpg",
+  "mondrian": "mondrian.jpg",
+  "vangogh": "vangogh.jpg",
+  "monet": "monet.jpg",
+  "miro": "miro.jpg",
+  "matisse": "matisse.jpg",
+  "brush": "brush.png"
+ }
+}
