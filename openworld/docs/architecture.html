@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open World architecture</title>
+<meta name="claude:search" content="Architecture of a walkable open-world city for learning Italian, French, Spanish and German, built from four workbooks. A Mondrian-style site plan shows fifteen zones coloured by how much of each was built with Python, Three.js, Blender and Motion Canvas, followed by the build pipeline, the learning loop, cities and painter styles. Reads like an architect's site plan and design brief.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical design brief, read by the team that builds it
+   IDEA a Mondrian site plan: the world as a ruled composition of zones in primary colours
+   PICTURE the site plan itself, every zone filled with its built tool mix
+   COLOUR canvas white, black rules, red Three.js, blue Python, yellow Blender, grey Motion Canvas
+   TYPE Archivo 800 for titles, Archivo for text
+   LAYOUT title and finding across the top, the plan full width beneath; then ruled sections */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ea,#141412);--ink:light-dark(#111,#eceae3);--mute:light-dark(#5b5850,#a8a499);--panel:light-dark(#fff,#1d1c19);--rule:light-dark(#111,#d8d5cc);--line:light-dark(#d9d4c7,#36342f);--py:#1d4ea3;--js:#cf1f2e;--bl:#f0bd1e;--mc:light-dark(#8c8a84,#6f6d67);--sea:light-dark(#bcd6ea,#20384c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:18px;letter-spacing:0}
+p{max-width:68ch;margin:0 0 1em}
+.lede{font-size:17px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:24px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:0;border:3px solid var(--rule)}
+.figs div{padding:10px 12px;border-right:3px solid var(--rule)}
+.figs div:last-child{border-right:0}
+.figs b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1}
+.figs span{font-size:13px;color:var(--mute)}
+.plan{border:4px solid var(--rule);background:var(--panel)}
+.fig{position:relative;min-height:340px;aspect-ratio:4/3;max-height:760px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 14px;border-top:4px solid var(--rule);font-size:14px}
+.legend i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1.5px solid var(--rule)}
+nav.scroll{display:flex;gap:6px 18px;overflow-x:auto;padding:12px max(5vw,16px);border-block:3px solid var(--rule);font-weight:600;white-space:nowrap;background:var(--panel)}
+nav a{color:var(--ink);text-decoration:none;padding:10px 0}
+nav a:hover,nav a:focus-visible{text-decoration:underline;outline-offset:2px}
+section+section{border-top:3px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{border-bottom:3px solid var(--rule);font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mix{display:flex;height:16px;border:1.5px solid var(--rule);min-width:140px}
+.mix span{display:block;height:100%}
+.mix.t{height:7px;margin-top:3px;border-width:1px;opacity:.75}
+.sw{display:inline-block;width:22px;height:22px;border:1.5px solid var(--rule);vertical-align:middle;margin-right:2px}
+.diagram{overflow-x:auto;border:3px solid var(--rule);background:var(--panel);padding:8px}
+.diagram svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:80ch}
+ol.loop{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--rule)}
+@media(max-width:900px){ol.loop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){ol.loop{grid-template-columns:minmax(0,1fr)}}
+ol.loop li{padding:14px 16px;border-right:3px solid var(--rule);border-bottom:3px solid var(--rule);background:var(--panel)}
+ol.loop b{display:block;font-size:17px;margin-bottom:4px}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--panel);border:3px solid var(--rule);padding:14px;margin:0 0 12px}
+.copy{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:3px solid var(--rule);background:var(--bl);color:#111;cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--js);outline-offset:2px}
+.note{font-size:14px;color:var(--mute)}
+footer{font-size:14px;color:var(--mute)}
+svg text{paint-order:stroke;stroke:var(--panel);stroke-width:3px;stroke-linejoin:round}
+html{scroll-padding-top:72px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+@media(max-width:800px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}.figs div{border-right:0;border-bottom:3px solid var(--rule)}.fig{aspect-ratio:1/1}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<h1>Open World: one walkable city, four workbooks, four toolchains</h1>
+<p class="lede">The workbooks become a city a student walks through. Every object is a word that shows its name and speaks it, and every theme of <i>Italiano da usare</i> and its sister books becomes a station somewhere on the map. Each zone is built mostly by one tool. The composer measures what actually got built, so the plan below shows real shares, not intentions.</p>
+</div>
+<div class="figs" id="figs"></div>
+</div>
+<figure class="plan">
+<div class="fig"><svg id="map" role="img" aria-label="Site plan of the open world: fifteen zones, each filled with stripes for the share built by Python, Three.js, Blender and Motion Canvas"></svg></div>
+<div class="legend"><span><i style="background:var(--py)"></i>Python: layout, stations, riddles, signs</span><span><i style="background:var(--js)"></i>Three.js: water, grass, trains, orbits</span><span><i style="background:var(--bl)"></i>Blender: props and furniture</span><span><i style="background:var(--mc)"></i>Motion Canvas: animated paintings</span></div>
+</figure>
+<p class="note" style="margin-top:10px">Stripe width is the measured share of build weight in that zone. The sea runs along the south, the river crosses east to west, and buildings with interiors are outlined twice.</p>
+</div>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#pipeline">Pipeline</a><a href="#mix">Tool mix</a><a href="#loop">Learning loop</a><a href="#curriculum">Curriculum</a><a href="#cities">Cities</a><a href="#painters">Painters</a><a href="#run">Build and run</a></nav>
+
+<section class="band" id="pipeline"><div class="wrap">
+<h2>Four toolchains write files; one runtime reads them</h2>
+<p>No tool talks to another at runtime. Python, Blender and Motion Canvas each write data or assets into <code>openworld/</code>. The browser runtime loads those files and builds everything else live in Three.js on top of the Painted Front foundation: its walker, colliders, traffic, crowd and flock.</p>
+<figure class="diagram">
+<svg viewBox="0 0 1000 440" role="img" aria-label="Build pipeline: four workbook PDFs and the foundation zip feed Python, Blender and Motion Canvas, which write curriculum.json, world.json, props.json, foundation.json and sprite sheets, which the Three.js runtime loads">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Archivo,sans-serif" font-size="13" fill="currentColor">
+<text x="20" y="28" font-weight="800" font-size="14">Sources</text><text x="270" y="28" font-weight="800" font-size="14">Build tools</text><text x="540" y="28" font-weight="800" font-size="14">Files</text><text x="790" y="28" font-weight="800" font-size="14">Browser</text>
+<g fill="none" stroke="currentColor" stroke-width="2.5">
+<rect x="20" y="50" width="170" height="150"/><rect x="20" y="250" width="170" height="80"/>
+<rect x="270" y="50" width="190" height="110" style="fill:var(--py);fill-opacity:.16"/><rect x="270" y="180" width="190" height="70" style="fill:var(--bl);fill-opacity:.3"/><rect x="270" y="270" width="190" height="70" style="fill:var(--mc);fill-opacity:.25"/>
+<rect x="540" y="50" width="180" height="44"/><rect x="540" y="110" width="180" height="44"/><rect x="540" y="180" width="180" height="70"/><rect x="540" y="270" width="180" height="70"/>
+<rect x="790" y="50" width="190" height="290" style="fill:var(--js);fill-opacity:.12"/><rect x="790" y="370" width="190" height="52"/>
+</g>
+<text x="32" y="76" font-weight="600">Four workbooks (PDF)</text><text x="32" y="98">Italiano da usare</text><text x="32" y="118">Français en pratique</text><text x="32" y="138">Español para usar</text><text x="32" y="158">Deutsch im Alltag</text><text x="32" y="182" fill-opacity=".7">18 themes × 3 levels</text>
+<text x="32" y="276" font-weight="600">Painted Front zip</text><text x="32" y="298">movement + 45 props</text><text x="32" y="318">Three.js r128</text>
+<text x="282" y="76" font-weight="600">Python</text><text x="282" y="98">curriculum.py · lexicon.py</text><text x="282" y="118">composer.py (allocator)</text><text x="282" y="138">foundation_props.py</text>
+<text x="282" y="206" font-weight="600">Blender (bpy)</text><text x="282" y="228">build_props.py, 13 props</text>
+<text x="282" y="296" font-weight="600">Motion Canvas</text><text x="282" y="318">7 scenes → sprite sheets</text>
+<text x="552" y="77">curriculum.json</text><text x="552" y="137">world.json</text>
+<text x="552" y="206">props.json</text><text x="552" y="228">foundation.json</text>
+<text x="552" y="296">6×6 frame sheets</text><text x="552" y="318">12 fps, 3 s loops</text>
+<text x="802" y="76" font-weight="600">Three.js runtime</text><text x="802" y="100">world.js: zones, sea,</text><text x="802" y="120">river, grass, trains</text><text x="802" y="150">learn.js: labels, voice,</text><text x="802" y="170">stations, riddles,</text><text x="802" y="190">quests, journal</text><text x="802" y="220">main.js: settings, HUD,</text><text x="802" y="240">minimap, painter lens</text><text x="802" y="270">pf-movement.js: walker,</text><text x="802" y="290">colliders, crowd, flock</text>
+<text x="802" y="394" font-weight="600">Web Speech API</text><text x="802" y="412">speak · listen</text>
+<g fill="none" stroke="currentColor" stroke-width="1.8" marker-end="url(#ar)">
+<path d="M190 120H266"/><path d="M190 290H230V140H266"/><path d="M190 300H266"/><path d="M190 280H232V215H266"/>
+<path d="M460 72H536"/><path d="M460 120H500V132H536"/><path d="M460 140H500V228H536"/><path d="M460 215H536"/><path d="M460 305H536"/>
+<path d="M720 72H786"/><path d="M720 132H786"/><path d="M720 215H786"/><path d="M720 305H786"/><path d="M885 340V366"/>
+</g>
+<text x="472" y="62" font-size="12">writes</text><text x="730" y="62" font-size="12">fetch</text><text x="893" y="358" font-size="12">calls</text>
+</g></svg>
+<figcaption>Python owns the data path; Blender and Motion Canvas only produce assets. Python's composer reads the asset lists so it can place props it did not build.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="mix"><div class="wrap">
+<h2>Every zone lands within six points of its target mix</h2>
+<div class="two">
+<div>
+<p>Each zone has a recipe, such as the restaurant's 70% Python, 15% Blender, 10% Three.js and 5% Motion Canvas, and a budget of weighted build units. Every unit is credited to the tool that authored it. The allocator fills Blender, Three.js and Motion Canvas first, then gives the rest of the budget to Python, which places stations, riddles and labels against the props already placed.</p>
+</div>
+<div>
+<p>At runtime, <code>OW.count()</code> adds up the weight that was really built, per tool. The zone card in the game shows target against built as two bars, so a mix that drifts is visible while you play. The integration test fails if any zone is more than 12 points off.</p>
+</div>
+</div>
+<div class="scroll"><table class="stack" id="mixt"><thead><tr><th>Zone</th><th>Painter</th><th>Built mix (target below)</th><th class="n">Python</th><th class="n">Three.js</th><th class="n">Blender</th><th class="n">Motion C.</th><th class="n">Words</th><th class="n">Units</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="loop"><div class="wrap">
+<h2>The loop: see a thing, hear it, say it, use it</h2>
+<ol class="loop">
+<li><b>Walk</b>WASD or touch. The walker and colliders come from the foundation, so streets, stairs and doors behave as they do there.</li>
+<li><b>Notice</b>The nearest object in view raises a temporary label with the word and its article, spoken aloud when auto-speak is on. Line of sight is checked, so walls hide labels.</li>
+<li><b>Hear and say</b>E keeps the word in the journal, then repeats it in the city's voice (it-IT, fr-FR, es-ES, de-DE, de-CH, de-AT). R listens to you say it; without speech recognition, you type it.</li>
+<li><b>Study</b>E at a station opens a workbook unit in five sections: words, reading, practice, task, then review or culture. Gaps such as "(a / b)" become cloze choices.</li>
+<li><b>Solve</b>Riddles ask you to listen and find, or find and say. Direction quests use the city's own phrases for turn, straight on and arrival.</li>
+<li><b>Keep</b>K opens a sketch pad for drawing what you saw, J the journal of kept words, N the next quest, M the minimap. Progress, settings and seen words stay in the browser.</li>
+</ol>
+<p style="margin-top:20px">Filters work on the setup screen and from the URL: <code>?city=basel&amp;lang=de&amp;level=2&amp;focus=grammar</code>. The level picks primary, lower or upper secondary units. The focus (words, grammar, culture or reading) changes the order of station sections and which riddles appear. Unfamiliar places are the challenge: a quest names a destination in the target language only.</p>
+</div></section>
+
+<section class="band" id="curriculum"><div class="wrap">
+<h2>Eighteen themes, each with a home on the map</h2>
+<p id="cline"></p>
+<div class="scroll"><table class="stack" id="tht"><thead><tr><th class="n">No.</th><th>Theme (Italiano da usare)</th><th>Where it lives</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="cities"><div class="wrap">
+<h2>Six cities share one plan and change its words</h2>
+<p>The layout stays the same so a student can compare languages place by place. The city sets the language, the voice, the names of the river, beach and station, the landmark on the hill and the dish on the restaurant's menu. Basel and Vienna keep German but switch to Swiss and Austrian voices.</p>
+<div class="scroll"><table class="stack" id="ct"><thead><tr><th>City</th><th>Voice</th><th>River</th><th>Beach</th><th>Station</th><th>Landmark</th><th>Dish</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="painters"><div class="wrap">
+<h2>Nine painters set the light, not the layout</h2>
+<p>A painter is a palette for walls, roofs, ground and accents, a sky and fog colour, and a CSS filter laid over the canvas as a lens. Flat shading marks the more geometric painters. Each zone takes one painter, and the Motion Canvas sheets in the museum and on the walls paint in five of their styles.</p>
+<div class="scroll"><table class="stack" id="pt"><thead><tr><th>Painter</th><th>Palette</th><th>Lens filter</th><th>Shading</th><th>Zones</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="run"><div class="wrap">
+<h2>Build and run</h2>
+<div class="two">
+<div>
+<pre id="cmd">sh openworld/build.sh Italiano_da_usare_Tre_ordini.pdf Francais_en_pratique.pdf \
+  Espanol_para_usar.pdf Deutsch_im_Alltag.pdf \
+  --foundation painted-front-foundation/foundation/dist/body.html
+node openworld/tests/world-check.mjs</pre>
+<button class="copy" id="cp" type="button">Copy commands</button>
+</div>
+<div>
+<p>Each step is skipped with a message when its tool is missing, so the city still builds from Python alone using the committed assets. The test serves the folder itself, walks into the beach and the hill, checks that a table is labelled <i>il tavolo</i>, opens a station with a cloze, and checks every zone's mix.</p>
+<p class="note">Code is on the branch <code>claude/vigilant-fermi-6yh6qk</code> under <code>openworld/</code>. The figures on this page are read from the committed <code>world.json</code>.</p>
+</div>
+</div>
+</div></section>
+<footer class="band"><div class="wrap">Open World architecture · design brief for the walkable language city</div></footer>
+<script>
+{
+const D={"bounds":{"x0":-320,"x1":320,"z0":-240,"z1":240},"seaZ":205,"zones":[{"id":"bosco","group":"nature","rect":[-320,-240,-150,-95],"name":{"it":"il bosco","fr":"la forêt","es":"el bosque","de":"der Wald"},"painter":"vangogh","themes":[13,12],"target":{"bl":55,"3js":30,"py":10,"mc":5},"measured":{"py":10.0,"3js":31.3,"bl":55.3,"mc":3.3},"weight":150,"indoor":false,"nw":12,"nu":99},{"id":"parco","group":"nature","rect":[-320,-85,-165,5],"name":{"it":"il parco","fr":"le parc","es":"el parque","de":"der Park"},"painter":"monet","themes":[13,14,3],"target":{"py":50,"bl":30,"3js":15,"mc":5},"measured":{"py":50.0,"3js":14.5,"bl":31.6,"mc":3.9},"weight":76,"indoor":false,"nw":15,"nu":45},{"id":"spiaggia","group":"nature","rect":[-320,165,320,240],"name":{"it":"la spiaggia","fr":"la plage","es":"la playa","de":"der Strand"},"painter":"matisse","themes":[12,9],"target":{"3js":60,"bl":20,"py":15,"mc":5},"measured":{"py":18.2,"3js":54.5,"bl":23.4,"mc":3.9},"weight":77,"indoor":false,"nw":13,"nu":31},{"id":"collina","group":"city","rect":[120,-240,320,-112],"name":{"it":"la collina","fr":"la colline","es":"la colina","de":"der Hügel"},"painter":"picasso","themes":[12,11,13],"target":{"3js":50,"py":30,"bl":15,"mc":5},"measured":{"py":31.4,"3js":50.0,"bl":15.7,"mc":2.9},"weight":70,"indoor":false,"nw":11,"nu":23},{"id":"fiume","group":"city","rect":[-320,8,320,36],"name":{"it":"il fiume","fr":"le fleuve","es":"el río","de":"der Fluss"},"painter":"manet","themes":[11,13],"target":{"3js":55,"bl":25,"py":15,"mc":5},"measured":{"py":18.8,"3js":50.0,"bl":28.1,"mc":3.1},"weight":64,"indoor":false,"nw":5,"nu":28},{"id":"piazza","group":"city","rect":[-60,-75,60,0],"name":{"it":"la piazza","fr":"la place","es":"la plaza","de":"der Platz"},"painter":"mondrian","themes":[1,2,3,17],"target":{"py":40,"bl":30,"3js":20,"mc":10},"measured":{"py":38.7,"3js":23.7,"bl":29.0,"mc":8.6},"weight":93,"indoor":false,"nw":17,"nu":45},{"id":"stazione","group":"city","rect":[40,48,310,150],"name":{"it":"la stazione","fr":"la gare","es":"la estación","de":"der Bahnhof"},"painter":"dali","themes":[11,6,12],"target":{"bl":45,"3js":30,"py":20,"mc":5},"measured":{"py":23.1,"3js":30.8,"bl":44.0,"mc":2.2},"weight":91,"indoor":false,"nw":16,"nu":49},{"id":"servizi","group":"city","rect":[175,-100,310,-5],"name":{"it":"il municipio e la farmacia","fr":"la mairie et la pharmacie","es":"el ayuntamiento y la farmacia","de":"das Rathaus und die Apotheke"},"painter":"picasso","themes":[18,9,15],"target":{"py":55,"bl":20,"3js":15,"mc":10},"measured":{"py":55.7,"3js":16.4,"bl":19.7,"mc":8.2},"weight":61,"indoor":true,"nw":13,"nu":29},{"id":"scuola","group":"city","rect":[-60,-205,15,-125],"name":{"it":"la scuola","fr":"l'école","es":"la escuela","de":"die Schule"},"painter":"kandinsky","themes":[5,6,16],"target":{"py":50,"3js":20,"bl":20,"mc":10},"measured":{"py":51.9,"3js":20.8,"bl":20.8,"mc":6.5},"weight":77,"indoor":true,"nw":13,"nu":46},{"id":"casa","group":"city","rect":[25,-205,105,-125],"name":{"it":"la casa","fr":"la maison","es":"la casa","de":"das Haus"},"painter":"matisse","themes":[7,3],"target":{"py":45,"bl":35,"3js":15,"mc":5},"measured":{"py":46.0,"3js":16.0,"bl":32.0,"mc":6.0},"weight":50,"indoor":true,"nw":15,"nu":28},{"id":"ristorante","group":"culture","rect":[-152,52,-104,104],"name":{"it":"il ristorante","fr":"le restaurant","es":"el restaurante","de":"das Restaurant"},"painter":"manet","themes":[8],"target":{"py":70,"bl":15,"3js":10,"mc":5},"measured":{"py":66.0,"3js":11.3,"bl":17.5,"mc":5.2},"weight":97,"indoor":true,"nw":28,"nu":50},{"id":"mercato","group":"culture","rect":[-300,48,-175,135],"name":{"it":"il mercato","fr":"le marché","es":"el mercado","de":"der Markt"},"painter":"vangogh","themes":[8,10,4],"target":{"bl":45,"py":35,"3js":10,"mc":10},"measured":{"py":39.3,"3js":10.3,"bl":43.6,"mc":6.8},"weight":117,"indoor":false,"nw":13,"nu":94},{"id":"supermercato","group":"culture","rect":[-75,50,25,125],"name":{"it":"il supermercato","fr":"le supermarché","es":"el supermercado","de":"der Supermarkt"},"painter":"mondrian","themes":[8,10,4],"target":{"py":60,"bl":30,"3js":5,"mc":5},"measured":{"py":61.4,"3js":4.5,"bl":30.7,"mc":3.4},"weight":88,"indoor":true,"nw":10,"nu":56},{"id":"museo_arte","group":"culture","rect":[70,-95,160,-20],"name":{"it":"il museo d'arte","fr":"le musée d'art","es":"el museo de arte","de":"das Kunstmuseum"},"painter":"kandinsky","themes":[14,17,2],"target":{"mc":55,"3js":20,"bl":15,"py":10},"measured":{"py":9.9,"3js":23.5,"bl":12.3,"mc":54.3},"weight":81,"indoor":true,"nw":8,"nu":30},{"id":"museo_scienza","group":"culture","rect":[-150,-85,-75,-15],"name":{"it":"il museo della scienza","fr":"le musée des sciences","es":"el museo de la ciencia","de":"das Wissenschaftsmuseum"},"painter":"miro","themes":[15,16,4],"target":{"3js":60,"mc":15,"py":15,"bl":10},"measured":{"py":15.7,"3js":60.0,"bl":8.6,"mc":15.7},"weight":70,"indoor":true,"nw":10,"nu":18}],"cities":{"milano":{"name":"Milano","lang":"it","voice":"it-IT","river":"Naviglio Grande","beach":"Idroscalo","station":"Milano Centrale","landmark":"spires","dish":"risotto","note":"Duomo-like spires on the hill; trams; the Navigli for the river"},"paris":{"name":"Paris","lang":"fr","voice":"fr-FR","river":"la Seine","beach":"Paris Plages","station":"Gare de Lyon","landmark":"lattice","dish":"croissant","note":"a lattice tower on the hill; quays and bouquinistes on the river"},"berlin":{"name":"Berlin","lang":"de","voice":"de-DE","river":"die Spree","beach":"Wannsee","station":"Berlin Hauptbahnhof","landmark":"needle","dish":"pretzel","note":"a TV-tower sphere on a needle; S-Bahn on the viaduct"},"barcelona":{"name":"Barcelona","lang":"es","voice":"es-ES","river":"el Besòs","beach":"la Barceloneta","station":"Barcelona Sants","landmark":"basilica","dish":"paella","note":"a cluster of tall basilica spires; the sea front for the beach"},"basel":{"name":"Basel","lang":"de","voice":"de-CH","river":"der Rhein","beach":"Rheinbad","station":"Basel SBB","landmark":"minster","dish":"laeckerli","note":"twin red minster towers; reaction ferries on the Rhine; three languages at the border"},"wien":{"name":"Wien","lang":"de","voice":"de-AT","river":"die Donau","beach":"Donauinsel","station":"Wien Hauptbahnhof","landmark":"wheel","dish":"sachertorte","note":"a giant Ferris wheel on the hill; coffee houses for the restaurant"}},"themes":{"1":"Saluti, nomi, lingue, paesi e nazionalità","2":"Aspetto, carattere, emozioni e talenti","3":"Famiglia, amicizia e relazioni","4":"Numeri, colori, forme e oggetti","5":"Scuola, materie, voti e convivenza","6":"Routine, giorni, orari e calendario","7":"Casa, stanze e tecnologia domestica","8":"Cibo, bevande, mensa e ristorante","9":"Corpo, salute e benessere","10":"Vestiti, acquisti e denaro","11":"Città, direzioni e trasporti","12":"Meteo, stagioni, viaggi e vacanze","13":"Animali, natura, ambiente ed ecoturismo","14":"Sport, giochi, hobby, arte e musica","15":"Tecnologia, media e vita digitale","16":"Professioni, studio e progetti futuri","17":"Feste, cultura e comunità","18":"Servizi, abitare e solidarietà"},"books":{"fr":"Le Français En Pratique","de":"Deutsch Im Alltag","es":"Español Para Usar","it":"Italiano Da Usare"},"units":{"fr":54,"de":54,"es":54,"it":54},"lex":112,"painters":{"monet":{"accent":"#e7a9c0","wall":"#d9cbe0","roof":"#8fa9c7","ground":"#8fb07d","css":"saturate(.9) brightness(1.05) contrast(.95)","flat":false},"manet":{"accent":"#e6e3dc","wall":"#e9e2d0","roof":"#2b2f36","ground":"#6f8a5a","css":"contrast(1.18) saturate(.9) brightness(.97)","flat":false},"miro":{"accent":"#c8202a","wall":"#ece4cf","roof":"#1b3c8c","ground":"#a7b77a","css":"saturate(1.2) contrast(1.05)","flat":false},"dali":{"accent":"#3a6fb0","wall":"#e8c99a","roof":"#c46a3a","ground":"#c9a46a","css":"contrast(1.12) saturate(1.1) sepia(.12)","flat":false},"picasso":{"accent":"#3f5f7f","wall":"#c9b79a","roof":"#8a7a6a","ground":"#9a9a6a","css":"contrast(1.15) saturate(.85)","flat":true},"kandinsky":{"accent":"#c2362b","wall":"#efe6cf","roof":"#1d3a8a","ground":"#9bb07a","css":"saturate(1.25) contrast(1.05) hue-rotate(-6deg)","flat":false},"mondrian":{"accent":"#c8102e","wall":"#f4f1e8","roof":"#111111","ground":"#9fae8a","css":"saturate(1.3) contrast(1.15)","flat":true},"matisse":{"accent":"#e2674a","wall":"#f0e9da","roof":"#e2674a","ground":"#7fae6a","css":"saturate(1.4) contrast(1.05)","flat":true},"vangogh":{"accent":"#f6d55c","wall":"#f2d27a","roof":"#1f5a8a","ground":"#5f8a3a","css":"saturate(1.35) contrast(1.1)","flat":false}}};
+const T=['py','js','bl','mc'],K={py:'py',js:'3js',bl:'bl',mc:'mc'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const Z=D.zones;
+const EN={bosco:'forest',parco:'park',spiaggia:'beach',collina:'hill',fiume:'river',piazza:'square',stazione:'station',servizi:'town hall, pharmacy',scuola:'school',casa:'house',ristorante:'restaurant',mercato:'market',supermercato:'supermarket',museo_arte:'art museum',museo_scienza:'science museum'};
+const nUnits=Object.values(D.units).reduce((a,b)=>a+b,0);
+document.getElementById('figs').innerHTML=[[Z.length,'zones'],[Object.keys(D.cities).length,'cities'],[nUnits,'workbook units'],[D.lex,'words in 4 languages']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+const s=document.getElementById('map');
+const draw=()=>{
+const W=s.clientWidth,H=s.clientHeight,b=D.bounds,p=8;
+const sx=(W-2*p)/(b.x1-b.x0),sz=(H-2*p)/(b.z1-b.z0);
+const X=x=>p+(x-b.x0)*sx,Y=z=>p+(z-b.z0)*sz;
+let o=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--panel)"/>`;
+o+=`<rect x="${X(b.x0)}" y="${Y(D.seaZ)}" width="${X(b.x1)-X(b.x0)}" height="${Y(b.z1)-Y(D.seaZ)}" fill="var(--sea)"/>`;
+const order=[...Z].sort((a,c)=>(c.rect[2]-c.rect[0])*(c.rect[3]-c.rect[1])-(a.rect[2]-a.rect[0])*(a.rect[3]-a.rect[1]));
+const labels=[];
+for(const z of order){
+const[x0,z0,x1,z1]=z.rect,x=X(x0),y=Y(z0),w=X(x1)-x,h=Y(z1)-y;
+let cx=x;
+for(const t of T){const v=z.measured[K[t]]||0,ww=w*v/100;o+=`<rect x="${cx}" y="${y}" width="${ww}" height="${h}" fill="var(--${t})" fill-opacity="${z.id==='fiume'?.55:.9}"/>`;cx+=ww}
+o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(--rule)" stroke-width="${W<520?2:3.5}"/>`;
+if(z.indoor)o+=`<rect x="${x+5}" y="${y+5}" width="${Math.max(0,w-10)}" height="${Math.max(0,h-10)}" fill="none" stroke="var(--rule)" stroke-width="1.2"/>`;
+labels.push([z,x+w/2,z.id==='fiume'?y+h/2:y+h/2,w]);
+}
+for(const[z,lx,ly,w]of labels){
+const nm=z.name.it,short=nm.replace(/^(il |la |lo |l')/,'').replace("museo d'arte","museo arte").replace('museo della scienza','museo scienza').replace('municipio e la farmacia','municipio');
+const fs=W<520?10:13,t=(w<fs*short.length*.62?short.split(' ').pop():short);
+o+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="${fs}" fill="var(--ink)">${esc(t)}</text>`;
+}
+o+=`<text x="${W-p-6}" y="${H-p-8}" text-anchor="end" font-family="Archivo,sans-serif" font-size="${W<520?10:12}" fill="var(--ink)">sea · 640 × 480 m</text>`;
+s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+const bar=(m,c)=>`<div class="mix${c?' t':''}">${T.map(t=>`<span style="width:${m[K[t]]||0}%;background:var(--${t})"></span>`).join('')}</div>`;
+document.querySelector('#mixt tbody').innerHTML=Z.map(z=>{
+const d=t=>{const a=z.measured[K[t]]||0,g=z.target[K[t]]||0,df=a-g;return `<td class="n">${a.toFixed(1)}<br><span class="note">${g}${Math.abs(df)>=.5?` (${df>0?'+':''}${df.toFixed(1)})`:''}</span></td>`};
+return `<tr><td><b>${esc(cap(z.name.it))}</b><br><span class="note">${esc(EN[z.id])}</span></td><td>${esc(cap(z.painter))}</td><td>${bar(z.measured)}${bar(z.target,1)}</td>${T.map(d).join('')}<td class="n">${z.nw}</td><td class="n">${z.nu}</td></tr>`}).join('');
+const homes={};for(const z of Z)for(const t of z.themes)(homes[t]=homes[t]||[]).push(z.name.it);
+document.querySelector('#tht tbody').innerHTML=Object.entries(D.themes).map(([n,name])=>`<tr><td class="n">${n}</td><td>${esc(name)}</td><td>${esc((homes[n]||[]).join(', '))}</td></tr>`).join('');
+document.getElementById('cline').textContent=`Every workbook has the same 18 themes at three school levels: ${Object.entries(D.books).map(([l,b])=>`${b} (${D.units[l]} units)`).join(', ')}. The curriculum script reads each page's header for school level, CEFR band and theme, cuts the five sections, and joins the answer key. Each zone lists the themes it teaches; its stations draw units from those themes at the level the student chose.`;
+document.querySelector('#ct tbody').innerHTML=Object.values(D.cities).map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.voice)}</td><td>${esc(c.river)}</td><td>${esc(c.beach)}</td><td>${esc(c.station)}</td><td>${esc(c.landmark)}</td><td>${esc(c.dish)}</td></tr>`).join('');
+const used={};for(const z of Z)(used[z.painter]=used[z.painter]||[]).push(z.name.it);
+document.querySelector('#pt tbody').innerHTML=Object.entries(D.painters).map(([n,p])=>`<tr><td><b>${esc(cap(n))}</b></td><td style="white-space:nowrap">${[p.wall,p.roof,p.ground,p.accent].filter(Boolean).map(c=>`<span class="sw" style="background:${esc(c)}"></span>`).join('')}</td><td><code>${esc(p.css||'')}</code></td><td>${p.flat?'flat':'smooth'}</td><td>${esc((used[n]||[]).join(', '))}</td></tr>`).join('');
+document.getElementById('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById('cmd').textContent);e.target.textContent='Copied'}catch{e.target.textContent='Select the text to copy'}});
+}
+</script>
+</body>
+</html>

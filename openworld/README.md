@@ -52,3 +52,5 @@ The test serves the folder itself and loads the page in headless Chromium. It ch
 ## Privacy
 
 Words, notes, sketches and progress stay in the browser's `localStorage`. Speech uses the browser's own synthesis and recognition. Depending on the browser, recognition may send audio to the browser vendor's service.
+
+Architecture brief: `docs/architecture.html` (site plan, pipeline, tool mix per zone, curriculum map).
