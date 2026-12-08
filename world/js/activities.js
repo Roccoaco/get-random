@@ -52,7 +52,12 @@ export function passport() {
     <div class="foot"><button class="primary" data-go>${S.onboarded ? 'Save' : 'Start exploring'}</button>
       ${S.onboarded ? '<button class="ghost" data-reset>Reset all progress</button>' : ''}</div>`);
   b.querySelector('[data-test]').onclick = () => { const l = b.querySelector('[name=lang]:checked').value; speak(W.world.zones[0].phrase[l], l); };
-  b.querySelector('[data-reset]')?.addEventListener('click', () => { if (confirm('Delete all words, missions and sketches saved in this browser?')) reset(); });
+  b.querySelector('[data-reset]')?.addEventListener('click', e => {   // two-step confirm (dialogs are blocked in embedded viewers)
+    const btn = e.currentTarget;
+    if (btn.dataset.armed) return reset();
+    btn.dataset.armed = '1'; btn.textContent = 'Click again to delete all words, missions and sketches';
+    setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'Reset all progress'; }, 4000);
+  });
   b.querySelector('[data-go]').onclick = () => {
     const v = n => b.querySelector(`[name=${n}]:checked`)?.value;
     S.track = v('track'); S.level = tracks[S.track].cefr; S.gloss = v('gloss');
