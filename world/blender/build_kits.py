@@ -6,6 +6,7 @@ so artists can refine them in Blender and send them back to the game.
   blender -b -P world/blender/build_kits.py -- --kits            # one .glb per word: fox.glb, bench.glb …
   blender -b -P world/blender/build_kits.py -- --world           # whole map: terrain + every object → world.glb
   blender -b -P world/blender/build_kits.py -- --tag my_map.blend # tag YOUR objects with vocabulary ids
+  blender -b -P world/blender/build_kits.py -- --earth           # the Atlas globe → world/assets/earth.glb
 
 Output goes to world/assets/blender/. Zip that folder (or your own export) and run
   python3 world/tools/worldsmith.py ingest-zip my_world.zip
@@ -142,6 +143,45 @@ def cmd_kits():
         print('kit', v['id'])
 
 
+def cmd_earth(segments=192, rings=96):
+    """A unit sphere whose UVs match the Atlas' equirectangular map texture (u = lon, v = lat),
+    oriented like js/atlas.js expects: glTF +Y is north, lon 0 faces +X, lon 90°E faces -Z."""
+    import bmesh  # type: ignore
+    clear_scene()
+    me = bpy.data.meshes.new('earth')
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new('UVMap')
+    grid = []
+    for j in range(rings + 1):
+        lat = math.pi / 2 - math.pi * j / rings
+        row = []
+        for i in range(segments + 1):          # duplicate seam column so the texture wraps cleanly
+            lon = -math.pi + 2 * math.pi * i / segments
+            # glTF (x, y, z) = (cos lat cos lon, sin lat, -cos lat sin lon); Blender is Z-up: (x, -z_gltf, y_gltf)
+            row.append(bm.verts.new((math.cos(lat) * math.cos(lon), math.cos(lat) * math.sin(lon), math.sin(lat))))
+        grid.append(row)
+    for j in range(rings):
+        for i in range(segments):
+            # pole rows keep one vertex per column (like three.js), so every face is a quad with its own UVs
+            corners = [(j, i), (j + 1, i), (j + 1, i + 1), (j, i + 1)]
+            f = bm.faces.new([grid[a][b] for a, b in corners])
+            for loop, (a, b) in zip(f.loops, corners):
+                loop[uv].uv = (b / segments, 1 - a / rings)   # Blender v is bottom-up
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    ob = bpy.data.objects.new('earth', me)
+    bpy.context.collection.objects.link(ob)
+    ob.data.materials.append(material('#a9d6ef'))
+    path = os.path.join(WORLD, 'assets', 'earth.glb')
+    bpy.ops.object.select_all(action='DESELECT')
+    ob.select_set(True)
+    export(path)
+    print('earth', path)
+
+
 def terrain(T, step=4):
     flats = T.get('flats', [])
     n = int(T['size'] / step) + 1
@@ -227,6 +267,8 @@ if __name__ == '__main__':
         cmd_kits()
     if '--world' in argv:
         cmd_world()
+    if '--earth' in argv:
+        cmd_earth()
     if '--tag' in argv:
         cmd_tag(argv[argv.index('--tag') + 1])
     if not argv:

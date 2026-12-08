@@ -1,6 +1,8 @@
 // Learner profile, progress and language helpers (saved in this browser only).
 const KEY = 'getrandom.openworld.v1';
 export const TRIAD = ['it', 'en', 'fr'];
+/** Languages on the top rail (the five with ElevenLabs voices and cultural activities). */
+export const RAIL = ['it', 'en', 'fr', 'de', 'es'];
 
 const defaults = () => ({
   lang: 'it', gloss: 'en', track: 'primaria', level: 'A1', onboarded: false,
@@ -13,7 +15,7 @@ export const S = Object.assign(defaults(), (() => { try { return JSON.parse(loca
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ } };
 export const reset = () => { localStorage.removeItem(KEY); location.reload(); };
 
-export const W = { world: null, kits: null, books: {}, tokens: null, assets: null };
+export const W = { world: null, kits: null, books: {}, tokens: null, assets: null, voices: null, base: '' };
 
 export const word = (id, lang = S.lang) => W.world.words[id]?.w[lang] ?? id;
 export const noun = (id, lang = S.lang) => W.world.nouns[id]?.[lang] ?? word(id, lang);
@@ -54,13 +56,46 @@ export function inLens(id) {
 export function fmt(t, o) { return t.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? ''); }
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// ---------- speech ----------
+// ---------- speech: ElevenLabs clips when generated (tools/voices.py), else the browser's voice ----------
+/** FNV-1a 32-bit of "lang|text" (UTF-8), the same id tools/voices.py uses for the MP3 files. */
+export function fnv(lang, text) {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(lang + '|' + text)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
 let voices = [];
 const loadVoices = () => { voices = speechSynthesis?.getVoices?.() || []; };
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 const warned = {};
-export function speak(text, lang = S.lang, slow = false) {
-  if (!('speechSynthesis' in window) || !text) return false;
+let clip = null, queue = [];
+const hasClip = (text, lang) => W.voices?.[lang]?.has(fnv(lang, text));
+/** Caption bar + live region: what is being said, for VoiceOver users and anyone without sound. */
+export function announce(text, lang) {
+  const c = document.getElementById('caption');
+  if (!c) return;
+  c.lang = lang || S.lang;
+  c.innerHTML = `${lang ? `<b>${esc(lang.toUpperCase())}</b> ` : ''}${esc(text)}`;
+  c.classList.add('show');
+  clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove('show'), Math.max(2500, text.length * 70));
+}
+function stopAll() {
+  queue = [];
+  if (clip) { clip.onended = null; clip.pause(); clip = null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+function sayOne(text, lang, slow, done) {
+  announce(text, lang);
+  if (hasClip(text, lang)) {
+    clip = new Audio(`${W.base}audio/${lang}/${fnv(lang, text)}.mp3`);
+    clip.playbackRate = slow ? 0.75 : Math.min(1.25, Math.max(0.7, S.rate / 0.9));
+    clip.onended = () => { clip = null; done?.(); };
+    clip.play().catch(() => { clip = null; webSpeech(text, lang, slow, done); });
+    return true;
+  }
+  return webSpeech(text, lang, slow, done);
+}
+function webSpeech(text, lang, slow, done) {
+  if (!('speechSynthesis' in window) || !text) { done?.(); return false; }
   const code = langMeta(lang).speech;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = code;
@@ -68,10 +103,28 @@ export function speak(text, lang = S.lang, slow = false) {
   const v = voices.find(v => v.lang === code) || voices.find(v => v.lang?.startsWith(lang));
   if (v) u.voice = v;
   else if (!warned[lang] && voices.length) { warned[lang] = 1; toast(`No ${langMeta(lang).name} voice is installed, so your browser will choose one.`); }
-  speechSynthesis.cancel();
+  u.onend = () => done?.();
   speechSynthesis.speak(u);
   return true;
 }
+export function speak(text, lang = S.lang, slow = false) {
+  if (!text) return false;
+  stopAll();
+  return sayOne(text, lang, slow);
+}
+/** Say several lines one after another; onLine(i) fires as each starts (for highlighting). */
+export function speakSeq(lines, lang = S.lang, onLine, slow = false) {
+  stopAll();
+  queue = lines.slice();
+  let i = 0;
+  const next = () => {
+    if (!queue.length) { onLine?.(-1); return; }
+    const t = queue.shift(); onLine?.(i++);
+    sayOne(t, lang, slow, () => setTimeout(next, 250));
+  };
+  next();
+}
+export const stopSpeech = stopAll;
 
 export function toast(msg, ms = 2600) {
   const t = document.createElement('div');

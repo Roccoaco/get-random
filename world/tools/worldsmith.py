@@ -22,6 +22,17 @@
   python3 world/tools/worldsmith.py serve [--port 8000]
       Only serve the repository (no build).
 
+  python3 world/tools/worldsmith.py atlas --world-atlas DIR --flags DIR
+      countries.json (198 countries, borders, neighbours, map colours) + vendor/flags/*.svg,
+      from the npm packages world-atlas (Natural Earth) and flag-icons.
+
+  python3 world/tools/worldsmith.py voices [--dry-run] [--voice it=ID] [--max-chars N]
+      ElevenLabs clips for every spoken line in IT/EN/FR/DE/ES (needs ELEVENLABS_API_KEY).
+
+build also writes activities_<lang>.json: 6 cultural activities x 60 versions per language
+(tools/culture.py, from data/culture.json and the game's own words and phrases), and, where a
+workbook is imported, activities_<lang>.workbook.json with its audio passages (kept private).
+
 Standard library only. pdftotext (poppler) is used for PDFs, with pypdf as a fallback.
 """
 import argparse, json, math, os, random, re, shutil, struct, subprocess, sys, unicodedata, zipfile
@@ -615,7 +626,32 @@ def cmd_build(args):
         'words': words, 'nouns': nouns,
         'spawn': [cur['zones'][[z['id'] for z in cur['zones']].index('city')]['center'][0], 14, 0],
         'objects': objs,
+        'activities': [],
+        'voices': os.path.exists(os.path.join(DATA, 'voices.json')),
+        'atlas': os.path.exists(os.path.join(DATA, 'countries.json')),
+        'earth': os.path.exists(os.path.join(WORLD, 'assets', 'earth.glb')),   # blender/build_kits.py --earth
     }
+
+    # Cultural activities: 60 versions of each of the six activities per language (tools/culture.py)
+    import culture
+    cul = load('culture.json')
+    cerrs = culture.validate(cur, cul, kits)
+    if cerrs:
+        print('\n'.join('ERROR ' + e for e in cerrs))
+        sys.exit(1)
+    books = {l: load('workbook_%s.json' % l) for l in workbooks}
+    acts = {}
+    for lang in culture.LANGS:
+        a = culture.build(cur, cul, kits, books, lang)
+        wb = a.pop('audioWorkbook', None)
+        save('activities_%s.json' % lang, a)
+        overlay = os.path.join(DATA, 'activities_%s.workbook.json' % lang)
+        if wb:
+            save('activities_%s.workbook.json' % lang, {'audio': wb})
+        elif os.path.exists(overlay):
+            os.remove(overlay)          # the workbook was removed: drop its derived text too
+        acts[lang] = dict(a, audioWorkbook=wb or [])
+    world['activities'] = culture.LANGS
     save('world.json', world)
 
     # Motion Canvas feed: word cards + zone intros + workbook theme cards (IT / EN / FR)
@@ -644,6 +680,10 @@ def cmd_build(args):
     print('  per zone: ' + ', '.join('%s %d' % kv for kv in sorted(count.items())))
     if missing:
         print('  could not place: ' + ', '.join(sorted(set(missing))))
+    for lang, a in acts.items():
+        wb = sum(1 for x in a['audioWorkbook'] if x.get('source') == 'workbook')
+        print('activities_%s.json: 6 activities x %d versions (A1/A2/B1), %d audio items from the workbook, %d spoken lines' % (
+            lang, a['per'], wb, len(culture.speech_strings(a))))
     print('motion_cards.json: %d word cards, %d zone intros, %d theme cards' % (len(cards['words']), len(cards['zones']), len(cards['themes'])))
 
 
@@ -789,7 +829,7 @@ def cmd_ingest_zip(args):
 # --------------------------------------------------------------------------------------------
 SOURCES = os.path.join(WORLD, 'sources')
 STAMP = os.path.join(DATA, '.sources.json')
-WATCHED = ['curriculum.json', 'kits.json', 'motion_tokens.json']
+WATCHED = ['curriculum.json', 'kits.json', 'motion_tokens.json', 'culture.json']
 MARKERS = {'it': ('ITALIANO DA USARE', 'ITALIANO L2'), 'fr': ('LE FRANÇAIS EN PRATIQUE', 'FRANÇAIS LANGUE'), 'en': ('ENGLISH IN USE',)}
 
 
@@ -947,6 +987,16 @@ def cmd_up(args):
             motion.terminate()
 
 
+def cmd_atlas(args):
+    import atlas
+    atlas.build(args.world_atlas, args.flags, DATA, os.path.join(WORLD, 'vendor'))
+
+
+def cmd_voices(args):
+    import voices
+    voices.run(args, DATA, WORLD)
+
+
 def cmd_serve(args):
     serve(args)
 
@@ -961,6 +1011,13 @@ def main():
     p.add_argument('--replace-terrain', action='store_true', help='hide the procedural ground and walk on the zip scene')
     p.add_argument('--replace-objects', action='store_true', help='hide the built-in objects: the zip scene brings its own tagged objects')
     p.set_defaults(fn=cmd_ingest_zip)
+    p = sub.add_parser('atlas', help='countries.json + flags for the world map from world-atlas and flag-icons')
+    p.add_argument('--world-atlas', required=True); p.add_argument('--flags', required=True); p.set_defaults(fn=cmd_atlas)
+    p = sub.add_parser('voices', help='pre-generate ElevenLabs audio for every spoken line (needs ELEVENLABS_API_KEY)')
+    p.add_argument('--langs', default='it,en,fr,es,de'); p.add_argument('--model', default='eleven_multilingual_v2')
+    p.add_argument('--voice', action='append', default=[], help='lang=VOICE_ID (repeatable); default from ELEVENLABS_VOICE_<LANG> or ELEVENLABS_VOICE')
+    p.add_argument('--max-chars', type=int, default=200000, help='stop after this many characters (credit guard)')
+    p.add_argument('--dry-run', action='store_true'); p.set_defaults(fn=cmd_voices)
     p = sub.add_parser('serve'); p.add_argument('--port', type=int, default=8000); p.add_argument('--host', default='127.0.0.1')
     p.add_argument('--verbose', action='store_true'); p.set_defaults(fn=cmd_serve)
     p = sub.add_parser('up', help='sync world/sources, build, serve and rebuild on change (the one command to run)')

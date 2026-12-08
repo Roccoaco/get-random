@@ -78,6 +78,28 @@ Then upload the repository, except `world/sources/`, `world/tools/`, `world/blen
 
 - **GitHub Pages**: once this branch is merged into `main`, it is live at `https://roccoaco.github.io/get-random/world/`. Pages can only serve committed files, so missions appear there **only if** `world/data/workbook_it.json` and `workbook_fr.json` are committed. That makes the workbook text public. Use Docker (section 2) or a private host if it should stay private.
 
+## 4. Optional extras
+
+**ElevenLabs voices.** Without them the game uses the device's speech voices. With them, every spoken line in IT, EN, FR, DE and ES (about 6,500 lines and 200,000 characters) is played as a recorded clip:
+
+```bash
+export ELEVENLABS_API_KEY=your-key
+```
+```bash
+python3 world/tools/worldsmith.py voices --dry-run
+```
+```bash
+python3 world/tools/worldsmith.py voices --voice it=VOICE_ID --voice fr=VOICE_ID
+```
+
+Clips go to `world/audio/<lang>/` and are listed in `world/data/voices.json`, and `build` turns them on. `--max-chars` caps one run (default 200,000), and reruns skip clips that already exist.
+
+**Blender globe.** `blender -b -P world/blender/build_kits.py -- --earth` writes `world/assets/earth.glb`. Run `build` afterwards so the Atlas uses it. Without it, the Atlas uses a Three.js sphere.
+
+**Atlas data.** `world/data/countries.json` and `world/vendor/flags/` are committed. To rebuild them, see ARCHITECTURE.md §7.
+
+**Workbook text.** The workbook passages used by Audio comprehension go to `world/data/activities_it.workbook.json` and `activities_fr.workbook.json`. Like `workbook_*.json`, these are built locally and not committed. Without them, for example on GitHub Pages, the Italian and French challenges still work, with audio passages drawn from the open world.
+
 ## Troubleshooting
 
 | Symptom | Fix |
@@ -87,3 +109,5 @@ Then upload the repository, except `world/sources/`, `world/tools/`, `world/blen
 | "could not tell its language" | Add `italiano`, `francais` or `english` to the PDF's file name |
 | A word is spoken in the wrong accent | Install that language's voice in the system speech settings |
 | Port 8000 busy | `up --port 8010` |
+| "activities_xx.json is missing" | Run `build` once (it makes the cultural challenges) |
+| Atlas: "elevation service unreachable" | The site tools fall back to the demo terrain; check that `api.opentopodata.org` is reachable |

@@ -1,0 +1,3685 @@
+{
+ "about": "Cultural activities source (Italian regions, story and audio templates, debate motions, bingo countries, memory sets) in it, en, fr, es, de. worldsmith.py build turns it into 60 versions per activity per language: data/activities_<lang>.json.",
+ "langs": [
+  "it",
+  "en",
+  "fr",
+  "es",
+  "de"
+ ],
+ "aspects": {
+  "food": {
+   "en": "Food",
+   "it": "Cibo",
+   "fr": "Cuisine",
+   "es": "Comida",
+   "de": "Essen"
+  },
+  "landscape": {
+   "en": "Landscape",
+   "it": "Paesaggio",
+   "fr": "Paysage",
+   "es": "Paisaje",
+   "de": "Landschaft"
+  },
+  "art": {
+   "en": "Art",
+   "it": "Arte",
+   "fr": "Art",
+   "es": "Arte",
+   "de": "Kunst"
+  },
+  "tradition": {
+   "en": "Tradition",
+   "it": "Tradizione",
+   "fr": "Tradition",
+   "es": "Tradición",
+   "de": "Tradition"
+  },
+  "craft": {
+   "en": "Craft",
+   "it": "Artigianato",
+   "fr": "Artisanat",
+   "es": "Artesanía",
+   "de": "Handwerk"
+  },
+  "music": {
+   "en": "Music",
+   "it": "Musica",
+   "fr": "Musique",
+   "es": "Música",
+   "de": "Musik"
+  },
+  "transport": {
+   "en": "Transport",
+   "it": "Trasporti",
+   "fr": "Transports",
+   "es": "Transporte",
+   "de": "Verkehr"
+  },
+  "heritage": {
+   "en": "Heritage",
+   "it": "Patrimonio",
+   "fr": "Patrimoine",
+   "es": "Patrimonio",
+   "de": "Kulturerbe"
+  },
+  "industry": {
+   "en": "Industry",
+   "it": "Industria",
+   "fr": "Industrie",
+   "es": "Industria",
+   "de": "Industrie"
+  },
+  "nature": {
+   "en": "Nature",
+   "it": "Natura",
+   "fr": "Nature",
+   "es": "Naturaleza",
+   "de": "Natur"
+  },
+  "animals": {
+   "en": "Animals",
+   "it": "Animali",
+   "fr": "Animaux",
+   "es": "Animales",
+   "de": "Tiere"
+  },
+  "city": {
+   "en": "City life",
+   "it": "Vita in città",
+   "fr": "Vie en ville",
+   "es": "Vida en la ciudad",
+   "de": "Stadtleben"
+  },
+  "leisure": {
+   "en": "Leisure",
+   "it": "Tempo libero",
+   "fr": "Loisirs",
+   "es": "Ocio",
+   "de": "Freizeit"
+  },
+  "school": {
+   "en": "School",
+   "it": "Scuola",
+   "fr": "École",
+   "es": "Escuela",
+   "de": "Schule"
+  },
+  "science": {
+   "en": "Science",
+   "it": "Scienza",
+   "fr": "Science",
+   "es": "Ciencia",
+   "de": "Wissenschaft"
+  },
+  "shopping": {
+   "en": "Shopping",
+   "it": "La spesa",
+   "fr": "Les courses",
+   "es": "Las compras",
+   "de": "Einkaufen"
+  },
+  "places": {
+   "en": "Places",
+   "it": "Luoghi",
+   "fr": "Lieux",
+   "es": "Lugares",
+   "de": "Orte"
+  }
+ },
+ "themeAspect": {
+  "nature": "nature",
+  "animals": "animals",
+  "leisure": "leisure",
+  "transport": "transport",
+  "city": "city",
+  "food": "food",
+  "shopping": "shopping",
+  "tableware": "food",
+  "art": "art",
+  "science": "science",
+  "places": "places",
+  "school": "school"
+ },
+ "areas": {
+  "north": {
+   "en": "North",
+   "it": "Nord",
+   "fr": "Nord",
+   "es": "Norte",
+   "de": "Norden"
+  },
+  "centre": {
+   "en": "Centre",
+   "it": "Centro",
+   "fr": "Centre",
+   "es": "Centro",
+   "de": "Mitte"
+  },
+  "south": {
+   "en": "South",
+   "it": "Sud",
+   "fr": "Sud",
+   "es": "Sur",
+   "de": "Süden"
+  },
+  "islands": {
+   "en": "Islands",
+   "it": "Isole",
+   "fr": "Îles",
+   "es": "Islas",
+   "de": "Inseln"
+  }
+ },
+ "gaps": {
+  "regions": [
+   {
+    "id": "valledaosta",
+    "name": {
+     "en": "Aosta Valley",
+     "it": "Valle d'Aosta",
+     "fr": "Vallée d'Aoste",
+     "es": "Valle de Aosta",
+     "de": "Aostatal"
+    },
+    "area": "north",
+    "tile": [
+     0,
+     0
+    ],
+    "elements": [
+     {
+      "name": "fontina",
+      "aspect": "food",
+      "gloss": {
+       "en": "mountain cheese",
+       "it": "formaggio di montagna",
+       "fr": "fromage de montagne",
+       "es": "queso de montaña",
+       "de": "Bergkäse"
+      },
+      "word": "cheese"
+     },
+     {
+      "name": "Monte Bianco",
+      "aspect": "landscape",
+      "gloss": {
+       "en": "highest peak in the Alps",
+       "it": "la vetta più alta delle Alpi",
+       "fr": "le plus haut sommet des Alpes",
+       "es": "la cumbre más alta de los Alpes",
+       "de": "höchster Gipfel der Alpen"
+      }
+     },
+     {
+      "name": "castelli",
+      "aspect": "heritage",
+      "gloss": {
+       "en": "medieval castles",
+       "it": "castelli medievali",
+       "fr": "châteaux médiévaux",
+       "es": "castillos medievales",
+       "de": "mittelalterliche Burgen"
+      }
+     }
+    ]
+   },
+   {
+    "id": "piemonte",
+    "name": {
+     "en": "Piedmont",
+     "it": "Piemonte",
+     "fr": "Piémont",
+     "es": "Piamonte",
+     "de": "Piemont"
+    },
+    "area": "north",
+    "tile": [
+     0,
+     1
+    ],
+    "elements": [
+     {
+      "name": "tartufo bianco",
+      "aspect": "food",
+      "gloss": {
+       "en": "white truffle of Alba",
+       "it": "tartufo bianco d'Alba",
+       "fr": "truffe blanche d'Alba",
+       "es": "trufa blanca de Alba",
+       "de": "weißer Trüffel aus Alba"
+      }
+     },
+     {
+      "name": "Mole Antonelliana",
+      "aspect": "art",
+      "gloss": {
+       "en": "Turin's tower, a cinema museum",
+       "it": "torre di Torino, museo del cinema",
+       "fr": "tour de Turin, musée du cinéma",
+       "es": "torre de Turín, museo del cine",
+       "de": "Turiner Turm, ein Kinomuseum"
+      }
+     },
+     {
+      "name": "automobili",
+      "aspect": "industry",
+      "gloss": {
+       "en": "Turin's car industry",
+       "it": "l'industria dell'auto di Torino",
+       "fr": "l'industrie automobile de Turin",
+       "es": "la industria del automóvil de Turín",
+       "de": "Turins Autoindustrie"
+      },
+      "word": "bus"
+     }
+    ]
+   },
+   {
+    "id": "lombardia",
+    "name": {
+     "en": "Lombardy",
+     "it": "Lombardia",
+     "fr": "Lombardie",
+     "es": "Lombardía",
+     "de": "Lombardei"
+    },
+    "area": "north",
+    "tile": [
+     1,
+     1
+    ],
+    "elements": [
+     {
+      "name": "risotto alla milanese",
+      "aspect": "food",
+      "gloss": {
+       "en": "saffron risotto",
+       "it": "risotto allo zafferano",
+       "fr": "risotto au safran",
+       "es": "risotto con azafrán",
+       "de": "Safranrisotto"
+      }
+     },
+     {
+      "name": "Duomo di Milano",
+      "aspect": "art",
+      "gloss": {
+       "en": "Milan's Gothic cathedral",
+       "it": "la cattedrale gotica di Milano",
+       "fr": "la cathédrale gothique de Milan",
+       "es": "la catedral gótica de Milán",
+       "de": "Mailands gotischer Dom"
+      },
+      "word": "chapel"
+     },
+     {
+      "name": "Lago di Como",
+      "aspect": "landscape",
+      "gloss": {
+       "en": "a lake among the mountains",
+       "it": "un lago tra le montagne",
+       "fr": "un lac entre les montagnes",
+       "es": "un lago entre montañas",
+       "de": "ein See zwischen Bergen"
+      }
+     }
+    ]
+   },
+   {
+    "id": "trentino",
+    "name": {
+     "en": "Trentino-South Tyrol",
+     "it": "Trentino-Alto Adige",
+     "fr": "Trentin-Haut-Adige",
+     "es": "Trentino-Alto Adigio",
+     "de": "Trentino-Südtirol"
+    },
+    "area": "north",
+    "tile": [
+     2,
+     0
+    ],
+    "elements": [
+     {
+      "name": "Dolomiti",
+      "aspect": "landscape",
+      "gloss": {
+       "en": "pale rock mountains",
+       "it": "montagne di roccia chiara",
+       "fr": "montagnes de roche claire",
+       "es": "montañas de roca clara",
+       "de": "helle Felsberge"
+      },
+      "word": "rock"
+     },
+     {
+      "name": "speck",
+      "aspect": "food",
+      "gloss": {
+       "en": "smoked ham",
+       "it": "prosciutto affumicato",
+       "fr": "jambon fumé",
+       "es": "jamón ahumado",
+       "de": "Räucherschinken"
+      }
+     },
+     {
+      "name": "mercatini di Natale",
+      "aspect": "tradition",
+      "gloss": {
+       "en": "Christmas markets",
+       "it": "mercatini di Natale",
+       "fr": "marchés de Noël",
+       "es": "mercadillos navideños",
+       "de": "Weihnachtsmärkte"
+      },
+      "word": "stall"
+     }
+    ]
+   },
+   {
+    "id": "veneto",
+    "name": {
+     "en": "Veneto",
+     "it": "Veneto",
+     "fr": "Vénétie",
+     "es": "Véneto",
+     "de": "Venetien"
+    },
+    "area": "north",
+    "tile": [
+     2,
+     1
+    ],
+    "elements": [
+     {
+      "name": "gondola",
+      "aspect": "transport",
+      "gloss": {
+       "en": "Venice's rowing boat",
+       "it": "la barca a remi di Venezia",
+       "fr": "la barque à rames de Venise",
+       "es": "el barco de remos de Venecia",
+       "de": "Venedigs Ruderboot"
+      },
+      "word": "rowboat"
+     },
+     {
+      "name": "Carnevale di Venezia",
+      "aspect": "tradition",
+      "gloss": {
+       "en": "masks and costumes",
+       "it": "maschere e costumi",
+       "fr": "masques et costumes",
+       "es": "máscaras y disfraces",
+       "de": "Masken und Kostüme"
+      }
+     },
+     {
+      "name": "vetro di Murano",
+      "aspect": "craft",
+      "gloss": {
+       "en": "hand-blown glass",
+       "it": "vetro soffiato a mano",
+       "fr": "verre soufflé à la main",
+       "es": "vidrio soplado a mano",
+       "de": "mundgeblasenes Glas"
+      },
+      "word": "glass"
+     }
+    ]
+   },
+   {
+    "id": "friuli",
+    "name": {
+     "en": "Friuli Venezia Giulia",
+     "it": "Friuli-Venezia Giulia",
+     "fr": "Frioul-Vénétie Julienne",
+     "es": "Friuli-Venecia Julia",
+     "de": "Friaul-Julisch Venetien"
+    },
+    "area": "north",
+    "tile": [
+     3,
+     0
+    ],
+    "elements": [
+     {
+      "name": "frico",
+      "aspect": "food",
+      "gloss": {
+       "en": "cheese and potato pancake",
+       "it": "frittata di formaggio e patate",
+       "fr": "galette de fromage et pommes de terre",
+       "es": "torta de queso y patata",
+       "de": "Käse-Kartoffel-Fladen"
+      },
+      "word": "cheese"
+     },
+     {
+      "name": "caffè di Trieste",
+      "aspect": "tradition",
+      "gloss": {
+       "en": "historic coffee houses",
+       "it": "caffè storici",
+       "fr": "cafés historiques",
+       "es": "cafés históricos",
+       "de": "historische Kaffeehäuser"
+      },
+      "word": "glass"
+     },
+     {
+      "name": "mosaici di Aquileia",
+      "aspect": "art",
+      "gloss": {
+       "en": "Roman floor mosaics",
+       "it": "mosaici romani",
+       "fr": "mosaïques romaines",
+       "es": "mosaicos romanos",
+       "de": "römische Mosaiken"
+      }
+     }
+    ]
+   },
+   {
+    "id": "liguria",
+    "name": {
+     "en": "Liguria",
+     "it": "Liguria",
+     "fr": "Ligurie",
+     "es": "Liguria",
+     "de": "Ligurien"
+    },
+    "area": "north",
+    "tile": [
+     0,
+     2
+    ],
+    "elements": [
+     {
+      "name": "pesto",
+      "aspect": "food",
+      "gloss": {
+       "en": "basil sauce",
+       "it": "salsa di basilico",
+       "fr": "sauce au basilic",
+       "es": "salsa de albahaca",
+       "de": "Basilikumsoße"
+      },
+      "word": "basil"
+     },
+     {
+      "name": "Cinque Terre",
+      "aspect": "landscape",
+      "gloss": {
+       "en": "colourful villages on the cliffs",
+       "it": "paesi colorati sulle scogliere",
+       "fr": "villages colorés sur les falaises",
+       "es": "pueblos de colores en los acantilados",
+       "de": "bunte Dörfer an den Klippen"
+      },
+      "word": "house"
+     },
+     {
+      "name": "focaccia",
+      "aspect": "food",
+      "gloss": {
+       "en": "flat bread with olive oil",
+       "it": "pane basso con olio d'oliva",
+       "fr": "pain plat à l'huile d'olive",
+       "es": "pan plano con aceite de oliva",
+       "de": "Fladenbrot mit Olivenöl"
+      },
+      "word": "bread"
+     }
+    ]
+   },
+   {
+    "id": "emilia",
+    "name": {
+     "en": "Emilia-Romagna",
+     "it": "Emilia-Romagna",
+     "fr": "Émilie-Romagne",
+     "es": "Emilia-Romaña",
+     "de": "Emilia-Romagna"
+    },
+    "area": "north",
+    "tile": [
+     1,
+     2
+    ],
+    "elements": [
+     {
+      "name": "Parmigiano Reggiano",
+      "aspect": "food",
+      "gloss": {
+       "en": "aged hard cheese",
+       "it": "formaggio stagionato",
+       "fr": "fromage affiné à pâte dure",
+       "es": "queso curado",
+       "de": "gereifter Hartkäse"
+      },
+      "word": "cheese"
+     },
+     {
+      "name": "Motor Valley",
+      "aspect": "industry",
+      "gloss": {
+       "en": "sports cars and motorbikes",
+       "it": "auto sportive e moto",
+       "fr": "voitures de sport et motos",
+       "es": "coches deportivos y motos",
+       "de": "Sportwagen und Motorräder"
+      }
+     },
+     {
+      "name": "portici di Bologna",
+      "aspect": "heritage",
+      "gloss": {
+       "en": "kilometres of arcades",
+       "it": "chilometri di portici",
+       "fr": "des kilomètres d'arcades",
+       "es": "kilómetros de soportales",
+       "de": "kilometerlange Arkaden"
+      }
+     }
+    ]
+   },
+   {
+    "id": "toscana",
+    "name": {
+     "en": "Tuscany",
+     "it": "Toscana",
+     "fr": "Toscane",
+     "es": "Toscana",
+     "de": "Toskana"
+    },
+    "area": "centre",
+    "tile": [
+     1,
+     3
+    ],
+    "elements": [
+     {
+      "name": "Rinascimento",
+      "aspect": "art",
+      "gloss": {
+       "en": "Renaissance art in Florence",
+       "it": "l'arte del Rinascimento a Firenze",
+       "fr": "l'art de la Renaissance à Florence",
+       "es": "el arte del Renacimiento en Florencia",
+       "de": "Renaissancekunst in Florenz"
+      },
+      "word": "painting"
+     },
+     {
+      "name": "cipressi",
+      "aspect": "landscape",
+      "gloss": {
+       "en": "hills lined with cypresses",
+       "it": "colline con i cipressi",
+       "fr": "collines de cyprès",
+       "es": "colinas con cipreses",
+       "de": "Hügel mit Zypressen"
+      },
+      "word": "tree"
+     },
+     {
+      "name": "Palio di Siena",
+      "aspect": "tradition",
+      "gloss": {
+       "en": "a horse race in the square",
+       "it": "una corsa di cavalli in piazza",
+       "fr": "une course de chevaux sur la place",
+       "es": "una carrera de caballos en la plaza",
+       "de": "ein Pferderennen auf dem Platz"
+      }
+     }
+    ]
+   },
+   {
+    "id": "umbria",
+    "name": {
+     "en": "Umbria",
+     "it": "Umbria",
+     "fr": "Ombrie",
+     "es": "Umbría",
+     "de": "Umbrien"
+    },
+    "area": "centre",
+    "tile": [
+     2,
+     3
+    ],
+    "elements": [
+     {
+      "name": "Assisi",
+      "aspect": "heritage",
+      "gloss": {
+       "en": "town of Saint Francis",
+       "it": "la città di San Francesco",
+       "fr": "la ville de saint François",
+       "es": "la ciudad de San Francisco",
+       "de": "Stadt des heiligen Franziskus"
+      },
+      "word": "chapel"
+     },
+     {
+      "name": "tartufo nero",
+      "aspect": "food",
+      "gloss": {
+       "en": "black truffle",
+       "it": "tartufo nero",
+       "fr": "truffe noire",
+       "es": "trufa negra",
+       "de": "schwarzer Trüffel"
+      },
+      "word": "mushroom"
+     },
+     {
+      "name": "Eurochocolate",
+      "aspect": "tradition",
+      "gloss": {
+       "en": "a chocolate festival in Perugia",
+       "it": "una festa del cioccolato a Perugia",
+       "fr": "une fête du chocolat à Pérouse",
+       "es": "una fiesta del chocolate en Perugia",
+       "de": "ein Schokoladenfest in Perugia"
+      }
+     }
+    ]
+   },
+   {
+    "id": "marche",
+    "name": {
+     "en": "Marche",
+     "it": "Marche",
+     "fr": "Marches",
+     "es": "Marcas",
+     "de": "Marken"
+    },
+    "area": "centre",
+    "tile": [
+     3,
+     3
+    ],
+    "elements": [
+     {
+      "name": "olive ascolane",
+      "aspect": "food",
+      "gloss": {
+       "en": "stuffed fried olives",
+       "it": "olive ripiene e fritte",
+       "fr": "olives farcies et frites",
+       "es": "aceitunas rellenas y fritas",
+       "de": "gefüllte frittierte Oliven"
+      },
+      "word": "oliveoil"
+     },
+     {
+      "name": "Urbino e Raffaello",
+      "aspect": "art",
+      "gloss": {
+       "en": "Raphael's home town",
+       "it": "la città natale di Raffaello",
+       "fr": "la ville natale de Raphaël",
+       "es": "la ciudad natal de Rafael",
+       "de": "Raffaels Heimatstadt"
+      },
+      "word": "painting"
+     },
+     {
+      "name": "fisarmonica",
+      "aspect": "craft",
+      "gloss": {
+       "en": "accordions from Castelfidardo",
+       "it": "fisarmoniche di Castelfidardo",
+       "fr": "accordéons de Castelfidardo",
+       "es": "acordeones de Castelfidardo",
+       "de": "Akkordeons aus Castelfidardo"
+      }
+     }
+    ]
+   },
+   {
+    "id": "lazio",
+    "name": {
+     "en": "Lazio",
+     "it": "Lazio",
+     "fr": "Latium",
+     "es": "Lacio",
+     "de": "Latium"
+    },
+    "area": "centre",
+    "tile": [
+     2,
+     4
+    ],
+    "elements": [
+     {
+      "name": "Colosseo",
+      "aspect": "heritage",
+      "gloss": {
+       "en": "Rome's ancient amphitheatre",
+       "it": "l'anfiteatro antico di Roma",
+       "fr": "l'amphithéâtre antique de Rome",
+       "es": "el anfiteatro antiguo de Roma",
+       "de": "Roms antikes Amphitheater"
+      }
+     },
+     {
+      "name": "carbonara",
+      "aspect": "food",
+      "gloss": {
+       "en": "pasta with egg and guanciale",
+       "it": "pasta con uovo e guanciale",
+       "fr": "pâtes à l'œuf et au guanciale",
+       "es": "pasta con huevo y guanciale",
+       "de": "Pasta mit Ei und Guanciale"
+      },
+      "word": "egg"
+     },
+     {
+      "name": "Fontana di Trevi",
+      "aspect": "art",
+      "gloss": {
+       "en": "a baroque wishing fountain",
+       "it": "una fontana barocca dei desideri",
+       "fr": "une fontaine baroque des vœux",
+       "es": "una fuente barroca de los deseos",
+       "de": "ein barocker Wunschbrunnen"
+      },
+      "word": "fountain"
+     }
+    ]
+   },
+   {
+    "id": "abruzzo",
+    "name": {
+     "en": "Abruzzo",
+     "it": "Abruzzo",
+     "fr": "Abruzzes",
+     "es": "Abruzos",
+     "de": "Abruzzen"
+    },
+    "area": "south",
+    "tile": [
+     3,
+     4
+    ],
+    "elements": [
+     {
+      "name": "arrosticini",
+      "aspect": "food",
+      "gloss": {
+       "en": "mutton skewers",
+       "it": "spiedini di pecora",
+       "fr": "brochettes de mouton",
+       "es": "brochetas de oveja",
+       "de": "Hammelspieße"
+      },
+      "word": "sheep"
+     },
+     {
+      "name": "transumanza",
+      "aspect": "tradition",
+      "gloss": {
+       "en": "moving the flocks to the mountains",
+       "it": "portare le greggi in montagna",
+       "fr": "conduire les troupeaux en montagne",
+       "es": "llevar los rebaños a la montaña",
+       "de": "die Herden in die Berge treiben"
+      },
+      "word": "sheep"
+     },
+     {
+      "name": "Gran Sasso",
+      "aspect": "landscape",
+      "gloss": {
+       "en": "highest peak of the Apennines",
+       "it": "la vetta più alta degli Appennini",
+       "fr": "le plus haut sommet des Apennins",
+       "es": "la cumbre más alta de los Apeninos",
+       "de": "höchster Gipfel des Apennins"
+      }
+     }
+    ]
+   },
+   {
+    "id": "molise",
+    "name": {
+     "en": "Molise",
+     "it": "Molise",
+     "fr": "Molise",
+     "es": "Molise",
+     "de": "Molise"
+    },
+    "area": "south",
+    "tile": [
+     4,
+     4
+    ],
+    "elements": [
+     {
+      "name": "campane di Agnone",
+      "aspect": "craft",
+      "gloss": {
+       "en": "bells cast by hand",
+       "it": "campane fuse a mano",
+       "fr": "cloches fondues à la main",
+       "es": "campanas fundidas a mano",
+       "de": "handgegossene Glocken"
+      }
+     },
+     {
+      "name": "zampogna",
+      "aspect": "music",
+      "gloss": {
+       "en": "the shepherds' bagpipe",
+       "it": "la cornamusa dei pastori",
+       "fr": "la cornemuse des bergers",
+       "es": "la gaita de los pastores",
+       "de": "der Dudelsack der Hirten"
+      }
+     },
+     {
+      "name": "caciocavallo",
+      "aspect": "food",
+      "gloss": {
+       "en": "pear-shaped cheese",
+       "it": "formaggio a forma di pera",
+       "fr": "fromage en forme de poire",
+       "es": "queso con forma de pera",
+       "de": "birnenförmiger Käse"
+      },
+      "word": "cheese"
+     }
+    ]
+   },
+   {
+    "id": "campania",
+    "name": {
+     "en": "Campania",
+     "it": "Campania",
+     "fr": "Campanie",
+     "es": "Campania",
+     "de": "Kampanien"
+    },
+    "area": "south",
+    "tile": [
+     3,
+     5
+    ],
+    "elements": [
+     {
+      "name": "pizza napoletana",
+      "aspect": "food",
+      "gloss": {
+       "en": "Neapolitan pizza",
+       "it": "la pizza di Napoli",
+       "fr": "la pizza de Naples",
+       "es": "la pizza de Nápoles",
+       "de": "neapolitanische Pizza"
+      },
+      "word": "pizza"
+     },
+     {
+      "name": "presepe",
+      "aspect": "tradition",
+      "gloss": {
+       "en": "handmade nativity scenes",
+       "it": "presepi fatti a mano",
+       "fr": "crèches faites à la main",
+       "es": "belenes hechos a mano",
+       "de": "handgemachte Krippen"
+      }
+     },
+     {
+      "name": "Vesuvio",
+      "aspect": "landscape",
+      "gloss": {
+       "en": "the volcano above Naples",
+       "it": "il vulcano sopra Napoli",
+       "fr": "le volcan au-dessus de Naples",
+       "es": "el volcán sobre Nápoles",
+       "de": "der Vulkan über Neapel"
+      }
+     }
+    ]
+   },
+   {
+    "id": "puglia",
+    "name": {
+     "en": "Apulia",
+     "it": "Puglia",
+     "fr": "Pouilles",
+     "es": "Apulia",
+     "de": "Apulien"
+    },
+    "area": "south",
+    "tile": [
+     5,
+     5
+    ],
+    "elements": [
+     {
+      "name": "trulli",
+      "aspect": "heritage",
+      "gloss": {
+       "en": "round stone houses",
+       "it": "case rotonde di pietra",
+       "fr": "maisons rondes en pierre",
+       "es": "casas redondas de piedra",
+       "de": "runde Steinhäuser"
+      },
+      "word": "house"
+     },
+     {
+      "name": "orecchiette",
+      "aspect": "food",
+      "gloss": {
+       "en": "ear-shaped pasta",
+       "it": "pasta a forma di orecchio",
+       "fr": "pâtes en forme d'oreille",
+       "es": "pasta con forma de oreja",
+       "de": "ohrenförmige Nudeln"
+      }
+     },
+     {
+      "name": "pizzica",
+      "aspect": "music",
+      "gloss": {
+       "en": "a fast folk dance",
+       "it": "una danza popolare veloce",
+       "fr": "une danse populaire rapide",
+       "es": "un baile popular rápido",
+       "de": "ein schneller Volkstanz"
+      }
+     }
+    ]
+   },
+   {
+    "id": "basilicata",
+    "name": {
+     "en": "Basilicata",
+     "it": "Basilicata",
+     "fr": "Basilicate",
+     "es": "Basilicata",
+     "de": "Basilikata"
+    },
+    "area": "south",
+    "tile": [
+     4,
+     5
+    ],
+    "elements": [
+     {
+      "name": "Sassi di Matera",
+      "aspect": "heritage",
+      "gloss": {
+       "en": "homes carved in the rock",
+       "it": "case scavate nella roccia",
+       "fr": "maisons creusées dans la roche",
+       "es": "casas excavadas en la roca",
+       "de": "in den Fels gehauene Häuser"
+      },
+      "word": "rock"
+     },
+     {
+      "name": "peperoni cruschi",
+      "aspect": "food",
+      "gloss": {
+       "en": "crispy dried peppers",
+       "it": "peperoni secchi croccanti",
+       "fr": "poivrons séchés croustillants",
+       "es": "pimientos secos crujientes",
+       "de": "knusprige getrocknete Paprika"
+      }
+     },
+     {
+      "name": "Pollino",
+      "aspect": "landscape",
+      "gloss": {
+       "en": "a national park with ancient pines",
+       "it": "un parco nazionale con pini antichi",
+       "fr": "un parc national aux pins anciens",
+       "es": "un parque nacional con pinos antiguos",
+       "de": "ein Nationalpark mit uralten Kiefern"
+      },
+      "word": "pine"
+     }
+    ]
+   },
+   {
+    "id": "calabria",
+    "name": {
+     "en": "Calabria",
+     "it": "Calabria",
+     "fr": "Calabre",
+     "es": "Calabria",
+     "de": "Kalabrien"
+    },
+    "area": "south",
+    "tile": [
+     4,
+     6
+    ],
+    "elements": [
+     {
+      "name": "'nduja",
+      "aspect": "food",
+      "gloss": {
+       "en": "spicy spreadable salami",
+       "it": "salame piccante spalmabile",
+       "fr": "saucisson piquant à tartiner",
+       "es": "embutido picante para untar",
+       "de": "scharfe Streichwurst"
+      }
+     },
+     {
+      "name": "Bronzi di Riace",
+      "aspect": "art",
+      "gloss": {
+       "en": "Greek bronze statues",
+       "it": "statue greche di bronzo",
+       "fr": "statues grecques en bronze",
+       "es": "estatuas griegas de bronce",
+       "de": "griechische Bronzestatuen"
+      },
+      "word": "statue"
+     },
+     {
+      "name": "bergamotto",
+      "aspect": "food",
+      "gloss": {
+       "en": "a citrus fruit for perfume and tea",
+       "it": "un agrume per profumi e tè",
+       "fr": "un agrume pour les parfums et le thé",
+       "es": "un cítrico para perfumes y té",
+       "de": "eine Zitrusfrucht für Parfüm und Tee"
+      },
+      "word": "lemon"
+     }
+    ]
+   },
+   {
+    "id": "sicilia",
+    "name": {
+     "en": "Sicily",
+     "it": "Sicilia",
+     "fr": "Sicile",
+     "es": "Sicilia",
+     "de": "Sizilien"
+    },
+    "area": "islands",
+    "tile": [
+     3,
+     7
+    ],
+    "elements": [
+     {
+      "name": "arancina",
+      "aspect": "food",
+      "gloss": {
+       "en": "fried rice ball",
+       "it": "palla di riso fritta",
+       "fr": "boulette de riz frite",
+       "es": "bola de arroz frita",
+       "de": "frittierte Reiskugel"
+      }
+     },
+     {
+      "name": "Etna",
+      "aspect": "landscape",
+      "gloss": {
+       "en": "Europe's tallest active volcano",
+       "it": "il vulcano attivo più alto d'Europa",
+       "fr": "le plus haut volcan actif d'Europe",
+       "es": "el volcán activo más alto de Europa",
+       "de": "Europas höchster aktiver Vulkan"
+      }
+     },
+     {
+      "name": "opera dei pupi",
+      "aspect": "tradition",
+      "gloss": {
+       "en": "puppet theatre of knights",
+       "it": "teatro di marionette con cavalieri",
+       "fr": "théâtre de marionnettes de chevaliers",
+       "es": "teatro de marionetas de caballeros",
+       "de": "Marionettentheater mit Rittern"
+      }
+     }
+    ]
+   },
+   {
+    "id": "sardegna",
+    "name": {
+     "en": "Sardinia",
+     "it": "Sardegna",
+     "fr": "Sardaigne",
+     "es": "Cerdeña",
+     "de": "Sardinien"
+    },
+    "area": "islands",
+    "tile": [
+     0,
+     5
+    ],
+    "elements": [
+     {
+      "name": "nuraghi",
+      "aspect": "heritage",
+      "gloss": {
+       "en": "Bronze Age stone towers",
+       "it": "torri di pietra dell'età del bronzo",
+       "fr": "tours de pierre de l'âge du bronze",
+       "es": "torres de piedra de la Edad del Bronce",
+       "de": "Steintürme aus der Bronzezeit"
+      },
+      "word": "rock"
+     },
+     {
+      "name": "canto a tenore",
+      "aspect": "music",
+      "gloss": {
+       "en": "four-voice shepherds' singing",
+       "it": "canto pastorale a quattro voci",
+       "fr": "chant pastoral à quatre voix",
+       "es": "canto pastoral a cuatro voces",
+       "de": "vierstimmiger Hirtengesang"
+      }
+     },
+     {
+      "name": "pane carasau",
+      "aspect": "food",
+      "gloss": {
+       "en": "thin crisp flatbread",
+       "it": "pane sottile e croccante",
+       "fr": "pain fin et croustillant",
+       "es": "pan fino y crujiente",
+       "de": "dünnes knuspriges Fladenbrot"
+      },
+      "word": "bread"
+     }
+    ]
+   }
+  ],
+  "marks": {
+   "same": {
+    "en": "The same at home",
+    "it": "Uguale a casa mia",
+    "fr": "Pareil chez moi",
+    "es": "Igual en mi país",
+    "de": "Gleich bei mir"
+   },
+   "different": {
+    "en": "Different at home",
+    "it": "Diverso a casa mia",
+    "fr": "Différent chez moi",
+    "es": "Diferente en mi país",
+    "de": "Anders bei mir"
+   },
+   "new": {
+    "en": "New to me",
+    "it": "Nuovo per me",
+    "fr": "Nouveau pour moi",
+    "es": "Nuevo para mí",
+    "de": "Neu für mich"
+   }
+  },
+  "frames": {
+   "compare": {
+    "en": "In my country, however…",
+    "it": "Nel mio paese invece…",
+    "fr": "Dans mon pays, en revanche…",
+    "es": "En mi país, en cambio…",
+    "de": "In meinem Land dagegen…"
+   },
+   "ask": {
+    "en": "Is it the same in your country?",
+    "it": "È uguale nel tuo paese?",
+    "fr": "C'est pareil dans ton pays ?",
+    "es": "¿Es igual en tu país?",
+    "de": "Ist das in deinem Land gleich?"
+   }
+  }
+ },
+ "story": {
+  "title": {
+   "en": "A day {at}",
+   "it": "Una giornata {at}",
+   "fr": "Une journée {at}",
+   "es": "Un día {at}",
+   "de": "Ein Tag {at}"
+  },
+  "templates": {
+   "A1": [
+    {
+     "en": "I see {the} {at}.",
+     "it": "Vedo {the} {at}.",
+     "fr": "Je vois {the} {at}.",
+     "es": "Veo {the} {at}.",
+     "de": "Ich sehe {acc} {at}."
+    },
+    {
+     "en": "{the} is {at}.",
+     "it": "{the} è {at}.",
+     "fr": "{the} est {at}.",
+     "es": "{the} está {at}.",
+     "de": "{the} ist {at}."
+    },
+    {
+     "en": "{at}, I find {the}.",
+     "it": "{at} trovo {the}.",
+     "fr": "{at}, je trouve {the}.",
+     "es": "{at} encuentro {the}.",
+     "de": "{at} finde ich {acc}."
+    }
+   ],
+   "A2": [
+    {
+     "en": "I like {the} {at}.",
+     "it": "Mi piace {the} {at}.",
+     "fr": "J'aime {the} {at}.",
+     "es": "Me gusta {the} {at}.",
+     "de": "Mir gefällt {the} {at}."
+    },
+    {
+     "en": "Look at {the}!",
+     "it": "Guarda {the}!",
+     "fr": "Regarde {the} !",
+     "es": "¡Mira {the}!",
+     "de": "Schau {acc} an!"
+    },
+    {
+     "en": "I don't like {the} {at}.",
+     "it": "Non mi piace {the} {at}.",
+     "fr": "Je n'aime pas {the} {at}.",
+     "es": "No me gusta {the} {at}.",
+     "de": "Mir gefällt {the} {at} nicht."
+    }
+   ],
+   "B1": [
+    {
+     "en": "Can we find {the} {at}?",
+     "it": "Possiamo trovare {the} {at}?",
+     "fr": "Est-ce qu'on peut trouver {the} {at} ?",
+     "es": "¿Podemos encontrar {the} {at}?",
+     "de": "Können wir {acc} {at} finden?"
+    },
+    {
+     "en": "I have to find {the} {at}.",
+     "it": "Devo trovare {the} {at}.",
+     "fr": "Je dois trouver {the} {at}.",
+     "es": "Tengo que encontrar {the} {at}.",
+     "de": "Ich muss {acc} {at} finden."
+    },
+    {
+     "en": "I would like to see {the}, please.",
+     "it": "Vorrei vedere {the}, per favore.",
+     "fr": "Je voudrais voir {the}, s'il vous plaît.",
+     "es": "Quisiera ver {the}, por favor.",
+     "de": "Ich möchte bitte {acc} sehen."
+    }
+   ]
+  }
+ },
+ "audio": {
+  "questions": {
+   "where": {
+    "en": "Where is {the}?",
+    "it": "Dov'è {the}?",
+    "fr": "Où est {the} ?",
+    "es": "¿Dónde está {the}?",
+    "de": "Wo ist {the}?"
+   },
+   "what": {
+    "en": "What do I see {at}?",
+    "it": "Che cosa vedo {at}?",
+    "fr": "Qu'est-ce que je vois {at} ?",
+    "es": "¿Qué veo {at}?",
+    "de": "Was sehe ich {at}?"
+   }
+  }
+ },
+ "debate": {
+  "names": {
+   "en": [
+    "Emma",
+    "Tom",
+    "Olivia",
+    "Jack"
+   ],
+   "it": [
+    "Giulia",
+    "Marco",
+    "Sara",
+    "Luca"
+   ],
+   "fr": [
+    "Léa",
+    "Hugo",
+    "Chloé",
+    "Louis"
+   ],
+   "es": [
+    "Lucía",
+    "Pablo",
+    "Carmen",
+    "Diego"
+   ],
+   "de": [
+    "Anna",
+    "Lukas",
+    "Mia",
+    "Felix"
+   ]
+  },
+  "open": {
+   "A1": {
+    "yes": {
+     "en": "In my opinion, yes.",
+     "it": "Secondo me, sì.",
+     "fr": "À mon avis, oui.",
+     "es": "En mi opinión, sí.",
+     "de": "Meiner Meinung nach ja."
+    },
+    "no": {
+     "en": "In my opinion, no.",
+     "it": "Secondo me, no.",
+     "fr": "À mon avis, non.",
+     "es": "En mi opinión, no.",
+     "de": "Meiner Meinung nach nein."
+    }
+   },
+   "A2": {
+    "yes": {
+     "en": "I agree.",
+     "it": "Sono d'accordo.",
+     "fr": "Je suis d'accord.",
+     "es": "Estoy de acuerdo.",
+     "de": "Ich stimme zu."
+    },
+    "no": {
+     "en": "I don't agree.",
+     "it": "Non sono d'accordo.",
+     "fr": "Je ne suis pas d'accord.",
+     "es": "No estoy de acuerdo.",
+     "de": "Ich stimme nicht zu."
+    }
+   },
+   "B1": {
+    "yes": {
+     "en": "I understand the other side, but I am in favour.",
+     "it": "Capisco l'altro punto di vista, però sono a favore.",
+     "fr": "Je comprends l'autre point de vue, mais je suis pour.",
+     "es": "Entiendo el otro punto de vista, pero estoy a favor.",
+     "de": "Ich verstehe die andere Seite, aber ich bin dafür."
+    },
+    "no": {
+     "en": "I see your point, but I am against it.",
+     "it": "Capisco il tuo punto, però sono contrario.",
+     "fr": "Je comprends ton point de vue, mais je suis contre.",
+     "es": "Entiendo tu punto de vista, pero estoy en contra.",
+     "de": "Ich verstehe deinen Punkt, aber ich bin dagegen."
+    }
+   }
+  },
+  "nuance": {
+   "en": "It depends.",
+   "it": "Dipende.",
+   "fr": "Ça dépend.",
+   "es": "Depende.",
+   "de": "Das kommt darauf an."
+  },
+  "other": {
+   "en": "On the other hand:",
+   "it": "D'altra parte:",
+   "fr": "D'un autre côté :",
+   "es": "Por otro lado:",
+   "de": "Andererseits:"
+  },
+  "frames": {
+   "A1": {
+    "en": [
+     "In my opinion…",
+     "I like… / I don't like…"
+    ],
+    "it": [
+     "Secondo me…",
+     "Mi piace… / Non mi piace…"
+    ],
+    "fr": [
+     "À mon avis…",
+     "J'aime… / Je n'aime pas…"
+    ],
+    "es": [
+     "En mi opinión…",
+     "Me gusta… / No me gusta…"
+    ],
+    "de": [
+     "Meiner Meinung nach…",
+     "Ich mag… / Ich mag … nicht."
+    ]
+   },
+   "A2": {
+    "en": [
+     "I agree because…",
+     "I don't agree because…"
+    ],
+    "it": [
+     "Sono d'accordo perché…",
+     "Non sono d'accordo perché…"
+    ],
+    "fr": [
+     "Je suis d'accord parce que…",
+     "Je ne suis pas d'accord parce que…"
+    ],
+    "es": [
+     "Estoy de acuerdo porque…",
+     "No estoy de acuerdo porque…"
+    ],
+    "de": [
+     "Ich stimme zu, weil…",
+     "Ich stimme nicht zu, weil…"
+    ]
+   },
+   "B1": {
+    "en": [
+     "I see your point, but…",
+     "On the one hand…, on the other hand…"
+    ],
+    "it": [
+     "Capisco il tuo punto, però…",
+     "Da un lato…, dall'altro…"
+    ],
+    "fr": [
+     "Je comprends ton point de vue, mais…",
+     "D'un côté…, de l'autre…"
+    ],
+    "es": [
+     "Entiendo tu punto de vista, pero…",
+     "Por un lado…, por otro lado…"
+    ],
+    "de": [
+     "Ich verstehe deinen Punkt, aber…",
+     "Einerseits…, andererseits…"
+    ]
+   }
+  },
+  "motions": [
+   {
+    "id": "sunday",
+    "motion": {
+     "en": "Shops should close on Sundays.",
+     "it": "I negozi devono restare chiusi la domenica.",
+     "fr": "Les magasins doivent rester fermés le dimanche.",
+     "es": "Las tiendas deben cerrar los domingos.",
+     "de": "Die Geschäfte sollen sonntags geschlossen bleiben."
+    },
+    "pro": {
+     "en": "Sunday is a day for family and rest.",
+     "it": "La domenica è un giorno per la famiglia e il riposo.",
+     "fr": "Le dimanche est un jour pour la famille et le repos.",
+     "es": "El domingo es un día para la familia y el descanso.",
+     "de": "Der Sonntag ist ein Tag für die Familie und die Ruhe."
+    },
+    "con": {
+     "en": "Many people can only go shopping at the weekend.",
+     "it": "Molte persone possono fare la spesa solo nel fine settimana.",
+     "fr": "Beaucoup de gens ne peuvent faire leurs courses que le week-end.",
+     "es": "Mucha gente solo puede hacer la compra el fin de semana.",
+     "de": "Viele Menschen können nur am Wochenende einkaufen."
+    },
+    "evidence": [
+     "trolley",
+     "checkout",
+     "stall"
+    ]
+   },
+   {
+    "id": "cappuccino",
+    "motion": {
+     "en": "Cappuccino is only for breakfast.",
+     "it": "Il cappuccino si beve solo a colazione.",
+     "fr": "Le cappuccino, c'est seulement pour le petit-déjeuner.",
+     "es": "El capuchino es solo para el desayuno.",
+     "de": "Cappuccino trinkt man nur zum Frühstück."
+    },
+    "pro": {
+     "en": "Milk is heavy after a big meal.",
+     "it": "Il latte è pesante dopo un pasto abbondante.",
+     "fr": "Le lait est lourd après un grand repas.",
+     "es": "La leche es pesada después de una comida abundante.",
+     "de": "Milch ist schwer nach einem großen Essen."
+    },
+    "con": {
+     "en": "You can drink what you like, when you like.",
+     "it": "Puoi bere quello che vuoi, quando vuoi.",
+     "fr": "On peut boire ce qu'on veut, quand on veut.",
+     "es": "Puedes beber lo que quieras, cuando quieras.",
+     "de": "Man kann trinken, was man will, wann man will."
+    },
+    "evidence": [
+     "milk",
+     "glass",
+     "menu"
+    ]
+   },
+   {
+    "id": "market",
+    "motion": {
+     "en": "It is better to shop at the market than at the supermarket.",
+     "it": "È meglio fare la spesa al mercato che al supermercato.",
+     "fr": "Il vaut mieux faire ses courses au marché qu'au supermarché.",
+     "es": "Es mejor comprar en el mercado que en el supermercado.",
+     "de": "Es ist besser, auf dem Markt einzukaufen als im Supermarkt."
+    },
+    "pro": {
+     "en": "At the market the fruit is fresh and local.",
+     "it": "Al mercato la frutta è fresca e locale.",
+     "fr": "Au marché, les fruits sont frais et locaux.",
+     "es": "En el mercado la fruta es fresca y local.",
+     "de": "Auf dem Markt ist das Obst frisch und regional."
+    },
+    "con": {
+     "en": "The supermarket is open longer and has everything.",
+     "it": "Il supermercato è aperto più a lungo e ha tutto.",
+     "fr": "Le supermarché est ouvert plus longtemps et a tout.",
+     "es": "El supermercado abre más horas y tiene de todo.",
+     "de": "Der Supermarkt hat länger geöffnet und hat alles."
+    },
+    "evidence": [
+     "stall",
+     "apple",
+     "tomato",
+     "trolley"
+    ]
+   },
+   {
+    "id": "cars",
+    "motion": {
+     "en": "Cars should not enter the city centre.",
+     "it": "Le auto non devono entrare nel centro città.",
+     "fr": "Les voitures ne doivent pas entrer dans le centre-ville.",
+     "es": "Los coches no deben entrar en el centro de la ciudad.",
+     "de": "Autos sollen nicht in die Innenstadt fahren."
+    },
+    "pro": {
+     "en": "Without cars the air is clean and the streets are quiet.",
+     "it": "Senza auto l'aria è pulita e le strade sono tranquille.",
+     "fr": "Sans voitures, l'air est propre et les rues sont calmes.",
+     "es": "Sin coches el aire está limpio y las calles están tranquilas.",
+     "de": "Ohne Autos ist die Luft sauber und die Straßen sind ruhig."
+    },
+    "con": {
+     "en": "Older people and shops need to reach the centre.",
+     "it": "Gli anziani e i negozi devono raggiungere il centro.",
+     "fr": "Les personnes âgées et les commerces doivent pouvoir accéder au centre.",
+     "es": "Las personas mayores y las tiendas necesitan llegar al centro.",
+     "de": "Ältere Menschen und Geschäfte müssen das Zentrum erreichen."
+    },
+    "evidence": [
+     "bicycle",
+     "bus",
+     "trafficlight"
+    ]
+   },
+   {
+    "id": "museums",
+    "motion": {
+     "en": "Museums should be free for everyone.",
+     "it": "I musei devono essere gratuiti per tutti.",
+     "fr": "Les musées doivent être gratuits pour tout le monde.",
+     "es": "Los museos deben ser gratuitos para todos.",
+     "de": "Museen sollen für alle kostenlos sein."
+    },
+    "pro": {
+     "en": "Art and history belong to everyone.",
+     "it": "L'arte e la storia appartengono a tutti.",
+     "fr": "L'art et l'histoire appartiennent à tout le monde.",
+     "es": "El arte y la historia pertenecen a todos.",
+     "de": "Kunst und Geschichte gehören allen."
+    },
+    "con": {
+     "en": "Tickets pay for the care of the paintings and statues.",
+     "it": "I biglietti pagano la cura dei quadri e delle statue.",
+     "fr": "Les billets paient l'entretien des tableaux et des statues.",
+     "es": "Las entradas pagan el cuidado de los cuadros y las estatuas.",
+     "de": "Die Eintrittskarten bezahlen die Pflege der Bilder und Statuen."
+    },
+    "evidence": [
+     "painting",
+     "statue",
+     "ticket"
+    ]
+   },
+   {
+    "id": "lunch",
+    "motion": {
+     "en": "Lunch should last at least one hour.",
+     "it": "Il pranzo deve durare almeno un'ora.",
+     "fr": "Le déjeuner doit durer au moins une heure.",
+     "es": "La comida debe durar al menos una hora.",
+     "de": "Das Mittagessen soll mindestens eine Stunde dauern."
+    },
+    "pro": {
+     "en": "Eating slowly together is good for body and mind.",
+     "it": "Mangiare piano insieme fa bene al corpo e alla mente.",
+     "fr": "Manger lentement ensemble fait du bien au corps et à l'esprit.",
+     "es": "Comer despacio juntos es bueno para el cuerpo y la mente.",
+     "de": "Langsam zusammen essen tut Körper und Geist gut."
+    },
+    "con": {
+     "en": "With a short lunch you finish work earlier.",
+     "it": "Con un pranzo breve si finisce prima di lavorare.",
+     "fr": "Avec un déjeuner court, on finit le travail plus tôt.",
+     "es": "Con una comida corta se termina antes de trabajar.",
+     "de": "Mit einer kurzen Mittagspause ist man früher mit der Arbeit fertig."
+    },
+    "evidence": [
+     "plate",
+     "table",
+     "clock"
+    ]
+   },
+   {
+    "id": "uniform",
+    "motion": {
+     "en": "Students should wear a school uniform.",
+     "it": "Gli studenti devono portare la divisa scolastica.",
+     "fr": "Les élèves doivent porter un uniforme scolaire.",
+     "es": "Los alumnos deben llevar uniforme escolar.",
+     "de": "Schüler sollen eine Schuluniform tragen."
+    },
+    "pro": {
+     "en": "With a uniform everyone is equal.",
+     "it": "Con la divisa tutti sono uguali.",
+     "fr": "Avec l'uniforme, tout le monde est égal.",
+     "es": "Con el uniforme todos son iguales.",
+     "de": "Mit einer Uniform sind alle gleich."
+    },
+    "con": {
+     "en": "Clothes are a way to show who you are.",
+     "it": "I vestiti sono un modo per mostrare chi sei.",
+     "fr": "Les vêtements sont une façon de montrer qui on est.",
+     "es": "La ropa es una forma de mostrar quién eres.",
+     "de": "Kleidung zeigt, wer man ist."
+    },
+    "evidence": [
+     "schooldesk",
+     "backpack"
+    ]
+   },
+   {
+    "id": "dialect",
+    "motion": {
+     "en": "Schools should teach the local dialect.",
+     "it": "Le scuole devono insegnare il dialetto locale.",
+     "fr": "Les écoles doivent enseigner la langue régionale.",
+     "es": "Las escuelas deben enseñar la lengua local.",
+     "de": "Schulen sollen den örtlichen Dialekt unterrichten."
+    },
+    "pro": {
+     "en": "A dialect keeps the history of a place alive.",
+     "it": "Il dialetto mantiene viva la storia di un luogo.",
+     "fr": "Une langue régionale garde vivante l'histoire d'un lieu.",
+     "es": "Una lengua local mantiene viva la historia de un lugar.",
+     "de": "Ein Dialekt hält die Geschichte eines Ortes lebendig."
+    },
+    "con": {
+     "en": "Time at school is better spent on world languages.",
+     "it": "Il tempo a scuola è meglio usarlo per le lingue straniere.",
+     "fr": "Il vaut mieux consacrer le temps scolaire aux langues étrangères.",
+     "es": "Es mejor usar el tiempo de clase para lenguas extranjeras.",
+     "de": "Die Schulzeit nutzt man besser für Fremdsprachen."
+    },
+    "evidence": [
+     "book",
+     "blackboard"
+    ]
+   },
+   {
+    "id": "august",
+    "motion": {
+     "en": "Everyone should take their holidays in August.",
+     "it": "Tutti devono andare in vacanza ad agosto.",
+     "fr": "Tout le monde doit partir en vacances en août.",
+     "es": "Todos deben irse de vacaciones en agosto.",
+     "de": "Alle sollen im August Urlaub machen."
+    },
+    "pro": {
+     "en": "In August it is hot and the schools are closed.",
+     "it": "Ad agosto fa caldo e le scuole sono chiuse.",
+     "fr": "En août, il fait chaud et les écoles sont fermées.",
+     "es": "En agosto hace calor y las escuelas están cerradas.",
+     "de": "Im August ist es heiß und die Schulen sind geschlossen."
+    },
+    "con": {
+     "en": "In August the beaches and trains are too full.",
+     "it": "Ad agosto le spiagge e i treni sono troppo pieni.",
+     "fr": "En août, les plages et les trains sont trop pleins.",
+     "es": "En agosto las playas y los trenes están demasiado llenos.",
+     "de": "Im August sind die Strände und Züge zu voll."
+    },
+    "evidence": [
+     "parasol",
+     "towel",
+     "train",
+     "suitcase"
+    ]
+   },
+   {
+    "id": "homemade",
+    "motion": {
+     "en": "Homemade food is always better.",
+     "it": "Il cibo fatto in casa è sempre migliore.",
+     "fr": "La cuisine maison est toujours meilleure.",
+     "es": "La comida casera siempre es mejor.",
+     "de": "Selbstgemachtes Essen ist immer besser."
+    },
+    "pro": {
+     "en": "At home you choose fresh ingredients.",
+     "it": "A casa scegli ingredienti freschi.",
+     "fr": "À la maison, on choisit des ingrédients frais.",
+     "es": "En casa eliges ingredientes frescos.",
+     "de": "Zu Hause wählt man frische Zutaten."
+    },
+    "con": {
+     "en": "Cooks in restaurants have more skill and time.",
+     "it": "I cuochi dei ristoranti hanno più esperienza e tempo.",
+     "fr": "Les cuisiniers des restaurants ont plus d'expérience et de temps.",
+     "es": "Los cocineros de los restaurantes tienen más experiencia y tiempo.",
+     "de": "Köche im Restaurant haben mehr Erfahrung und Zeit."
+    },
+    "evidence": [
+     "bread",
+     "tomato",
+     "basil",
+     "pizza"
+    ]
+   },
+   {
+    "id": "kiss",
+    "motion": {
+     "en": "Friends should greet each other with a kiss on the cheek.",
+     "it": "Gli amici devono salutarsi con un bacio sulla guancia.",
+     "fr": "Les amis doivent se dire bonjour avec la bise.",
+     "es": "Los amigos deben saludarse con un beso en la mejilla.",
+     "de": "Freunde sollen sich mit einem Wangenkuss begrüßen."
+    },
+    "pro": {
+     "en": "A kiss is warm and friendly.",
+     "it": "Un bacio è caldo e amichevole.",
+     "fr": "La bise est chaleureuse et amicale.",
+     "es": "Un beso es cálido y amistoso.",
+     "de": "Ein Kuss ist herzlich und freundlich."
+    },
+    "con": {
+     "en": "Some people prefer to shake hands or just say hello.",
+     "it": "Alcune persone preferiscono dare la mano o dire solo ciao.",
+     "fr": "Certaines personnes préfèrent serrer la main ou juste dire bonjour.",
+     "es": "Algunas personas prefieren dar la mano o solo decir hola.",
+     "de": "Manche Menschen geben lieber die Hand oder sagen nur Hallo."
+    },
+    "evidence": [
+     "bench",
+     "fountain"
+    ]
+   },
+   {
+    "id": "dogs",
+    "motion": {
+     "en": "Dogs should be allowed in restaurants.",
+     "it": "I cani devono poter entrare nei ristoranti.",
+     "fr": "Les chiens doivent être acceptés dans les restaurants.",
+     "es": "Los perros deben poder entrar en los restaurantes.",
+     "de": "Hunde sollen in Restaurants erlaubt sein."
+    },
+    "pro": {
+     "en": "A dog is part of the family.",
+     "it": "Il cane fa parte della famiglia.",
+     "fr": "Le chien fait partie de la famille.",
+     "es": "El perro es parte de la familia.",
+     "de": "Der Hund gehört zur Familie."
+    },
+    "con": {
+     "en": "Some guests are afraid of dogs or allergic.",
+     "it": "Alcuni clienti hanno paura dei cani o sono allergici.",
+     "fr": "Certains clients ont peur des chiens ou sont allergiques.",
+     "es": "Algunos clientes tienen miedo de los perros o son alérgicos.",
+     "de": "Manche Gäste haben Angst vor Hunden oder sind allergisch."
+    },
+    "evidence": [
+     "dog",
+     "waiter",
+     "table"
+    ]
+   },
+   {
+    "id": "walk",
+    "motion": {
+     "en": "Children should walk to school alone.",
+     "it": "I bambini devono andare a scuola da soli a piedi.",
+     "fr": "Les enfants doivent aller à l'école seuls à pied.",
+     "es": "Los niños deben ir solos a la escuela andando.",
+     "de": "Kinder sollen allein zu Fuß zur Schule gehen."
+    },
+    "pro": {
+     "en": "Walking alone makes children independent.",
+     "it": "Camminare da soli rende i bambini indipendenti.",
+     "fr": "Marcher seuls rend les enfants autonomes.",
+     "es": "Caminar solos hace a los niños independientes.",
+     "de": "Allein gehen macht Kinder selbstständig."
+    },
+    "con": {
+     "en": "The roads can be dangerous for small children.",
+     "it": "Le strade possono essere pericolose per i bambini piccoli.",
+     "fr": "Les rues peuvent être dangereuses pour les petits enfants.",
+     "es": "Las calles pueden ser peligrosas para los niños pequeños.",
+     "de": "Die Straßen können für kleine Kinder gefährlich sein."
+    },
+    "evidence": [
+     "trafficlight",
+     "backpack",
+     "busstop"
+    ]
+   },
+   {
+    "id": "local",
+    "motion": {
+     "en": "We should eat only food from our own region.",
+     "it": "Dobbiamo mangiare solo cibo della nostra regione.",
+     "fr": "Nous devons manger seulement des produits de notre région.",
+     "es": "Debemos comer solo comida de nuestra región.",
+     "de": "Wir sollen nur Essen aus unserer Region essen."
+    },
+    "pro": {
+     "en": "Local food travels less and helps local farmers.",
+     "it": "Il cibo locale viaggia meno e aiuta i contadini.",
+     "fr": "Les produits locaux voyagent moins et aident les agriculteurs.",
+     "es": "La comida local viaja menos y ayuda a los agricultores.",
+     "de": "Regionales Essen reist weniger und hilft den Bauern."
+    },
+    "con": {
+     "en": "Food from other countries makes the table more interesting.",
+     "it": "Il cibo di altri paesi rende la tavola più interessante.",
+     "fr": "La cuisine d'autres pays rend la table plus intéressante.",
+     "es": "La comida de otros países hace la mesa más interesante.",
+     "de": "Essen aus anderen Ländern macht den Tisch interessanter."
+    },
+    "evidence": [
+     "cheese",
+     "oliveoil",
+     "lemon"
+    ]
+   },
+   {
+    "id": "festival",
+    "motion": {
+     "en": "Every town should have its own food festival.",
+     "it": "Ogni paese deve avere la sua sagra.",
+     "fr": "Chaque village doit avoir sa fête gastronomique.",
+     "es": "Cada pueblo debe tener su fiesta gastronómica.",
+     "de": "Jeder Ort soll sein eigenes Essensfest haben."
+    },
+    "pro": {
+     "en": "Festivals bring people together and keep traditions alive.",
+     "it": "Le feste uniscono le persone e mantengono vive le tradizioni.",
+     "fr": "Les fêtes rassemblent les gens et gardent les traditions vivantes.",
+     "es": "Las fiestas unen a la gente y mantienen vivas las tradiciones.",
+     "de": "Feste bringen Menschen zusammen und halten Traditionen lebendig."
+    },
+    "con": {
+     "en": "Festivals are noisy and leave a lot of rubbish.",
+     "it": "Le feste sono rumorose e lasciano molti rifiuti.",
+     "fr": "Les fêtes sont bruyantes et laissent beaucoup de déchets.",
+     "es": "Las fiestas son ruidosas y dejan mucha basura.",
+     "de": "Feste sind laut und hinterlassen viel Müll."
+    },
+    "evidence": [
+     "stall",
+     "basket"
+    ]
+   },
+   {
+    "id": "train",
+    "motion": {
+     "en": "For trips in Europe, the train is better than the plane.",
+     "it": "Per viaggiare in Europa il treno è meglio dell'aereo.",
+     "fr": "Pour voyager en Europe, le train est mieux que l'avion.",
+     "es": "Para viajar por Europa, el tren es mejor que el avión.",
+     "de": "Für Reisen in Europa ist der Zug besser als das Flugzeug."
+    },
+    "pro": {
+     "en": "The train pollutes less and you can see the landscape.",
+     "it": "Il treno inquina meno e puoi vedere il paesaggio.",
+     "fr": "Le train pollue moins et on peut voir le paysage.",
+     "es": "El tren contamina menos y puedes ver el paisaje.",
+     "de": "Der Zug verschmutzt weniger und man sieht die Landschaft."
+    },
+    "con": {
+     "en": "The plane is faster for long distances.",
+     "it": "L'aereo è più veloce per le lunghe distanze.",
+     "fr": "L'avion est plus rapide pour les longues distances.",
+     "es": "El avión es más rápido para las distancias largas.",
+     "de": "Das Flugzeug ist schneller für lange Strecken."
+    },
+    "evidence": [
+     "train",
+     "platform",
+     "ticketmachine",
+     "suitcase"
+    ]
+   },
+   {
+    "id": "beach",
+    "motion": {
+     "en": "Beaches should be free, without paid umbrellas.",
+     "it": "Le spiagge devono essere libere, senza ombrelloni a pagamento.",
+     "fr": "Les plages doivent être libres, sans parasols payants.",
+     "es": "Las playas deben ser libres, sin sombrillas de pago.",
+     "de": "Strände sollen frei sein, ohne bezahlte Sonnenschirme."
+    },
+    "pro": {
+     "en": "The sea belongs to everyone.",
+     "it": "Il mare è di tutti.",
+     "fr": "La mer appartient à tout le monde.",
+     "es": "El mar es de todos.",
+     "de": "Das Meer gehört allen."
+    },
+    "con": {
+     "en": "Beach clubs keep the beach clean and safe.",
+     "it": "Gli stabilimenti tengono la spiaggia pulita e sicura.",
+     "fr": "Les plages privées gardent la plage propre et sûre.",
+     "es": "Los clubes de playa mantienen la playa limpia y segura.",
+     "de": "Strandbäder halten den Strand sauber und sicher."
+    },
+    "evidence": [
+     "parasol",
+     "towel",
+     "sandcastle"
+    ]
+   },
+   {
+    "id": "tips",
+    "motion": {
+     "en": "Tipping in restaurants should be normal.",
+     "it": "Lasciare la mancia al ristorante deve essere normale.",
+     "fr": "Laisser un pourboire au restaurant doit être normal.",
+     "es": "Dejar propina en el restaurante debe ser normal.",
+     "de": "Trinkgeld im Restaurant soll normal sein."
+    },
+    "pro": {
+     "en": "A tip says thank you for good service.",
+     "it": "La mancia dice grazie per un buon servizio.",
+     "fr": "Le pourboire dit merci pour un bon service.",
+     "es": "La propina dice gracias por un buen servicio.",
+     "de": "Trinkgeld sagt Danke für guten Service."
+    },
+    "con": {
+     "en": "Waiters should have a fair salary without tips.",
+     "it": "I camerieri devono avere uno stipendio giusto senza mance.",
+     "fr": "Les serveurs doivent avoir un salaire juste sans pourboires.",
+     "es": "Los camareros deben tener un sueldo justo sin propinas.",
+     "de": "Kellner sollen ohne Trinkgeld fair bezahlt werden."
+    },
+    "evidence": [
+     "waiter",
+     "menu"
+    ]
+   },
+   {
+    "id": "phones",
+    "motion": {
+     "en": "No phones at the dinner table.",
+     "it": "Niente telefoni a tavola durante la cena.",
+     "fr": "Pas de téléphone à table pendant le dîner.",
+     "es": "Nada de móviles en la mesa durante la cena.",
+     "de": "Keine Handys beim Abendessen am Tisch."
+    },
+    "pro": {
+     "en": "At dinner we talk and listen to each other.",
+     "it": "A cena parliamo e ci ascoltiamo.",
+     "fr": "Au dîner, on parle et on s'écoute.",
+     "es": "En la cena hablamos y nos escuchamos.",
+     "de": "Beim Abendessen reden wir und hören einander zu."
+    },
+    "con": {
+     "en": "A phone can help to show photos or find information.",
+     "it": "Il telefono può servire a mostrare foto o a cercare informazioni.",
+     "fr": "Le téléphone peut servir à montrer des photos ou à chercher une information.",
+     "es": "El móvil puede servir para enseñar fotos o buscar información.",
+     "de": "Ein Handy kann helfen, Fotos zu zeigen oder etwas nachzuschauen."
+    },
+    "evidence": [
+     "table",
+     "plate",
+     "glass"
+    ]
+   },
+   {
+    "id": "science",
+    "motion": {
+     "en": "Science is more useful than art.",
+     "it": "La scienza è più utile dell'arte.",
+     "fr": "La science est plus utile que l'art.",
+     "es": "La ciencia es más útil que el arte.",
+     "de": "Wissenschaft ist nützlicher als Kunst."
+    },
+    "pro": {
+     "en": "Science gives us medicine and machines.",
+     "it": "La scienza ci dà medicine e macchine.",
+     "fr": "La science nous donne des médicaments et des machines.",
+     "es": "La ciencia nos da medicinas y máquinas.",
+     "de": "Die Wissenschaft gibt uns Medikamente und Maschinen."
+    },
+    "con": {
+     "en": "Art helps us understand people and cultures.",
+     "it": "L'arte ci aiuta a capire le persone e le culture.",
+     "fr": "L'art nous aide à comprendre les gens et les cultures.",
+     "es": "El arte nos ayuda a entender a las personas y las culturas.",
+     "de": "Kunst hilft uns, Menschen und Kulturen zu verstehen."
+    },
+    "evidence": [
+     "telescope",
+     "microscope",
+     "painting",
+     "statue"
+    ]
+   }
+  ]
+ },
+ "bingo": {
+  "categories": {
+   "food": {
+    "en": "Food",
+    "it": "Cibo",
+    "fr": "Plat",
+    "es": "Comida",
+    "de": "Essen"
+   },
+   "drink": {
+    "en": "Drink",
+    "it": "Bevanda",
+    "fr": "Boisson",
+    "es": "Bebida",
+    "de": "Getränk"
+   },
+   "dance": {
+    "en": "Dance",
+    "it": "Danza",
+    "fr": "Danse",
+    "es": "Baile",
+    "de": "Tanz"
+   },
+   "festival": {
+    "en": "Festival",
+    "it": "Festa",
+    "fr": "Fête",
+    "es": "Fiesta",
+    "de": "Fest"
+   },
+   "building": {
+    "en": "Monument",
+    "it": "Monumento",
+    "fr": "Monument",
+    "es": "Monumento",
+    "de": "Bauwerk"
+   },
+   "sport": {
+    "en": "Sport",
+    "it": "Sport",
+    "fr": "Sport",
+    "es": "Deporte",
+    "de": "Sport"
+   },
+   "music": {
+    "en": "Music",
+    "it": "Musica",
+    "fr": "Musique",
+    "es": "Música",
+    "de": "Musik"
+   },
+   "clothing": {
+    "en": "Clothing",
+    "it": "Abbigliamento",
+    "fr": "Vêtement",
+    "es": "Ropa",
+    "de": "Kleidung"
+   },
+   "transport": {
+    "en": "Transport",
+    "it": "Trasporto",
+    "fr": "Transport",
+    "es": "Transporte",
+    "de": "Verkehrsmittel"
+   },
+   "craft": {
+    "en": "Craft",
+    "it": "Artigianato",
+    "fr": "Artisanat",
+    "es": "Artesanía",
+    "de": "Handwerk"
+   },
+   "game": {
+    "en": "Game",
+    "it": "Gioco",
+    "fr": "Jeu",
+    "es": "Juego",
+    "de": "Spiel"
+   },
+   "nature": {
+    "en": "Nature",
+    "it": "Natura",
+    "fr": "Nature",
+    "es": "Naturaleza",
+    "de": "Natur"
+   },
+   "tradition": {
+    "en": "Tradition",
+    "it": "Tradizione",
+    "fr": "Tradition",
+    "es": "Tradición",
+    "de": "Tradition"
+   }
+  },
+  "countries": {
+   "IT": {
+    "name": {
+     "en": "Italy",
+     "it": "Italia",
+     "fr": "Italie",
+     "es": "Italia",
+     "de": "Italien"
+    },
+    "items": [
+     {
+      "name": "espresso",
+      "cat": "drink"
+     },
+     {
+      "name": "gondola",
+      "cat": "transport"
+     },
+     {
+      "name": "Carnevale",
+      "cat": "festival"
+     },
+     {
+      "name": {
+       "en": "Colosseum",
+       "it": "Colosseo",
+       "fr": "Colisée",
+       "es": "Coliseo",
+       "de": "Kolosseum"
+      },
+      "cat": "building"
+     },
+     {
+      "name": "pizza",
+      "cat": "food"
+     }
+    ]
+   },
+   "FR": {
+    "name": {
+     "en": "France",
+     "it": "Francia",
+     "fr": "France",
+     "es": "Francia",
+     "de": "Frankreich"
+    },
+    "items": [
+     {
+      "name": "baguette",
+      "cat": "food"
+     },
+     {
+      "name": {
+       "en": "Eiffel Tower",
+       "it": "Torre Eiffel",
+       "fr": "tour Eiffel",
+       "es": "Torre Eiffel",
+       "de": "Eiffelturm"
+      },
+      "cat": "building"
+     },
+     {
+      "name": "pétanque",
+      "cat": "game"
+     },
+     {
+      "name": "Tour de France",
+      "cat": "sport"
+     },
+     {
+      "name": "croissant",
+      "cat": "food"
+     }
+    ]
+   },
+   "ES": {
+    "name": {
+     "en": "Spain",
+     "it": "Spagna",
+     "fr": "Espagne",
+     "es": "España",
+     "de": "Spanien"
+    },
+    "items": [
+     {
+      "name": "paella",
+      "cat": "food"
+     },
+     {
+      "name": "flamenco",
+      "cat": "dance"
+     },
+     {
+      "name": "Sagrada Família",
+      "cat": "building"
+     },
+     {
+      "name": "La Tomatina",
+      "cat": "festival"
+     },
+     {
+      "name": "tapas",
+      "cat": "food"
+     }
+    ]
+   },
+   "DE": {
+    "name": {
+     "en": "Germany",
+     "it": "Germania",
+     "fr": "Allemagne",
+     "es": "Alemania",
+     "de": "Deutschland"
+    },
+    "items": [
+     {
+      "name": "Brezel",
+      "cat": "food"
+     },
+     {
+      "name": "Oktoberfest",
+      "cat": "festival"
+     },
+     {
+      "name": "Neuschwanstein",
+      "cat": "building"
+     },
+     {
+      "name": "Lederhosen",
+      "cat": "clothing"
+     },
+     {
+      "name": "Weihnachtsmarkt",
+      "cat": "tradition"
+     }
+    ]
+   },
+   "GB": {
+    "name": {
+     "en": "United Kingdom",
+     "it": "Regno Unito",
+     "fr": "Royaume-Uni",
+     "es": "Reino Unido",
+     "de": "Vereinigtes Königreich"
+    },
+    "items": [
+     {
+      "name": {
+       "en": "double-decker bus",
+       "it": "autobus a due piani",
+       "fr": "bus à impériale",
+       "es": "autobús de dos pisos",
+       "de": "Doppeldeckerbus"
+      },
+      "cat": "transport"
+     },
+     {
+      "name": "afternoon tea",
+      "cat": "drink"
+     },
+     {
+      "name": "Big Ben",
+      "cat": "building"
+     },
+     {
+      "name": "cricket",
+      "cat": "sport"
+     },
+     {
+      "name": "kilt",
+      "cat": "clothing"
+     }
+    ]
+   },
+   "DK": {
+    "name": {
+     "en": "Denmark",
+     "it": "Danimarca",
+     "fr": "Danemark",
+     "es": "Dinamarca",
+     "de": "Dänemark"
+    },
+    "items": [
+     {
+      "name": "smørrebrød",
+      "cat": "food"
+     },
+     {
+      "name": "hygge",
+      "cat": "tradition"
+     },
+     {
+      "name": "LEGO",
+      "cat": "game"
+     },
+     {
+      "name": {
+       "en": "Viking ship",
+       "it": "nave vichinga",
+       "fr": "drakkar",
+       "es": "barco vikingo",
+       "de": "Wikingerschiff"
+      },
+      "cat": "transport"
+     },
+     {
+      "name": "Nyhavn",
+      "cat": "building"
+     }
+    ]
+   },
+   "JP": {
+    "name": {
+     "en": "Japan",
+     "it": "Giappone",
+     "fr": "Japon",
+     "es": "Japón",
+     "de": "Japan"
+    },
+    "items": [
+     {
+      "name": "sushi",
+      "cat": "food"
+     },
+     {
+      "name": "kimono",
+      "cat": "clothing"
+     },
+     {
+      "name": "origami",
+      "cat": "craft"
+     },
+     {
+      "name": "sumo",
+      "cat": "sport"
+     },
+     {
+      "name": "Shinkansen",
+      "cat": "transport"
+     }
+    ]
+   },
+   "MX": {
+    "name": {
+     "en": "Mexico",
+     "it": "Messico",
+     "fr": "Mexique",
+     "es": "México",
+     "de": "Mexiko"
+    },
+    "items": [
+     {
+      "name": "tacos",
+      "cat": "food"
+     },
+     {
+      "name": "Día de Muertos",
+      "cat": "festival"
+     },
+     {
+      "name": "mariachi",
+      "cat": "music"
+     },
+     {
+      "name": "sombrero",
+      "cat": "clothing"
+     },
+     {
+      "name": "piñata",
+      "cat": "game"
+     }
+    ]
+   },
+   "IN": {
+    "name": {
+     "en": "India",
+     "it": "India",
+     "fr": "Inde",
+     "es": "India",
+     "de": "Indien"
+    },
+    "items": [
+     {
+      "name": "Diwali",
+      "cat": "festival"
+     },
+     {
+      "name": "sari",
+      "cat": "clothing"
+     },
+     {
+      "name": "Taj Mahal",
+      "cat": "building"
+     },
+     {
+      "name": "curry",
+      "cat": "food"
+     },
+     {
+      "name": "yoga",
+      "cat": "sport"
+     }
+    ]
+   },
+   "MA": {
+    "name": {
+     "en": "Morocco",
+     "it": "Marocco",
+     "fr": "Maroc",
+     "es": "Marruecos",
+     "de": "Marokko"
+    },
+    "items": [
+     {
+      "name": "tajine",
+      "cat": "food"
+     },
+     {
+      "name": {
+       "en": "mint tea",
+       "it": "tè alla menta",
+       "fr": "thé à la menthe",
+       "es": "té de menta",
+       "de": "Minztee"
+      },
+      "cat": "drink"
+     },
+     {
+      "name": "babouches",
+      "cat": "clothing"
+     },
+     {
+      "name": "zellige",
+      "cat": "craft"
+     },
+     {
+      "name": "souk",
+      "cat": "building"
+     }
+    ]
+   },
+   "BR": {
+    "name": {
+     "en": "Brazil",
+     "it": "Brasile",
+     "fr": "Brésil",
+     "es": "Brasil",
+     "de": "Brasilien"
+    },
+    "items": [
+     {
+      "name": "Carnaval",
+      "cat": "festival"
+     },
+     {
+      "name": "samba",
+      "cat": "dance"
+     },
+     {
+      "name": "feijoada",
+      "cat": "food"
+     },
+     {
+      "name": "capoeira",
+      "cat": "sport"
+     },
+     {
+      "name": {
+       "en": "Christ the Redeemer",
+       "it": "Cristo Redentore",
+       "fr": "Christ Rédempteur",
+       "es": "Cristo Redentor",
+       "de": "Christusstatue"
+      },
+      "cat": "building"
+     }
+    ]
+   },
+   "CN": {
+    "name": {
+     "en": "China",
+     "it": "Cina",
+     "fr": "Chine",
+     "es": "China",
+     "de": "China"
+    },
+    "items": [
+     {
+      "name": "jiaozi",
+      "cat": "food"
+     },
+     {
+      "name": {
+       "en": "Chinese New Year",
+       "it": "Capodanno cinese",
+       "fr": "Nouvel An chinois",
+       "es": "Año Nuevo chino",
+       "de": "Chinesisches Neujahr"
+      },
+      "cat": "festival"
+     },
+     {
+      "name": {
+       "en": "Great Wall",
+       "it": "Grande Muraglia",
+       "fr": "Grande Muraille",
+       "es": "Gran Muralla",
+       "de": "Chinesische Mauer"
+      },
+      "cat": "building"
+     },
+     {
+      "name": "tai chi",
+      "cat": "sport"
+     },
+     {
+      "name": {
+       "en": "paper lantern",
+       "it": "lanterna di carta",
+       "fr": "lanterne en papier",
+       "es": "farolillo de papel",
+       "de": "Papierlaterne"
+      },
+      "cat": "craft"
+     }
+    ]
+   },
+   "US": {
+    "name": {
+     "en": "United States",
+     "it": "Stati Uniti",
+     "fr": "États-Unis",
+     "es": "Estados Unidos",
+     "de": "Vereinigte Staaten"
+    },
+    "items": [
+     {
+      "name": "hamburger",
+      "cat": "food"
+     },
+     {
+      "name": "baseball",
+      "cat": "sport"
+     },
+     {
+      "name": "jazz",
+      "cat": "music"
+     },
+     {
+      "name": "Thanksgiving",
+      "cat": "festival"
+     },
+     {
+      "name": {
+       "en": "yellow taxi",
+       "it": "taxi giallo",
+       "fr": "taxi jaune",
+       "es": "taxi amarillo",
+       "de": "gelbes Taxi"
+      },
+      "cat": "transport"
+     }
+    ]
+   },
+   "GR": {
+    "name": {
+     "en": "Greece",
+     "it": "Grecia",
+     "fr": "Grèce",
+     "es": "Grecia",
+     "de": "Griechenland"
+    },
+    "items": [
+     {
+      "name": "souvlaki",
+      "cat": "food"
+     },
+     {
+      "name": "sirtaki",
+      "cat": "dance"
+     },
+     {
+      "name": {
+       "en": "Acropolis",
+       "it": "Acropoli",
+       "fr": "Acropole",
+       "es": "Acrópolis",
+       "de": "Akropolis"
+      },
+      "cat": "building"
+     },
+     {
+      "name": "feta",
+      "cat": "food"
+     },
+     {
+      "name": "bouzouki",
+      "cat": "music"
+     }
+    ]
+   },
+   "TR": {
+    "name": {
+     "en": "Turkey",
+     "it": "Turchia",
+     "fr": "Turquie",
+     "es": "Turquía",
+     "de": "Türkei"
+    },
+    "items": [
+     {
+      "name": "baklava",
+      "cat": "food"
+     },
+     {
+      "name": {
+       "en": "Turkish coffee",
+       "it": "caffè turco",
+       "fr": "café turc",
+       "es": "café turco",
+       "de": "türkischer Kaffee"
+      },
+      "cat": "drink"
+     },
+     {
+      "name": "Hagia Sophia",
+      "cat": "building"
+     },
+     {
+      "name": "nazar",
+      "cat": "craft"
+     },
+     {
+      "name": "kebab",
+      "cat": "food"
+     }
+    ]
+   },
+   "EG": {
+    "name": {
+     "en": "Egypt",
+     "it": "Egitto",
+     "fr": "Égypte",
+     "es": "Egipto",
+     "de": "Ägypten"
+    },
+    "items": [
+     {
+      "name": {
+       "en": "pyramids",
+       "it": "piramidi",
+       "fr": "pyramides",
+       "es": "pirámides",
+       "de": "Pyramiden"
+      },
+      "cat": "building"
+     },
+     {
+      "name": "felucca",
+      "cat": "transport"
+     },
+     {
+      "name": "koshari",
+      "cat": "food"
+     },
+     {
+      "name": "papyrus",
+      "cat": "craft"
+     },
+     {
+      "name": {
+       "en": "the Nile",
+       "it": "il Nilo",
+       "fr": "le Nil",
+       "es": "el Nilo",
+       "de": "der Nil"
+      },
+      "cat": "nature"
+     }
+    ]
+   }
+  }
+ },
+ "memory": {
+  "modes": {
+   "flat-flat": {
+    "en": "Picture ↔ picture",
+    "it": "Immagine ↔ immagine",
+    "fr": "Image ↔ image",
+    "es": "Imagen ↔ imagen",
+    "de": "Bild ↔ Bild"
+   },
+   "flat-3d": {
+    "en": "Picture ↔ 3D model",
+    "it": "Immagine ↔ modello 3D",
+    "fr": "Image ↔ modèle 3D",
+    "es": "Imagen ↔ modelo 3D",
+    "de": "Bild ↔ 3D-Modell"
+   },
+   "3d-word": {
+    "en": "3D model ↔ word",
+    "it": "Modello 3D ↔ parola",
+    "fr": "Modèle 3D ↔ mot",
+    "es": "Modelo 3D ↔ palabra",
+    "de": "3D-Modell ↔ Wort"
+   }
+  },
+  "sets": {
+   "food": {
+    "label": {
+     "en": "Food",
+     "it": "Cibo",
+     "fr": "Nourriture",
+     "es": "Comida",
+     "de": "Essen"
+    },
+    "words": [
+     {
+      "vocab": "bread"
+     },
+     {
+      "vocab": "milk"
+     },
+     {
+      "vocab": "cheese"
+     },
+     {
+      "vocab": "egg"
+     },
+     {
+      "vocab": "tomato"
+     },
+     {
+      "vocab": "lemon"
+     },
+     {
+      "vocab": "apple"
+     },
+     {
+      "vocab": "pizza"
+     },
+     {
+      "vocab": "fish"
+     },
+     {
+      "vocab": "basil"
+     },
+     {
+      "vocab": "oliveoil"
+     }
+    ]
+   },
+   "transport": {
+    "label": {
+     "en": "Transportation",
+     "it": "Trasporti",
+     "fr": "Transports",
+     "es": "Transporte",
+     "de": "Verkehrsmittel"
+    },
+    "words": [
+     {
+      "vocab": "bus"
+     },
+     {
+      "vocab": "train"
+     },
+     {
+      "vocab": "bicycle"
+     },
+     {
+      "vocab": "sailboat"
+     },
+     {
+      "vocab": "rowboat"
+     },
+     {
+      "id": "car",
+      "kit": "car",
+      "w": {
+       "en": "the car",
+       "it": "la macchina",
+       "fr": "la voiture",
+       "es": "el coche",
+       "de": "das Auto"
+      },
+      "tint": "#2f6fb3"
+     },
+     {
+      "id": "plane",
+      "kit": "plane",
+      "w": {
+       "en": "the plane",
+       "it": "l'aereo",
+       "fr": "l'avion",
+       "es": "el avión",
+       "de": "das Flugzeug"
+      },
+      "tint": "#f2f2f0"
+     },
+     {
+      "id": "scooter",
+      "kit": "scooter",
+      "w": {
+       "en": "the scooter",
+       "it": "il motorino",
+       "fr": "le scooter",
+       "es": "la moto",
+       "de": "der Motorroller"
+      },
+      "tint": "#7fc6b4"
+     }
+    ]
+   },
+   "professions": {
+    "label": {
+     "en": "Professions",
+     "it": "Professioni",
+     "fr": "Métiers",
+     "es": "Profesiones",
+     "de": "Berufe"
+    },
+    "words": [
+     {
+      "vocab": "waiter"
+     },
+     {
+      "id": "cook",
+      "kit": "cook",
+      "w": {
+       "en": "the cook",
+       "it": "il cuoco",
+       "fr": "le cuisinier",
+       "es": "el cocinero",
+       "de": "der Koch"
+      },
+      "tint": "#fafafa"
+     },
+     {
+      "id": "teacher",
+      "kit": "teacher",
+      "w": {
+       "en": "the teacher",
+       "it": "l'insegnante",
+       "fr": "le professeur",
+       "es": "el profesor",
+       "de": "der Lehrer"
+      },
+      "tint": "#6b4fa3"
+     },
+     {
+      "id": "doctor",
+      "kit": "doctor",
+      "w": {
+       "en": "the doctor",
+       "it": "il medico",
+       "fr": "le médecin",
+       "es": "el médico",
+       "de": "der Arzt"
+      },
+      "tint": "#fafafa"
+     },
+     {
+      "id": "farmer",
+      "kit": "farmer",
+      "w": {
+       "en": "the farmer",
+       "it": "il contadino",
+       "fr": "l'agriculteur",
+       "es": "el agricultor",
+       "de": "der Bauer"
+      },
+      "tint": "#3f6fa8"
+     },
+     {
+      "id": "firefighter",
+      "kit": "firefighter",
+      "w": {
+       "en": "the firefighter",
+       "it": "il pompiere",
+       "fr": "le pompier",
+       "es": "el bombero",
+       "de": "der Feuerwehrmann"
+      },
+      "tint": "#2b2b2b"
+     },
+     {
+      "id": "police",
+      "kit": "police",
+      "w": {
+       "en": "the police officer",
+       "it": "il poliziotto",
+       "fr": "le policier",
+       "es": "el policía",
+       "de": "der Polizist"
+      },
+      "tint": "#1f3a6b"
+     },
+     {
+      "id": "baker",
+      "kit": "baker",
+      "w": {
+       "en": "the baker",
+       "it": "il fornaio",
+       "fr": "le boulanger",
+       "es": "el panadero",
+       "de": "der Bäcker"
+      },
+      "tint": "#f4efe4"
+     }
+    ]
+   },
+   "colors": {
+    "label": {
+     "en": "Colors",
+     "it": "Colori",
+     "fr": "Couleurs",
+     "es": "Colores",
+     "de": "Farben"
+    },
+    "words": [
+     {
+      "id": "red",
+      "kit": "swatch",
+      "w": {
+       "en": "red",
+       "it": "rosso",
+       "fr": "rouge",
+       "es": "rojo",
+       "de": "rot"
+      },
+      "tint": "#d32f2f"
+     },
+     {
+      "id": "blue",
+      "kit": "swatch",
+      "w": {
+       "en": "blue",
+       "it": "blu",
+       "fr": "bleu",
+       "es": "azul",
+       "de": "blau"
+      },
+      "tint": "#1e5bc6"
+     },
+     {
+      "id": "green",
+      "kit": "swatch",
+      "w": {
+       "en": "green",
+       "it": "verde",
+       "fr": "vert",
+       "es": "verde",
+       "de": "grün"
+      },
+      "tint": "#2e8b3e"
+     },
+     {
+      "id": "yellow",
+      "kit": "swatch",
+      "w": {
+       "en": "yellow",
+       "it": "giallo",
+       "fr": "jaune",
+       "es": "amarillo",
+       "de": "gelb"
+      },
+      "tint": "#f4c430"
+     },
+     {
+      "id": "white",
+      "kit": "swatch",
+      "w": {
+       "en": "white",
+       "it": "bianco",
+       "fr": "blanc",
+       "es": "blanco",
+       "de": "weiß"
+      },
+      "tint": "#f7f7f2"
+     },
+     {
+      "id": "black",
+      "kit": "swatch",
+      "w": {
+       "en": "black",
+       "it": "nero",
+       "fr": "noir",
+       "es": "negro",
+       "de": "schwarz"
+      },
+      "tint": "#1c1c1c"
+     },
+     {
+      "id": "orange",
+      "kit": "swatch",
+      "w": {
+       "en": "orange",
+       "it": "arancione",
+       "fr": "orange",
+       "es": "naranja",
+       "de": "orange"
+      },
+      "tint": "#f08a24"
+     },
+     {
+      "id": "purple",
+      "kit": "swatch",
+      "w": {
+       "en": "purple",
+       "it": "viola",
+       "fr": "violet",
+       "es": "morado",
+       "de": "lila"
+      },
+      "tint": "#7b3fa0"
+     }
+    ]
+   },
+   "nature": {
+    "label": {
+     "en": "Natural elements",
+     "it": "Elementi naturali",
+     "fr": "Éléments naturels",
+     "es": "Elementos naturales",
+     "de": "Naturelemente"
+    },
+    "words": [
+     {
+      "vocab": "tree"
+     },
+     {
+      "vocab": "flower"
+     },
+     {
+      "vocab": "rock"
+     },
+     {
+      "id": "mountain",
+      "kit": "mountain",
+      "w": {
+       "en": "the mountain",
+       "it": "la montagna",
+       "fr": "la montagne",
+       "es": "la montaña",
+       "de": "der Berg"
+      }
+     },
+     {
+      "id": "sun",
+      "kit": "sun",
+      "w": {
+       "en": "the sun",
+       "it": "il sole",
+       "fr": "le soleil",
+       "es": "el sol",
+       "de": "die Sonne"
+      }
+     },
+     {
+      "id": "cloud",
+      "kit": "cloud",
+      "w": {
+       "en": "the cloud",
+       "it": "la nuvola",
+       "fr": "le nuage",
+       "es": "la nube",
+       "de": "die Wolke"
+      }
+     },
+     {
+      "id": "sea",
+      "kit": "sea",
+      "w": {
+       "en": "the sea",
+       "it": "il mare",
+       "fr": "la mer",
+       "es": "el mar",
+       "de": "das Meer"
+      }
+     },
+     {
+      "id": "fire",
+      "kit": "fire",
+      "w": {
+       "en": "the fire",
+       "it": "il fuoco",
+       "fr": "le feu",
+       "es": "el fuego",
+       "de": "das Feuer"
+      }
+     }
+    ]
+   },
+   "weekdays": {
+    "label": {
+     "en": "Weekdays",
+     "it": "Giorni della settimana",
+     "fr": "Jours de la semaine",
+     "es": "Días de la semana",
+     "de": "Wochentage"
+    },
+    "words": [
+     {
+      "id": "monday",
+      "kit": "day1",
+      "w": {
+       "en": "Monday",
+       "it": "lunedì",
+       "fr": "lundi",
+       "es": "lunes",
+       "de": "Montag"
+      },
+      "tint": "#e45d50"
+     },
+     {
+      "id": "tuesday",
+      "kit": "day2",
+      "w": {
+       "en": "Tuesday",
+       "it": "martedì",
+       "fr": "mardi",
+       "es": "martes",
+       "de": "Dienstag"
+      },
+      "tint": "#f08a24"
+     },
+     {
+      "id": "wednesday",
+      "kit": "day3",
+      "w": {
+       "en": "Wednesday",
+       "it": "mercoledì",
+       "fr": "mercredi",
+       "es": "miércoles",
+       "de": "Mittwoch"
+      },
+      "tint": "#e8b923"
+     },
+     {
+      "id": "thursday",
+      "kit": "day4",
+      "w": {
+       "en": "Thursday",
+       "it": "giovedì",
+       "fr": "jeudi",
+       "es": "jueves",
+       "de": "Donnerstag"
+      },
+      "tint": "#3d9b5b"
+     },
+     {
+      "id": "friday",
+      "kit": "day5",
+      "w": {
+       "en": "Friday",
+       "it": "venerdì",
+       "fr": "vendredi",
+       "es": "viernes",
+       "de": "Freitag"
+      },
+      "tint": "#2f86c4"
+     },
+     {
+      "id": "saturday",
+      "kit": "day6",
+      "w": {
+       "en": "Saturday",
+       "it": "sabato",
+       "fr": "samedi",
+       "es": "sábado",
+       "de": "Samstag"
+      },
+      "tint": "#6b4fa3"
+     },
+     {
+      "id": "sunday",
+      "kit": "day7",
+      "w": {
+       "en": "Sunday",
+       "it": "domenica",
+       "fr": "dimanche",
+       "es": "domingo",
+       "de": "Sonntag"
+      },
+      "tint": "#c2477a"
+     }
+    ]
+   },
+   "time": {
+    "label": {
+     "en": "Time",
+     "it": "Il tempo",
+     "fr": "L'heure",
+     "es": "El tiempo",
+     "de": "Die Zeit"
+    },
+    "words": [
+     {
+      "vocab": "clock"
+     },
+     {
+      "id": "morning",
+      "kit": "morning",
+      "w": {
+       "en": "the morning",
+       "it": "la mattina",
+       "fr": "le matin",
+       "es": "la mañana",
+       "de": "der Morgen"
+      }
+     },
+     {
+      "id": "noon",
+      "kit": "noon",
+      "w": {
+       "en": "midday",
+       "it": "il mezzogiorno",
+       "fr": "midi",
+       "es": "el mediodía",
+       "de": "der Mittag"
+      }
+     },
+     {
+      "id": "evening",
+      "kit": "evening",
+      "w": {
+       "en": "the evening",
+       "it": "la sera",
+       "fr": "le soir",
+       "es": "el atardecer",
+       "de": "der Abend"
+      }
+     },
+     {
+      "id": "night",
+      "kit": "night",
+      "w": {
+       "en": "the night",
+       "it": "la notte",
+       "fr": "la nuit",
+       "es": "la noche",
+       "de": "die Nacht"
+      }
+     },
+     {
+      "id": "hour",
+      "kit": "hourglass",
+      "w": {
+       "en": "the hour",
+       "it": "l'ora",
+       "fr": "l'heure",
+       "es": "la hora",
+       "de": "die Stunde"
+      }
+     },
+     {
+      "id": "minute",
+      "kit": "stopwatch",
+      "w": {
+       "en": "the minute",
+       "it": "il minuto",
+       "fr": "la minute",
+       "es": "el minuto",
+       "de": "die Minute"
+      }
+     },
+     {
+      "id": "alarm",
+      "kit": "alarmclock",
+      "w": {
+       "en": "the alarm clock",
+       "it": "la sveglia",
+       "fr": "le réveil",
+       "es": "el despertador",
+       "de": "der Wecker"
+      },
+      "tint": "#d84a3a"
+     }
+    ]
+   },
+   "objects": {
+    "label": {
+     "en": "Objects",
+     "it": "Oggetti",
+     "fr": "Objets",
+     "es": "Objetos",
+     "de": "Gegenstände"
+    },
+    "words": [
+     {
+      "vocab": "book"
+     },
+     {
+      "vocab": "chair"
+     },
+     {
+      "vocab": "glass"
+     },
+     {
+      "vocab": "plate"
+     },
+     {
+      "vocab": "suitcase"
+     },
+     {
+      "vocab": "backpack"
+     },
+     {
+      "vocab": "vase"
+     },
+     {
+      "vocab": "telescope"
+     },
+     {
+      "vocab": "kite"
+     },
+     {
+      "vocab": "basket"
+     }
+    ]
+   },
+   "rooms": {
+    "label": {
+     "en": "Household rooms",
+     "it": "Stanze della casa",
+     "fr": "Pièces de la maison",
+     "es": "Habitaciones de la casa",
+     "de": "Zimmer im Haus"
+    },
+    "words": [
+     {
+      "id": "kitchen",
+      "kit": "kitchen",
+      "w": {
+       "en": "the kitchen",
+       "it": "la cucina",
+       "fr": "la cuisine",
+       "es": "la cocina",
+       "de": "die Küche"
+      }
+     },
+     {
+      "id": "bathroom",
+      "kit": "bathroom",
+      "w": {
+       "en": "the bathroom",
+       "it": "il bagno",
+       "fr": "la salle de bains",
+       "es": "el baño",
+       "de": "das Badezimmer"
+      }
+     },
+     {
+      "id": "bedroom",
+      "kit": "bedroom",
+      "w": {
+       "en": "the bedroom",
+       "it": "la camera da letto",
+       "fr": "la chambre",
+       "es": "el dormitorio",
+       "de": "das Schlafzimmer"
+      }
+     },
+     {
+      "id": "livingroom",
+      "kit": "livingroom",
+      "w": {
+       "en": "the living room",
+       "it": "il soggiorno",
+       "fr": "le salon",
+       "es": "el salón",
+       "de": "das Wohnzimmer"
+      }
+     },
+     {
+      "id": "diningroom",
+      "kit": "diningroom",
+      "w": {
+       "en": "the dining room",
+       "it": "la sala da pranzo",
+       "fr": "la salle à manger",
+       "es": "el comedor",
+       "de": "das Esszimmer"
+      }
+     },
+     {
+      "id": "study",
+      "kit": "studyroom",
+      "w": {
+       "en": "the study",
+       "it": "lo studio",
+       "fr": "le bureau",
+       "es": "el despacho",
+       "de": "das Arbeitszimmer"
+      }
+     },
+     {
+      "id": "garden",
+      "kit": "gardenroom",
+      "w": {
+       "en": "the garden",
+       "it": "il giardino",
+       "fr": "le jardin",
+       "es": "el jardín",
+       "de": "der Garten"
+      }
+     }
+    ]
+   },
+   "family": {
+    "label": {
+     "en": "Family",
+     "it": "Famiglia",
+     "fr": "Famille",
+     "es": "Familia",
+     "de": "Familie"
+    },
+    "words": [
+     {
+      "id": "mother",
+      "kit": "mother",
+      "w": {
+       "en": "the mother",
+       "it": "la madre",
+       "fr": "la mère",
+       "es": "la madre",
+       "de": "die Mutter"
+      },
+      "tint": "#c2477a"
+     },
+     {
+      "id": "father",
+      "kit": "father",
+      "w": {
+       "en": "the father",
+       "it": "il padre",
+       "fr": "le père",
+       "es": "el padre",
+       "de": "der Vater"
+      },
+      "tint": "#2f6fb3"
+     },
+     {
+      "id": "sister",
+      "kit": "sister",
+      "w": {
+       "en": "the sister",
+       "it": "la sorella",
+       "fr": "la sœur",
+       "es": "la hermana",
+       "de": "die Schwester"
+      },
+      "tint": "#f08a24"
+     },
+     {
+      "id": "brother",
+      "kit": "brother",
+      "w": {
+       "en": "the brother",
+       "it": "il fratello",
+       "fr": "le frère",
+       "es": "el hermano",
+       "de": "der Bruder"
+      },
+      "tint": "#3d9b5b"
+     },
+     {
+      "id": "grandmother",
+      "kit": "grandmother",
+      "w": {
+       "en": "the grandmother",
+       "it": "la nonna",
+       "fr": "la grand-mère",
+       "es": "la abuela",
+       "de": "die Großmutter"
+      },
+      "tint": "#7b3fa0"
+     },
+     {
+      "id": "grandfather",
+      "kit": "grandfather",
+      "w": {
+       "en": "the grandfather",
+       "it": "il nonno",
+       "fr": "le grand-père",
+       "es": "el abuelo",
+       "de": "der Großvater"
+      },
+      "tint": "#6d5a45"
+     },
+     {
+      "id": "baby",
+      "kit": "baby",
+      "w": {
+       "en": "the baby",
+       "it": "il neonato",
+       "fr": "le bébé",
+       "es": "el bebé",
+       "de": "das Baby"
+      },
+      "tint": "#f2c6d4"
+     }
+    ]
+   },
+   "traditions": {
+    "label": {
+     "en": "Traditions",
+     "it": "Tradizioni",
+     "fr": "Traditions",
+     "es": "Tradiciones",
+     "de": "Traditionen"
+    },
+    "words": [
+     {
+      "id": "christmas",
+      "kit": "xmastree",
+      "w": {
+       "en": "Christmas",
+       "it": "il Natale",
+       "fr": "Noël",
+       "es": "la Navidad",
+       "de": "Weihnachten"
+      }
+     },
+     {
+      "id": "carnival",
+      "kit": "mask",
+      "w": {
+       "en": "the carnival",
+       "it": "il Carnevale",
+       "fr": "le carnaval",
+       "es": "el carnaval",
+       "de": "der Karneval"
+      }
+     },
+     {
+      "id": "easter",
+      "kit": "easteregg",
+      "w": {
+       "en": "Easter",
+       "it": "la Pasqua",
+       "fr": "Pâques",
+       "es": "la Pascua",
+       "de": "Ostern"
+      }
+     },
+     {
+      "id": "birthday",
+      "kit": "cake",
+      "w": {
+       "en": "the birthday",
+       "it": "il compleanno",
+       "fr": "l'anniversaire",
+       "es": "el cumpleaños",
+       "de": "der Geburtstag"
+      }
+     },
+     {
+      "id": "newyear",
+      "kit": "fireworks",
+      "w": {
+       "en": "New Year",
+       "it": "il Capodanno",
+       "fr": "le Nouvel An",
+       "es": "el Año Nuevo",
+       "de": "das Neujahr"
+      }
+     },
+     {
+      "id": "wedding",
+      "kit": "rings",
+      "w": {
+       "en": "the wedding",
+       "it": "il matrimonio",
+       "fr": "le mariage",
+       "es": "la boda",
+       "de": "die Hochzeit"
+      }
+     },
+     {
+      "id": "nativity",
+      "kit": "nativity",
+      "w": {
+       "en": "the nativity scene",
+       "it": "il presepe",
+       "fr": "la crèche",
+       "es": "el belén",
+       "de": "die Krippe"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

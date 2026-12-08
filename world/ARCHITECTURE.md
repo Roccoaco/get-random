@@ -179,6 +179,35 @@ A mission follows the workbook's own steps, made interactive:
 - **Culture notes** appear when you enter a place (for example the *Domenica al museo* in Italy, or the free *carafe d'eau* in France), chosen by the target language.
 - Everything is stored in `localStorage` only (`getrandom.openworld.v1`), like the Get Random app.
 
+### 3.6 Cultural challenges (🎭 Culture, or "Challenges" anywhere in the world)
+Six activities, each in **60 versions per language** (Italian, English, French, Spanish, German): versions 1–20 are A1, 21–40 A2, 41–60 B1. `tools/culture.py` builds them from words, zone phrases and grammar already in the game, plus `data/culture.json`. Version *n* uses the same random seed in every language, so "Bingo 12" is the same card in IT, FR or DE. The 🎭 button in the toolbar, the floating **Challenges** button and the **Challenges here** chip on the zone banner all open the hub. The hub suggests versions for the place you are standing in, at your level.
+
+| Activity | What changes with the level |
+|---|---|
+| **Cultural gaps**: 60 elements from the 20 Italian regions (3 per region) on a tile map | A1: mark each element *same / different / new to me*. A2: first choose the cultural aspect. B1: also write a comparison with a sentence frame. A gap map and per-aspect bars grow over every version |
+| **Word-bank story**: a story set in one place, one cultural aspect per sentence | A1: 4 sentences in the present. A2: likes and dislikes (*mi piace / non mi piace*). B1: modals (*dobbiamo, vorrei, possiamo*) and a continuation written with two bank words. Read aloud with line highlighting |
+| **Debate**: 20 motions about the places in the world | 2 to 4 participants with stances, sentence frames, evidence chips that point to real objects in the world, a vote and a reflection; longer arguments at higher levels |
+| **Cultural bingo**: 16 countries × 5 items in 13 categories | 3×3 with flags and country names (A1), 4×4 (A2), 5×5 audio-only (B1). Every correct square adds that country to the Atlas (live flag update) |
+| **Memory**: 11 sets (food, transport, professions, colours, nature, weekdays, time, objects, rooms, family, traditions) | 6 / 8 / 10 pairs. Three mode buttons: picture ↔ picture, picture ↔ live 3D model, 3D model ↔ word |
+| **Audio comprehension** | IT and FR: workbook passages with their questions. Distractors are other workbook answers of the same kind (a place for "where", a person for "who"), and practice items become grammar questions. Every language also gets passages generated from the world. B1 hides the text until you answer |
+
+### 3.7 Atlas (🌍)
+A world-map workshop on top of the game, styled after a pastel political map with a flag strip:
+- **3D Earth in the centre**: drag to turn (with inertia), scroll or pinch to zoom, use the arrow keys, click a country. The globe is `assets/earth.glb` from `blender/build_kits.py --earth` when present (UVs match the map texture), otherwise a Three.js sphere.
+- **198 flags along the bottom** (193 UN members + Vatican, Palestine, Kosovo, Taiwan, Western Sahara). A flag is in colour, with its map colour underneath, once its country is on your map. **Flag live update**: adding a country from the map, a continent, the flag strip or a Bingo square makes its flag pop, scroll into view and get spoken.
+- **Customise**: title, country names, graticule, ocean colour, per-country colours (6-colour pastel palette, no two neighbours alike), add a continent or all 198, clear, and a reference image laid over the flat map for tracing.
+- **Site & terrain analysis**: pin a site, open Street View, satellite, Esri Wayback historical imagery or OpenStreetMap, load elevation (Open Topo Data, Mapzen), draw contours and cut a cross-section A–B (length, rise, steepest slope).
+- **Building & solar**: a 3D site studio on that terrain. Draw a parcel, extrude a building (floors, floor height, setback), and read area, coverage, height, floor area, FAR and a rough roof PV figure. Set the sun from date and solar time for shadows, altitude, azimuth and day length. Load OpenStreetMap buildings (Overpass).
+- **Height & scale**: a 1.75 m figure, a ruler (horizontal, along the ground, height difference, slope), an inspect tool for building heights, and placing kit models or your own `.glb` (1 unit = 1 m).
+- **Diagrams & masterplans**: the map as PNG (4096 × 2048, with or without labels and grid), GeoJSON or SVG; the site as an orthographic PNG base image with north arrow and scale bar, DXF R12 layers (CONTOURS, PARCEL, BUILDING, OSM_BUILDINGS, RULER) for CAD, SVG layers, and GeoJSON.
+
+If the elevation or Overpass services are unreachable, the site tools fall back to the Open World terrain as an offline demo.
+
+### 3.8 Voices and accessibility
+- `tools/voices.py` pre-generates ElevenLabs audio (`eleven_multilingual_v2`) for every spoken line in IT, EN, FR, DE and ES. Each clip is named by an FNV-1a hash of `lang|text`, computed identically in Python and JS. The game plays a clip when one exists and otherwise uses the device voice.
+- Everything that is spoken also appears in a caption bar that is an ARIA live region, so VoiceOver reads it. Every 🔊 button has a spoken label: what it says and in which language.
+- `js/icons.js` turns every emoji in the interface into a small rendered Three.js icon (one accent colour plus white), keeping the button's name for screen readers. This also covers content added later.
+
 ---
 
 ## 4. Runtime modules (Three.js, no build step)
@@ -187,12 +216,16 @@ A mission follows the workbook's own steps, made interactive:
 |---|---|
 | `index.html`, `css/world.css` | page shell and UI; fonts are system fonts; works offline once loaded |
 | `vendor/three.bundle.js` | three r187 + GLTFLoader, bundled and minified with esbuild (MIT, `vendor/three.LICENSE`) |
-| `js/main.js` | scene, lights, terrain, objects, explorer (WASD / arrows / touch joystick, drag to look, wheel zoom), colliders, walkable bridge, picking, labels, zone banner, minimap, compass arrow, IT·EN·FR rail, zip foundation layer |
+| `js/main.js` | scene, lights, terrain, objects, explorer (WASD / arrows / touch joystick, drag to look, wheel zoom), colliders, walkable bridge, picking, labels, zone banner, minimap, compass arrow, IT·EN·FR·DE·ES rail, zip foundation layer |
 | `js/terrain.js` | `heightAt()` (twin of the Python one), `surfaceAt()` → grass/sand/sea/road/square, vertex-coloured ground and water |
 | `js/kits.js` | recipe → meshes (shared geometry and material caches), grey "out of lens" materials, part animations (windmill sails, planet, bobbing boats) |
 | `js/state.js` | profile and progress, word and noun lookup, lens filter, speech, toasts, loose answer check |
 | `js/activities.js` | Passport, Lens, riddles, listening, Lost!, recipes, sketching, Notebook, Curriculum map |
 | `js/missions.js` | workbook missions, noticeboards, the edition flip and the bridge view |
+| `js/culture.js` | cultural challenges hub and the six activities |
+| `js/atlas.js` | Atlas: globe, flat map, flags, map customisation, site/terrain, studio, exports |
+| `js/thumbs.js` | one shared offscreen renderer for kit thumbnails, memory cards and live-rotating 3D faces |
+| `js/icons.js` | emoji → Three.js icons, with accessible names |
 
 `window.openWorld` exposes the runtime API (`teleport`, `setLang`, `nearest`, `learn`…) for teachers' devtools and automated checks.
 
@@ -208,6 +241,10 @@ A mission follows the workbook's own steps, made interactive:
 | `world.json` | merged, compact runtime file: languages, zones (by language), words and nouns (article stripped), terrain parameters, `objects[]: {v, k, p, yaw, zone, s?, t?, float?, on?}`, missions by zone, spawn |
 | `motion_tokens.json` | language colours, label in/hold/out timing and easing, wipe timing, card style |
 | `motion_cards.json` | words, zone intros, 18 theme titles in IT / EN / FR + tokens |
+| `culture.json` | aspects, the 20 regions × 3 elements, story templates per level, debate motions and frames, bingo countries and categories, memory sets and modes, all in IT/EN/FR/ES/DE |
+| `activities_<lang>.json` | generated: `{gaps, story, debate, bingo, memory, audio}` × 60 versions `{v, level, …}` + `regions`, `aspects`, `memoryModes`. Workbook-based audio goes to a private overlay, `activities_<lang>.workbook.json` |
+| `countries.json` | generated by `worldsmith atlas`: `palette`, `countries[]: {cc, name, continent, capital, c: [lon,lat], bbox, col, nb[], rings[{p:[lon,lat,…], h?}], point?}` |
+| `voices.json` (optional) | `{lang: [hash…]}`: which ElevenLabs clips exist in `audio/<lang>/` |
 | `assets.json` (optional) | `foundation: {path, scale, replaceTerrain, replaceObjects}`, `byWord: {fox: "…/fox.glb"}`, `nodeTags: {glb: {nodeName: vocabId}}`, `unmatched[]` |
 
 ---
@@ -239,8 +276,16 @@ python3 world/tools/worldsmith.py import-pdf "Francais_en_pratique.pdf" --lang f
 python3 world/tools/worldsmith.py build
 python3 world/tools/worldsmith.py serve        # http://localhost:8000/world/
 
-# Blender: same recipes → editable models
-blender -b -P world/blender/build_kits.py -- --kits --world
+# Atlas data: borders (world-atlas, Natural Earth 1:50m) + flags (flag-icons)
+npm pack world-atlas@2.0.2 flag-icons@7.6.0     # then untar both
+python3 world/tools/worldsmith.py atlas --world-atlas package-world-atlas/ --flags package-flag-icons/
+
+# Voices (optional): ElevenLabs clips for every spoken line in IT/EN/FR/DE/ES
+ELEVENLABS_API_KEY=… python3 world/tools/worldsmith.py voices --dry-run   # count characters first
+ELEVENLABS_API_KEY=… python3 world/tools/worldsmith.py voices
+
+# Blender: same recipes → editable models, and the Atlas globe
+blender -b -P world/blender/build_kits.py -- --kits --world --earth
 
 # Motion Canvas: animated cards with the same tokens
 cd world/motion && npm install && npm start      # editor; set variables lang / zone / theme, then Render
@@ -261,6 +306,8 @@ cd world/motion && npm install && npm start      # editor; set variables lang / 
 - Blender (bpy 5.0, headless): `--kits` exported 75 models and `--world` exported `world.glb` with terrain and 194 objects.
 - Round trip: the Blender `world.glb` was zipped and run through `ingest-zip`. It tagged 197 nodes with 0 unmatched, and the browser ran entirely on the zip layer. A `../` zip-slip entry in the test zip was rejected.
 - Motion Canvas: the project typechecks and bundles with Vite. The scenes have not been rendered to video here: that needs the Motion Canvas editor running in a browser.
+- Cultural challenges and Atlas (headless Chromium, in IT, DE and FR): the hub and all six activities, the three memory modes, bingo adding countries to the Atlas, the globe (drag, zoom, fly to a flag), flat map, adding a continent, demo terrain with contours and a cross-section, the studio (parcel, 8-floor building, metrics, ruler, placing a model) and all six exports, with no console errors. `build` makes 60 versions × 6 activities × 5 languages, and its validation passes. Blender (bpy 5.3) exported `earth.glb`, and all 36,480 faces point outward.
+- Not tested here: ElevenLabs (needs a key), Open Topo Data and Overpass (unreachable from the test machine; the offline fallbacks were tested), the external Street View / Wayback links, VoiceOver itself (live regions and labels are in place).
 - Not tested: real speech voices (they depend on the device), touch devices, and `build_kits.py --tag` on a real `.blend`.
 
 ## 10. Next steps

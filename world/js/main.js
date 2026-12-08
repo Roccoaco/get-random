@@ -3,9 +3,12 @@ import * as THREE from '../vendor/three.bundle.js';
 import { GLTFLoader } from '../vendor/three.bundle.js';
 import { heightAt, surfaceAt, buildTerrain } from './terrain.js';
 import { buildKit, animate, greyOf } from './kits.js';
-import { S, W, save, word, noun, zoneOf, langMeta, langColor, others, TRIAD, collect, inLens, speak, toast, esc } from './state.js';
+import { S, W, save, word, noun, zoneOf, langMeta, langColor, others, TRIAD, RAIL, collect, inLens, speak, toast, esc } from './state.js';
 import * as A from './activities.js';
 import * as M from './missions.js';
+import * as C from './culture.js';
+import * as AT from './atlas.js';
+import { iconize } from './icons.js';
 
 const $ = s => document.querySelector(s);
 const base = new URL('.', import.meta.url).href.replace(/js\/$/, '');
@@ -13,8 +16,10 @@ const getJSON = (p, optional) => fetch(base + p).then(r => (r.ok ? r.json() : op
 
 const [world, kits, tokens] = await Promise.all([getJSON('data/world.json'), getJSON('data/kits.json'), getJSON('data/motion_tokens.json')]);
 const eds = Object.keys(world.workbook.editions || {});
-const [assets, ...books] = await Promise.all([world.assets ? getJSON('data/assets.json', 1) : null, ...eds.map(l => getJSON(`data/workbook_${l}.json`, 1))]);
-Object.assign(W, { world, kits, tokens, assets, books: Object.fromEntries(eds.map((l, i) => [l, books[i]]).filter(([, b]) => b)) });
+const [assets, voiceMan, ...books] = await Promise.all([world.assets ? getJSON('data/assets.json', 1) : null, world.voices ? getJSON('data/voices.json', 1) : null,
+  ...eds.map(l => getJSON(`data/workbook_${l}.json`, 1))]);
+Object.assign(W, { world, kits, tokens, assets, base, books: Object.fromEntries(eds.map((l, i) => [l, books[i]]).filter(([, b]) => b)),
+  voices: voiceMan ? Object.fromEntries(Object.entries(voiceMan.langs).map(([l, ids]) => [l, new Set(ids)])) : null });
 const T = world.terrain;
 document.documentElement.style.setProperty('--label-in', tokens.label.in + 's');
 document.documentElement.style.setProperty('--label-ease', tokens.label.ease);
@@ -305,15 +310,15 @@ export function applyLens() {
 // ---------------------------------------------------------------- language switch (IT · EN · FR)
 const rail = $('#rail');
 function renderRail() {
-  const extra = world.order.filter(l => !TRIAD.includes(l));
-  rail.innerHTML = TRIAD.map(l => `<button class="lang ${S.lang === l ? 'on' : ''}" data-l="${l}" style="--c:${langColor(l)}" aria-pressed="${S.lang === l}">
-      <b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><i>${W.books[l] ? esc(W.books[l].title) : 'bridge language'}</i></button>`).join('')
+  const extra = world.order.filter(l => !RAIL.includes(l));
+  rail.innerHTML = RAIL.map(l => `<button class="lang ${S.lang === l ? 'on' : ''}" data-l="${l}" style="--c:${langColor(l)}" aria-pressed="${S.lang === l}">
+      <b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><i>${W.books[l] ? esc(W.books[l].title) : l === 'en' ? 'bridge language' : 'voices and activities'}</i></button>`).join('')
     + `<select id="more" aria-label="More languages"><option value="">+</option>${extra.map(l => `<option value="${l}" ${S.lang === l ? 'selected' : ''}>${l.toUpperCase()} ${esc(langMeta(l).name)}</option>`).join('')}</select>`;
   rail.style.setProperty('--c', langColor(S.lang));
 }
 rail.addEventListener('click', e => { const b = e.target.closest('.lang'); if (b) setLang(b.dataset.l); });
 rail.addEventListener('change', e => { if (e.target.id === 'more' && e.target.value) setLang(e.target.value); });
-export function cycleLang() { const i = TRIAD.indexOf(S.lang); setLang(TRIAD[(i + 1) % 3]); }
+export function cycleLang() { const i = RAIL.indexOf(S.lang); setLang(RAIL[(i + 1) % RAIL.length]); }
 export function setLang(l) {
   if (l === S.lang) return;
   const from = S.lang;
@@ -325,7 +330,7 @@ export function setLang(l) {
   wipe.innerHTML = `<div><b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><small>${W.books[l] ? esc(W.books[l].title) : 'English bridge: Italian and French side by side'}</small></div>`;
   wipe.classList.remove('go'); void wipe.offsetWidth; wipe.classList.add('go');
   scarfMat.color.set(langColor(l));
-  renderRail(); relabel(); zoneBanner(true); A.onLang(from, l); M.onLang(from, l);
+  renderRail(); relabel(); zoneBanner(true); A.onLang(from, l); M.onLang(from, l); C.onLang(from, l); AT.onLang(from, l);
   document.documentElement.lang = l;
 }
 
@@ -345,7 +350,7 @@ function zoneBanner(force) {
   el.innerHTML = `<div class="zn">${esc(best.name[S.lang])}<button data-say="name" title="Say it">🔊</button></div>
     <div class="ph">“${esc(best.phrase[S.lang])}” <button data-say="phrase" title="Say it">🔊</button></div>
     <div class="ph gl">${others().map(l => `<span><b>${l.toUpperCase()}</b> ${esc(best.phrase[l])}</span>`).join('')}</div>
-    <div class="chips"><span class="chip">${esc(world.grammar[best.grammar].label)}</span><span class="chip">${best.cefr}</span>${themes.length ? `<button class="chip go" data-board>📋 ${themes.length} workbook theme${themes.length > 1 ? 's' : ''}: open the noticeboard</button>` : ''}</div>
+    <div class="chips"><span class="chip">${esc(world.grammar[best.grammar].label)}</span><span class="chip">${best.cefr}</span><button class="chip go" data-culture>🎭 Challenges here</button>${themes.length ? `<button class="chip go" data-board>📋 ${themes.length} workbook theme${themes.length > 1 ? 's' : ''}: open the noticeboard</button>` : ''}</div>
     ${note ? `<div class="note">${esc(note)}</div>` : ''}`;
   el.classList.add('show');
   if (!force) speak(best.name[S.lang]);
@@ -354,6 +359,7 @@ $('#zone').addEventListener('click', e => {
   const s = e.target.dataset.say;
   if (s && curZone) speak(curZone[s][S.lang]);
   if (e.target.closest('[data-board]') && curZone) M.openBoard(curZone.id);
+  if (e.target.closest('[data-culture]') && curZone) C.open(null, curZone.id);
 });
 
 const mm = $('#minimap'), mctx = mm.getContext('2d');
@@ -400,6 +406,7 @@ function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.asp
 addEventListener('resize', resize); resize();
 let last = performance.now(), frame = 0;
 function loop(now) {
+  if (api.paused) { last = now; requestAnimationFrame(loop); return; }   // the Atlas has the screen
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   updateHero(dt); updateCamera();
   const t = now / 1000;
@@ -418,9 +425,10 @@ export const api = {
   teleport(x, z) { P.x = x; P.z = z; P.y = groundAt(x, z); },
   fog(near, far) { scene.fog.near = near; scene.fog.far = far; },
   nearest(id) { let b = null, bd = 1e9; for (const r of objects) if (r.id === id && !r.hidden) { const d = Math.hypot(r.o.p[0] - P.x, r.o.p[2] - P.z); if (d < bd) { bd = d; b = r; } } return b; },
-  setTarget, applyLens, setLang, cycleLang, learn,
+  setTarget, applyLens, setLang, cycleLang, learn, paused: false, currentZone: () => curZone,
 };
-A.init(api); M.init(api);
+A.init(api); M.init(api); C.init(api); AT.init(api);
+iconize(document.body);
 window.openWorld = api;   // handy in devtools and for automated checks
 renderRail(); applyLens();
 document.documentElement.lang = S.lang;

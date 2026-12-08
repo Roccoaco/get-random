@@ -1,6 +1,6 @@
 // Learning layer: passport (personalisation), Lens filters, riddles, listening hunt,
 // recipe quests, the "Lost!" navigation challenge, sketching, notebook and curriculum map.
-import { S, W, save, reset, word, noun, zoneOf, langMeta, langColor, others, TRIAD, inLens, levelOk, speak, toast, esc, fmt } from './state.js';
+import { S, W, save, reset, word, noun, zoneOf, langMeta, langColor, others, TRIAD, RAIL, inLens, levelOk, speak, toast, esc, fmt } from './state.js';
 
 let api;
 const $ = s => document.querySelector(s);
@@ -35,11 +35,11 @@ export function passport() {
   const w = W.world;
   const tracks = w.workbook.tracks;
   const b = open('Your learning passport', `
-    <p class="lead">Choose what you hear and read in the world. You can switch at any time with the <b>IT · EN · FR</b> rail at the top or the <kbd>L</kbd> key.</p>
+    <p class="lead">Choose what you hear and read in the world. You can switch at any time with the <b>IT · EN · FR · DE · ES</b> rail at the top or the <kbd>L</kbd> key.</p>
     <h3>I am learning</h3>
-    <div class="big3">${TRIAD.map(l => `<label class="pick" style="--c:${langColor(l)}"><input type="radio" name="lang" value="${l}" ${S.lang === l ? 'checked' : ''}>
-      <b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><small>${W.books[l] ? 'Workbook: ' + esc(W.books[l].title) : 'Bridge: objects in English, workbooks in IT and FR side by side'}</small></label>`).join('')}</div>
-    <details><summary>More languages (objects and phrases only)</summary><div class="row">${w.order.filter(l => !TRIAD.includes(l)).map(l => `<label><input type="radio" name="lang" value="${l}" ${S.lang === l ? 'checked' : ''}> ${esc(langMeta(l).name)}</label>`).join('')}</div></details>
+    <div class="big3 five">${RAIL.map(l => `<label class="pick" style="--c:${langColor(l)}"><input type="radio" name="lang" value="${l}" ${S.lang === l ? 'checked' : ''}>
+      <b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><small>${W.books[l] ? 'Workbook: ' + esc(W.books[l].title) : l === 'en' ? 'Bridge: objects in English, workbooks in IT and FR side by side' : 'Objects, phrases, cultural challenges and audio'}</small></label>`).join('')}</div>
+    <details><summary>More languages (objects and phrases only)</summary><div class="row">${w.order.filter(l => !RAIL.includes(l)).map(l => `<label><input type="radio" name="lang" value="${l}" ${S.lang === l ? 'checked' : ''}> ${esc(langMeta(l).name)}</label>`).join('')}</div></details>
     <h3>My school track (sets the workbook page and level)</h3>
     <div class="row">${Object.entries(tracks).map(([k, t]) => `<label class="pill"><input type="radio" name="track" value="${k}" ${S.track === k ? 'checked' : ''}> ${esc(t.label)} <small>${t.range}</small></label>`).join('')}</div>
     <h3>Help me in</h3>
