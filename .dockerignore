@@ -1,0 +1,11 @@
+.git
+**/node_modules
+world/motion/output
+world/sources/*
+!world/sources/README.md
+world/data/.sources.json
+world/data/workbook_*.json
+world/data/assets.json
+world/assets/zip
+dist
+**/__pycache__

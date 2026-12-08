@@ -14,8 +14,13 @@
       read node names from each glTF and tag them with vocabulary ids (assets.json).
       The largest scene (or one named world/map/terrain) becomes the foundation layer.
 
+  python3 world/tools/worldsmith.py up [--host 0.0.0.0] [--motion]
+      The one command: imports any workbook PDFs and the newest .zip in world/sources/,
+      builds, serves http://localhost:8000/world/ and rebuilds when sources or data change.
+      --once builds and exits (deploys); --no-serve keeps rebuilding behind another server.
+
   python3 world/tools/worldsmith.py serve [--port 8000]
-      Serve the repository so world/index.html can fetch its data.
+      Only serve the repository (no build).
 
 Standard library only. pdftotext (poppler) is used for PDFs, with pypdf as a fallback.
 """
@@ -779,12 +784,171 @@ def cmd_ingest_zip(args):
     print('Next: python3 world/tools/worldsmith.py build')
 
 
-def cmd_serve(args):
+# --------------------------------------------------------------------------------------------
+# up: one command that syncs world/sources/, builds, serves and rebuilds on change
+# --------------------------------------------------------------------------------------------
+SOURCES = os.path.join(WORLD, 'sources')
+STAMP = os.path.join(DATA, '.sources.json')
+WATCHED = ['curriculum.json', 'kits.json', 'motion_tokens.json']
+MARKERS = {'it': ('ITALIANO DA USARE', 'ITALIANO L2'), 'fr': ('LE FRANÇAIS EN PRATIQUE', 'FRANÇAIS LANGUE'), 'en': ('ENGLISH IN USE',)}
+
+
+def detect_lang(path):
+    n = norm(os.path.basename(path))
+    for lang, keys in (('it', ('italian',)), ('fr', ('francais', 'french')), ('en', ('english', 'inglese', 'anglais'))):
+        if any(k in n for k in keys):
+            return lang
+    head = pdf_text(path)[:4000].upper()
+    for lang, keys in MARKERS.items():
+        if any(k in head for k in keys):
+            return lang
+    return None
+
+
+def sig(path):
+    st = os.stat(path)
+    return [int(st.st_mtime), st.st_size]
+
+
+def sync_sources(src, opts):
+    """Import new or changed PDFs and the newest zip from the drop folder. Returns True if anything changed."""
+    stamp = json.load(open(STAMP)) if os.path.exists(STAMP) else {}
+    files = sorted(os.listdir(src)) if os.path.isdir(src) else []
+    changed = False
+    for f in files:
+        p = os.path.join(src, f)
+        if f.lower().endswith('.pdf') and stamp.get(f) != sig(p):
+            lang = detect_lang(p)
+            if not lang:
+                print('  ? %s: could not tell its language (put "italiano", "francais" or "english" in the file name)' % f)
+                continue
+            cmd_import_pdf(argparse.Namespace(pdf=p, lang=lang))
+            stamp[f] = sig(p)
+            changed = True
+    zips = sorted((f for f in files if f.lower().endswith('.zip')), key=lambda f: os.path.getmtime(os.path.join(src, f)))
+    settings = {}
+    sp = os.path.join(src, 'settings.json')
+    if os.path.exists(sp):
+        settings = json.load(open(sp, encoding='utf-8'))
+    want = (zips[-1], sig(os.path.join(src, zips[-1])), settings) if zips else None
+    have = stamp.get('_zip')
+    if want and list(want) != have:
+        cmd_ingest_zip(argparse.Namespace(zip=os.path.join(src, want[0]), scale=settings.get('scale', 1.0),
+                                          replace_terrain=settings.get('replaceTerrain', opts.replace_terrain),
+                                          replace_objects=settings.get('replaceObjects', opts.replace_objects)))
+        stamp['_zip'] = list(want)
+        changed = True
+    elif not want and have:   # the zip was removed: back to the built-in map
+        ap = os.path.join(DATA, 'assets.json')
+        if os.path.exists(ap):
+            os.remove(ap)
+        shutil.rmtree(os.path.join(WORLD, 'assets', 'zip'), ignore_errors=True)
+        del stamp['_zip']
+        print('Zip removed from sources: using the built-in map again.')
+        changed = True
+    with open(STAMP, 'w') as f:
+        json.dump(stamp, f)
+    return changed
+
+
+def snapshot(src):
+    out = {w: sig(os.path.join(DATA, w)) for w in WATCHED if os.path.exists(os.path.join(DATA, w))}
+    if os.path.isdir(src):
+        out.update({'src/' + f: sig(os.path.join(src, f)) for f in os.listdir(src)})
+    return out
+
+
+def rebuild(src, args):
+    try:
+        sync_sources(src, args)
+        cmd_build(argparse.Namespace(seed=args.seed))
+        return True
+    except SystemExit:
+        print('Build failed: fix the errors above; the last good world keeps being served.')
+    except Exception as e:  # keep the server alive while someone edits the data
+        print('Build failed: %s' % e)
+    return False
+
+
+def watch(src, args):
+    import time
+    last = snapshot(src)
+    while True:
+        time.sleep(1.5)
+        now = snapshot(src)
+        if now != last:
+            time.sleep(0.8)            # let a copy or a save finish
+            now = snapshot(src)
+            print('\nChange detected, rebuilding…')
+            rebuild(src, args)
+            last = snapshot(src)
+
+
+def start_motion(args):
+    mdir = os.path.join(WORLD, 'motion')
+    npm = shutil.which('npm')
+    if not npm:
+        print('Motion Canvas skipped: install Node.js 18+ to use --motion.')
+        return None
+    if not os.path.isdir(os.path.join(mdir, 'node_modules')):
+        subprocess.run([npm, 'install', '--no-audit', '--no-fund'], cwd=mdir, check=True)
+    print('Motion Canvas editor: http://localhost:9000/')
+    return subprocess.Popen([npm, 'start', '--', '--host', args.host, '--port', '9000'], cwd=mdir)
+
+
+def serve(args):
     import http.server, functools
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
+                          '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json'}
+
+        def end_headers(self):
+            if '/world/data/' in self.path or self.path.endswith(('.html', '/')):
+                self.send_header('Cache-Control', 'no-cache')
+            super().end_headers()
+
+        def do_GET(self):
+            if self.path.startswith(('/world/sources', '/world/tools', '/world/blender', '/world/motion')):
+                return self.send_error(404)
+            return super().do_GET()
+
+        def log_message(self, fmt, *a):
+            if args.verbose:
+                super().log_message(fmt, *a)
+
     root = os.path.dirname(WORLD)
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=root)
-    print('Serving %s at http://localhost:%d/world/' % (root, args.port))
-    http.server.ThreadingHTTPServer(('127.0.0.1', args.port), handler).serve_forever()
+    httpd = http.server.ThreadingHTTPServer((args.host, args.port), functools.partial(Handler, directory=root))
+    shown = 'localhost' if args.host in ('127.0.0.1', '0.0.0.0') else args.host
+    print('\nOpen World: http://%s:%d/world/   (Get Random app: http://%s:%d/)   Ctrl+C to stop' % (shown, args.port, shown, args.port))
+    httpd.serve_forever()
+
+
+def cmd_up(args):
+    import threading
+    src = os.path.abspath(args.sources)
+    os.makedirs(src, exist_ok=True)
+    print('Sources folder: %s' % src)
+    if not rebuild(src, args) and args.once:
+        sys.exit(1)
+    if args.once:
+        return
+    if not args.no_watch:
+        threading.Thread(target=watch, args=(src, args), daemon=True).start()
+    motion = start_motion(args) if args.motion else None
+    try:
+        if args.no_serve:
+            threading.Event().wait()
+        serve(args)
+    except KeyboardInterrupt:
+        print('\nStopped.')
+    finally:
+        if motion:
+            motion.terminate()
+
+
+def cmd_serve(args):
+    serve(args)
 
 
 def main():
@@ -797,7 +961,20 @@ def main():
     p.add_argument('--replace-terrain', action='store_true', help='hide the procedural ground and walk on the zip scene')
     p.add_argument('--replace-objects', action='store_true', help='hide the built-in objects: the zip scene brings its own tagged objects')
     p.set_defaults(fn=cmd_ingest_zip)
-    p = sub.add_parser('serve'); p.add_argument('--port', type=int, default=8000); p.set_defaults(fn=cmd_serve)
+    p = sub.add_parser('serve'); p.add_argument('--port', type=int, default=8000); p.add_argument('--host', default='127.0.0.1')
+    p.add_argument('--verbose', action='store_true'); p.set_defaults(fn=cmd_serve)
+    p = sub.add_parser('up', help='sync world/sources, build, serve and rebuild on change (the one command to run)')
+    p.add_argument('--sources', default=SOURCES, help='drop folder for workbook PDFs, a world .zip and settings.json')
+    p.add_argument('--host', default='127.0.0.1', help='0.0.0.0 to let other devices on your network connect')
+    p.add_argument('--port', type=int, default=8000)
+    p.add_argument('--seed', type=int, default=7)
+    p.add_argument('--once', action='store_true', help='sync and build, then exit (for deploys and CI)')
+    p.add_argument('--no-serve', action='store_true', help='keep watching and rebuilding, let another server serve the files')
+    p.add_argument('--no-watch', action='store_true')
+    p.add_argument('--motion', action='store_true', help='also start the Motion Canvas editor on port 9000')
+    p.add_argument('--replace-terrain', action='store_true'); p.add_argument('--replace-objects', action='store_true')
+    p.add_argument('--verbose', action='store_true')
+    p.set_defaults(fn=cmd_up)
     a = ap.parse_args()
     a.fn(a)
 

@@ -1,0 +1,25 @@
+# docker compose up -d          → http://SERVER:8080/world/  (and the Get Random app at /)
+# docker compose --profile motion up   → also the Motion Canvas editor at :9000
+services:
+  world:
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      # drop workbook PDFs, a world .zip and settings.json here; they are built in and never served
+      - ./world/sources:/usr/share/nginx/html/world/sources:ro
+    restart: unless-stopped
+
+  motion:
+    profiles: ["motion"]
+    image: node:20-alpine
+    working_dir: /app/world/motion
+    volumes:
+      - .:/app
+      - motion_modules:/app/world/motion/node_modules
+    command: sh -c "npm install --no-audit --no-fund && npm start -- --host 0.0.0.0 --port 9000"
+    ports:
+      - "9000:9000"
+
+volumes:
+  motion_modules:

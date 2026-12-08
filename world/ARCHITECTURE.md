@@ -230,6 +230,8 @@ python3 world/tools/worldsmith.py build
 
 ## 7. Commands
 
+For day-to-day use, `python3 world/tools/worldsmith.py up` (local) and `docker compose up -d --build` (server) do all of this automatically: see [RUNNING.md](RUNNING.md). The individual steps are:
+
 ```bash
 # Python: workbooks → data, data → world
 python3 world/tools/worldsmith.py import-pdf "Italiano_da_usare_Tre_ordini.pdf" --lang it

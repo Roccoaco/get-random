@@ -29,9 +29,10 @@ A 3D open world for learning Italian, English and French (plus Spanish, German a
 It is built from four toolchains that share one data spine in `world/data/`: Python (`world/tools/worldsmith.py`: imports the workbook PDFs, lays out the world, ingests a zip of 3D assets), Three.js (`world/js/`), Blender (`world/blender/build_kits.py`) and Motion Canvas (`world/motion/`).
 
 ```
-python3 world/tools/worldsmith.py build
-python3 world/tools/worldsmith.py serve
+python3 world/tools/worldsmith.py up      # local: drop PDFs/zip into world/sources/, open http://localhost:8000/world/
+docker compose up -d --build              # server: http://SERVER:8080/world/
 ```
+Full guide: [world/RUNNING.md](world/RUNNING.md).
 
 ## Privacy
 Weeks, diary and library are saved only in your own browser (`localStorage`). Nothing is sent to a server. Clearing site data or switching device starts fresh.
