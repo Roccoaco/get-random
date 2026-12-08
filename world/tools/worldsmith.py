@@ -652,6 +652,7 @@ def cmd_build(args):
             os.remove(overlay)          # the workbook was removed: drop its derived text too
         acts[lang] = dict(a, audioWorkbook=wb or [])
     world['activities'] = culture.LANGS
+    world['activitiesWorkbook'] = [l for l in culture.LANGS if acts[l]['audioWorkbook']]
     save('world.json', world)
 
     # Motion Canvas feed: word cards + zone intros + workbook theme cards (IT / EN / FR)

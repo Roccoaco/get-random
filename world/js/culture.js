@@ -34,7 +34,7 @@ async function data(lang = actLang()) {
     if (!r.ok) throw new Error(`activities_${lang}.json is missing: run python3 world/tools/worldsmith.py build`);
     const d = await r.json();
     // workbook passages (Audio comprehension) come from a private overlay built next to the workbook
-    try { const w = await fetch(`${W.base}data/activities_${lang}.workbook.json`); if (w.ok) d.audio = (await w.json()).audio; } catch { /* not there: world audio */ }
+    if (W.world.activitiesWorkbook?.includes(lang)) try { const w = await fetch(`${W.base}data/activities_${lang}.workbook.json`); if (w.ok) d.audio = (await w.json()).audio; } catch { /* not there: world audio */ }
     cache[lang] = d;
   }
   return cache[lang];
