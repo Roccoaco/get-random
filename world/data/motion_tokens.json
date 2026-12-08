@@ -1,0 +1,8 @@
+{
+ "about": "Shared animation + colour tokens. Motion Canvas scenes (motion/) and the Three.js runtime (CSS variables) read the same values.",
+ "lang": {"it": {"color": "#1f8a4c", "ink": "#ffffff"}, "en": {"color": "#2b59c3", "ink": "#ffffff"}, "fr": {"color": "#c8323f", "ink": "#ffffff"},
+          "es": {"color": "#d4880f", "ink": "#ffffff"}, "de": {"color": "#3b3b3b", "ink": "#ffffff"}, "da": {"color": "#b3263a", "ink": "#ffffff"}},
+ "label": {"in": 0.35, "hold": 6, "out": 0.25, "lift": 18, "ease": "cubic-bezier(.34,1.56,.64,1)"},
+ "wipe": {"dur": 0.6, "ease": "cubic-bezier(.65,0,.35,1)"},
+ "card": {"w": 1280, "h": 720, "bg": "#fbf8f1", "ink": "#1d1b19", "radius": 36, "typeSpeed": 0.045}
+}

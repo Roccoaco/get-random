@@ -21,6 +21,18 @@ Available in English, Italiano, Français, Español, Deutsch and Dansk. Use the 
 ### How the generator stays fresh
 Sparks are built from templates with open slots (country, genre, colour, skill, question…) plus optional twists. That grammar gives millions of combinations. A novelty ledger fingerprints every spark you have seen and steers new weeks away from them. Sparks are stored as language-neutral recipes rather than sentences, so switching language rewrites your whole week instantly.
 
+## Open World (language learning)
+**Play:** https://roccoaco.github.io/get-random/world/ · **Design:** [world/ARCHITECTURE.md](world/ARCHITECTURE.md)
+
+A 3D open world for learning Italian, English and French (plus Spanish, German and Danish words). Walk through a forest, park, beach, hill, river, city centre, station, market, supermarket, restaurant, art and science museums and a school. Click any object to see and hear its name. Workbook missions from *Italiano da usare* and *Le français en pratique* (18 themes × 3 school tracks) are on noticeboards around the map. The **IT · EN · FR** switch (or the <kbd>L</kbd> key) moves the whole world and the open mission between the three languages.
+
+It is built from four toolchains that share one data spine in `world/data/`: Python (`world/tools/worldsmith.py`: imports the workbook PDFs, lays out the world, ingests a zip of 3D assets), Three.js (`world/js/`), Blender (`world/blender/build_kits.py`) and Motion Canvas (`world/motion/`).
+
+```
+python3 world/tools/worldsmith.py build
+python3 world/tools/worldsmith.py serve
+```
+
 ## Privacy
 Weeks, diary and library are saved only in your own browser (`localStorage`). Nothing is sent to a server. Clearing site data or switching device starts fresh.
 

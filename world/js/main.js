@@ -1,0 +1,429 @@
+// Open World runtime: scene, explorer, picking, labels, minimap, language switch.
+import * as THREE from '../vendor/three.bundle.js';
+import { GLTFLoader } from '../vendor/three.bundle.js';
+import { heightAt, surfaceAt, buildTerrain } from './terrain.js';
+import { buildKit, animate, greyOf } from './kits.js';
+import { S, W, save, word, noun, zoneOf, langMeta, langColor, others, TRIAD, collect, inLens, speak, toast, esc } from './state.js';
+import * as A from './activities.js';
+import * as M from './missions.js';
+
+const $ = s => document.querySelector(s);
+const base = new URL('.', import.meta.url).href.replace(/js\/$/, '');
+const getJSON = (p, optional) => fetch(base + p).then(r => (r.ok ? r.json() : optional ? null : Promise.reject(new Error(p + ' ' + r.status))));
+
+const [world, kits, tokens] = await Promise.all([getJSON('data/world.json'), getJSON('data/kits.json'), getJSON('data/motion_tokens.json')]);
+const eds = Object.keys(world.workbook.editions || {});
+const [assets, ...books] = await Promise.all([world.assets ? getJSON('data/assets.json', 1) : null, ...eds.map(l => getJSON(`data/workbook_${l}.json`, 1))]);
+Object.assign(W, { world, kits, tokens, assets, books: Object.fromEntries(eds.map((l, i) => [l, books[i]]).filter(([, b]) => b)) });
+const T = world.terrain;
+document.documentElement.style.setProperty('--label-in', tokens.label.in + 's');
+document.documentElement.style.setProperty('--label-ease', tokens.label.ease);
+document.documentElement.style.setProperty('--wipe', tokens.wipe.dur + 's');
+
+// ---------------------------------------------------------------- scene
+const canvas = $('#scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene();
+const SKY = new THREE.Color('#bfe1f2');
+scene.background = SKY;
+scene.fog = new THREE.Fog(SKY, 70, 330);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 900);
+scene.add(new THREE.HemisphereLight('#e8f6ff', '#5a6b3a', 1.15));
+const sun = new THREE.DirectionalLight('#fff4dc', 1.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 260 });
+scene.add(sun, sun.target);
+
+const { ground, water } = buildTerrain(T, world.zones);
+scene.add(ground, water);
+
+// ---------------------------------------------------------------- objects
+const objects = [];      // { o, group, id, zone }
+const pickables = [];
+const colliders = [];    // [x, z, r]
+const bridges = [];
+const anims = [];
+for (const [i, o] of world.objects.entries()) {
+  const g = buildKit(kits, o.k, o.t);
+  g.position.set(o.p[0], o.p[1], o.p[2]);
+  g.rotation.y = o.yaw;
+  if (o.s) g.scale.setScalar(o.s);
+  g.userData.obj = i;
+  scene.add(g);
+  const rec = { o, group: g, id: o.v, zone: o.zone };
+  objects.push(rec);
+  g.traverse(m => { if (m.isMesh) { m.userData.obj = i; m.userData.mat = m.material; pickables.push(m); } });
+  g.userData.anim.forEach(m => anims.push([m, i * 0.7]));
+  if (o.k === 'bridge') bridges.push(o);
+  else if (!o.float && o.on === undefined && !['flower', 'mushroom', 'shell', 'towel', 'crab', 'kite', 'fish', 'plate', 'chair'].includes(o.k)) {
+    const r = { building: 6.5, house: 4, train: 0, platform: 0, stall: 1.2, shelf: 1.0, fountain: 1.7, chapel: 2.8, windmill: 1.5, bus: 0 }[o.k];
+    if (r !== 0) colliders.push([o.p[0], o.p[2], r ?? 0.6 * (o.s || 1)]);
+  }
+  if (o.k === 'train' || o.k === 'bus' || o.k === 'platform') {
+    // long objects: a row of small colliders along their local x axis
+    const L = { train: 6, bus: 4, platform: 7 }[o.k], c = Math.cos(o.yaw), s = Math.sin(o.yaw);
+    for (let t = -L; t <= L; t += 1.5) colliders.push([o.p[0] + c * t, o.p[2] - s * t, o.k === 'platform' ? 1.6 : 1.5]);
+  }
+}
+
+// Optional foundation layer and per-word models from the user's zip (tools/worldsmith.py ingest-zip)
+let foundation = null;
+const loader = new GLTFLoader();
+function register(group, vid, pos) {
+  const i = objects.length;
+  const near = world.zones.find(z => Math.hypot(pos[0] - z.center[0], pos[2] - z.center[1]) < z.radius);
+  const zone = near?.id || (world.words[vid]?.zone !== '*' ? world.words[vid]?.zone : null) || null;
+  objects.push({ o: { v: vid, k: 'zip', p: pos, zone }, group, id: vid, zone });
+  group.traverse(m => { if (m.isMesh) { m.userData.obj = i; m.userData.mat = m.material; pickables.push(m); } });
+}
+if (assets?.foundation) {
+  try {
+    const gltf = await loader.loadAsync(base + assets.foundation.path);
+    foundation = gltf.scene;
+    foundation.scale.setScalar(assets.foundation.scale || 1);
+    foundation.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } });
+    scene.add(foundation);
+    foundation.updateMatrixWorld(true);
+    if (assets.foundation.replaceTerrain) { ground.visible = false; }
+    if (assets.foundation.replaceObjects) {
+      for (const r of objects) { r.group.visible = false; r.hidden = true; }
+      colliders.length = 0;
+    }
+    const tags = {};
+    for (const [name, vid] of Object.entries(assets.nodeTags?.[assets.foundation.path] || {})) tags[THREE.PropertyBinding.sanitizeNodeName(name)] = vid;
+    const found = [];
+    foundation.traverse(n => { const vid = tags[n.name] || n.userData?.vocab; if (vid && world.words[vid] && n !== foundation) found.push([n, vid]); });
+    for (const [n, vid] of found) {
+      if (vid === 'grass') continue;   // the ground keeps its surface words (grass, sand, road …)
+      register(n, vid, n.getWorldPosition(new THREE.Vector3()).toArray());
+    }
+  } catch (e) { console.warn('Foundation layer failed to load', e); toast('The zip foundation layer could not be loaded; using the built-in map.'); }
+}
+for (const [vid, path] of Object.entries(assets?.byWord || {})) {
+  loader.loadAsync(base + path).then(g => {
+    for (const r of objects) {
+      if (r.id !== vid || r.o.k === 'zip' || r.hidden) continue;
+      const old = new Set(); r.group.traverse(m => old.add(m));
+      for (let k = pickables.length - 1; k >= 0; k--) if (old.has(pickables[k])) pickables.splice(k, 1);
+      r.group.clear();
+      const c = g.scene.clone(true);
+      c.traverse(m => { if (m.isMesh) { m.castShadow = true; m.userData.obj = objects.indexOf(r); m.userData.mat = m.material; pickables.push(m); } });
+      r.group.add(c);
+    }
+  }).catch(e => console.warn('Model for', vid, 'failed', e));
+}
+const downRay = new THREE.Raycaster();
+function groundAt(x, z) {
+  let h = heightAt(x, z, T);
+  if (foundation && assets.foundation.replaceTerrain) {
+    downRay.set(new THREE.Vector3(x, 400, z), new THREE.Vector3(0, -1, 0));
+    const hit = downRay.intersectObject(foundation, true)[0];
+    if (hit) h = hit.point.y;
+  }
+  for (const b of bridges) {
+    const dx = x - b.p[0], dz = z - b.p[2], c = Math.cos(b.yaw), s = Math.sin(b.yaw);
+    const lx = dx * c - dz * s, lz = dx * s + dz * c;
+    if (Math.abs(lx) < 1.4 && Math.abs(lz) < 7.5) h = Math.max(h, b.p[1] + 2.35);
+  }
+  return h;
+}
+
+// ---------------------------------------------------------------- explorer
+const hero = new THREE.Group();
+const scarfMat = new THREE.MeshLambertMaterial({ color: langColor(S.lang) });
+const skin = new THREE.MeshLambertMaterial({ color: '#d9a77c' });
+const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 1.1, 12), new THREE.MeshLambertMaterial({ color: '#f4efe4' }));
+body.position.y = 0.95;
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), skin); head.position.y = 1.75;
+const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.08, 8, 16), scarfMat); scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.5;
+const pack = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, 0.22), scarfMat); pack.position.set(0, 1.05, -0.35);
+const legs = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.3), new THREE.MeshLambertMaterial({ color: '#3d4a5c' })); legs.position.y = 0.22;
+[body, head, scarf, pack, legs].forEach(m => { m.castShadow = true; hero.add(m); });
+scene.add(hero);
+const P = { x: world.spawn[0], z: world.spawn[1], y: 0, yaw: Math.PI, camYaw: 0, camPitch: 0.38, dist: 11, vy: 0 };
+P.y = groundAt(P.x, P.z);
+const keys = new Set();
+addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+  keys.add(e.code);
+  if (e.code === 'KeyL') cycleLang();
+  if (e.code === 'Escape') A.closePanels();
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+
+// pointer: drag = look, tap/click = learn
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY;
+  P.camYaw -= dx * 0.006; P.camPitch = Math.max(0.05, Math.min(1.25, P.camPitch + dy * 0.004));
+});
+canvas.addEventListener('pointerup', e => { if (drag && drag.moved < 6) pick(e.clientX, e.clientY); drag = null; });
+canvas.addEventListener('wheel', e => { P.dist = Math.max(4, Math.min(40, P.dist * (1 + Math.sign(e.deltaY) * 0.1))); e.preventDefault(); }, { passive: false });
+
+// touch joystick
+const joy = { x: 0, y: 0 };
+const stick = $('#stick'), knob = $('#knob');
+stick.addEventListener('pointerdown', e => { stick.setPointerCapture(e.pointerId); moveStick(e); });
+stick.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') moveStick(e); });
+stick.addEventListener('pointerup', () => { joy.x = joy.y = 0; knob.style.transform = ''; });
+function moveStick(e) {
+  const r = stick.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2);
+  const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+  joy.x = dx; joy.y = dy; knob.style.transform = `translate(${dx * 28}px, ${dy * 28}px)`;
+}
+
+function blocked(x, z) {
+  if (Math.abs(x) > T.size / 2 - 4 || Math.abs(z) > T.size / 2 - 4) return true;
+  if (groundAt(x, z) < -0.9) return true;      // too deep: the sea
+  for (const [cx, cz, r] of colliders) if ((x - cx) ** 2 + (z - cz) ** 2 < (r + 0.35) ** 2) return true;
+  return false;
+}
+
+function updateHero(dt) {
+  let f = 0, s = 0;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1;
+  if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1;
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) s -= 1;
+  if (keys.has('KeyD') || keys.has('ArrowRight')) s += 1;
+  f -= joy.y; s += joy.x;
+  const run = keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(joy.x, joy.y) > 0.95;
+  const m = Math.hypot(f, s);
+  if (m > 0.05) {
+    const sp = (run ? 13 : 6.5) * dt / Math.max(1, m);
+    const fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw);       // camera forward on the ground
+    const rx = -fz, rz = fx;
+    const dx = (fx * f + rx * s) * sp, dz = (fz * f + rz * s) * sp;
+    const climb = (nx, nz) => groundAt(nx, nz) - P.y < 1.1;
+    if (!blocked(P.x + dx, P.z) && climb(P.x + dx, P.z)) P.x += dx;
+    if (!blocked(P.x, P.z + dz) && climb(P.x, P.z + dz)) P.z += dz;
+    P.yaw = Math.atan2(dx, dz);
+    hero.rotation.y += ((P.yaw - hero.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10);
+  }
+  const g = groundAt(P.x, P.z);
+  P.y += (Math.max(g, T.water - 0.9) - P.y) * Math.min(1, dt * 12);
+  hero.position.set(P.x, P.y, P.z);
+  legs.scale.y = m > 0.05 ? 1 + Math.sin(performance.now() / 90) * 0.12 : 1;
+}
+
+function updateCamera() {
+  const d = P.dist, cp = Math.cos(P.camPitch);
+  const tx = P.x + Math.sin(P.camYaw) * d * cp, tz = P.z + Math.cos(P.camYaw) * d * cp;
+  let ty = P.y + 2 + Math.sin(P.camPitch) * d;
+  ty = Math.max(ty, groundAt(tx, tz) + 1.2);
+  camera.position.lerp(new THREE.Vector3(tx, ty, tz), 0.25);
+  camera.lookAt(P.x, P.y + 1.6, P.z);
+  sun.position.set(P.x + 60, P.y + 110, P.z + 40);
+  sun.target.position.set(P.x, P.y, P.z);
+}
+
+// ---------------------------------------------------------------- picking + labels
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const labelsEl = $('#labels');
+const labels = [];   // { el, pos: Vector3, until, id }
+function pick(cx, cy) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects([...pickables, ground, water], false).concat(foundation ? ray.intersectObject(foundation, true) : []).sort((a, b) => a.distance - b.distance);
+  const hit = hits.find(h => { let o = h.object; while (o) { if (!o.visible) return false; o = o.parent; } return true; });
+  if (!hit) { const p = ray.ray.at(60, new THREE.Vector3()); return learn('sky', p, null); }
+  if (hit.object === ground || hit.object === water || hit.object.userData.obj === undefined) {
+    const id = hit.object === water ? (hit.point.z > T.coast.z0 + 20 ? 'sea' : 'water') : surfaceAt(hit.point.x, hit.point.z, T, world.zones);
+    return learn(id, hit.point.clone().add(new THREE.Vector3(0, 0.6, 0)), null);
+  }
+  const rec = objects[hit.object.userData.obj];
+  const box = new THREE.Box3().setFromObject(rec.group);
+  learn(rec.id, new THREE.Vector3((box.min.x + box.max.x) / 2, box.max.y + 0.3, (box.min.z + box.max.z) / 2), rec);
+}
+
+/** The core interaction: any object becomes a temporary label with its name and pronunciation. */
+function learn(id, pos, rec) {
+  if (rec && !inLens(id)) { toast('That one is outside your Lens filters. Change them in Lens.'); return; }
+  renderer.render(scene, camera);
+  const snap = renderer.domElement.toDataURL('image/jpeg', 0.7);
+  const first = collect(id);
+  const w = word(id);
+  if (S.autoSpeak !== false) speak(w);
+  const el = document.createElement('div');
+  el.className = 'label';
+  el.style.setProperty('--c', langColor(S.lang));
+  const tri = S.triad ? others().map(l => `<span class="tri" style="--c:${langColor(l)}"><b>${l.toUpperCase()}</b> ${esc(word(id, l))}</span>`).join('') : '';
+  const gl = !S.triad && S.gloss !== S.lang ? `<span class="gloss">${esc(word(id, S.gloss))}</span>` : '';
+  el.innerHTML = `<div class="w"><span class="lg">${S.lang.toUpperCase()}</span>${esc(w)}${first ? '<span class="new">new</span>' : ''}</div>
+    <div class="row">${tri}${gl}</div>
+    <div class="acts"><button data-a="say" title="Say it">🔊</button><button data-a="slow" title="Slowly">🐢</button><button data-a="sketch" title="Sketch it from memory">✏️</button><button data-a="x" title="Close">✕</button></div>`;
+  el.addEventListener('click', e => {
+    const a = e.target.closest('button')?.dataset.a;
+    if (a === 'say') speak(word(id));
+    if (a === 'slow') speak(word(id), S.lang, true);
+    if (a === 'sketch') A.sketch(id, snap);
+    if (a === 'x') el.remove();
+  });
+  labelsEl.appendChild(el);
+  labels.push({ el, pos, until: performance.now() + S.labelSecs * 1000, id });
+  while (labels.length > 4) labels.shift().el.remove();
+  if (rec?.id === 'noticeboard') M.openBoard(rec.zone);
+  A.onLearn(id, rec);
+}
+
+function updateLabels(now) {
+  const v = new THREE.Vector3();
+  for (let i = labels.length - 1; i >= 0; i--) {
+    const L = labels[i];
+    if (now > L.until || !L.el.isConnected) { L.el.classList.add('out'); setTimeout(() => L.el.remove(), 260); labels.splice(i, 1); continue; }
+    v.copy(L.pos).project(camera);
+    const hidden = v.z > 1;
+    L.el.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px, ${(-v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%, -100%)`;
+    L.el.style.visibility = hidden ? 'hidden' : '';
+  }
+}
+function relabel() {
+  for (const L of labels) {
+    L.el.querySelector('.w').innerHTML = `<span class="lg">${S.lang.toUpperCase()}</span>${esc(word(L.id))}`;
+    L.el.style.setProperty('--c', langColor(S.lang));
+    L.el.querySelector('.row').innerHTML = S.triad ? others().map(l => `<span class="tri" style="--c:${langColor(l)}"><b>${l.toUpperCase()}</b> ${esc(word(L.id, l))}</span>`).join('') : '';
+  }
+}
+
+// Lens dimming: objects outside the learner's filters turn grey
+export function applyLens() {
+  for (const rec of objects) {
+    const on = inLens(rec.id);
+    rec.group.traverse(m => { if (m.isMesh && m.userData.mat) m.material = on ? m.userData.mat : greyOf(m.userData.mat); });
+  }
+}
+
+// ---------------------------------------------------------------- language switch (IT · EN · FR)
+const rail = $('#rail');
+function renderRail() {
+  const extra = world.order.filter(l => !TRIAD.includes(l));
+  rail.innerHTML = TRIAD.map(l => `<button class="lang ${S.lang === l ? 'on' : ''}" data-l="${l}" style="--c:${langColor(l)}" aria-pressed="${S.lang === l}">
+      <b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><i>${W.books[l] ? esc(W.books[l].title) : 'bridge language'}</i></button>`).join('')
+    + `<select id="more" aria-label="More languages"><option value="">+</option>${extra.map(l => `<option value="${l}" ${S.lang === l ? 'selected' : ''}>${l.toUpperCase()} ${esc(langMeta(l).name)}</option>`).join('')}</select>`;
+  rail.style.setProperty('--c', langColor(S.lang));
+}
+rail.addEventListener('click', e => { const b = e.target.closest('.lang'); if (b) setLang(b.dataset.l); });
+rail.addEventListener('change', e => { if (e.target.id === 'more' && e.target.value) setLang(e.target.value); });
+export function cycleLang() { const i = TRIAD.indexOf(S.lang); setLang(TRIAD[(i + 1) % 3]); }
+export function setLang(l) {
+  if (l === S.lang) return;
+  const from = S.lang;
+  S.lang = l;
+  if (S.gloss === l) S.gloss = l === 'en' ? from : 'en';
+  save();
+  const wipe = $('#wipe');
+  wipe.style.setProperty('--c', langColor(l));
+  wipe.innerHTML = `<div><b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><small>${W.books[l] ? esc(W.books[l].title) : 'English bridge: Italian and French side by side'}</small></div>`;
+  wipe.classList.remove('go'); void wipe.offsetWidth; wipe.classList.add('go');
+  scarfMat.color.set(langColor(l));
+  renderRail(); relabel(); zoneBanner(true); A.onLang(from, l); M.onLang(from, l);
+  document.documentElement.lang = l;
+}
+
+// ---------------------------------------------------------------- zone banner + minimap
+let curZone = null;
+export const currentZone = () => curZone;
+function zoneBanner(force) {
+  let best = null, bd = 1e9;
+  for (const z of world.zones) { const d = Math.hypot(P.x - z.center[0], P.z - z.center[1]); if (d < z.radius && d / z.radius < bd) { bd = d / z.radius; best = z; } }
+  if (best?.id === curZone?.id && !force) return;
+  curZone = best;
+  const el = $('#zone');
+  if (!best) { el.classList.remove('show'); return; }
+  const note = S.culture && world.culture[S.lang]?.[best.id];
+  const themes = world.missions[best.id] || [];
+  el.style.setProperty('--c', langColor(S.lang));
+  el.innerHTML = `<div class="zn">${esc(best.name[S.lang])}<button data-say="name" title="Say it">🔊</button></div>
+    <div class="ph">“${esc(best.phrase[S.lang])}” <button data-say="phrase" title="Say it">🔊</button></div>
+    <div class="ph gl">${others().map(l => `<span><b>${l.toUpperCase()}</b> ${esc(best.phrase[l])}</span>`).join('')}</div>
+    <div class="chips"><span class="chip">${esc(world.grammar[best.grammar].label)}</span><span class="chip">${best.cefr}</span>${themes.length ? `<button class="chip go" data-board>📋 ${themes.length} workbook theme${themes.length > 1 ? 's' : ''}: open the noticeboard</button>` : ''}</div>
+    ${note ? `<div class="note">${esc(note)}</div>` : ''}`;
+  el.classList.add('show');
+  if (!force) speak(best.name[S.lang]);
+}
+$('#zone').addEventListener('click', e => {
+  const s = e.target.dataset.say;
+  if (s && curZone) speak(curZone[s][S.lang]);
+  if (e.target.closest('[data-board]') && curZone) M.openBoard(curZone.id);
+});
+
+const mm = $('#minimap'), mctx = mm.getContext('2d');
+let target = null;
+export function setTarget(t) { target = t; }
+function drawMinimap() {
+  const W2 = mm.width, sc = W2 / T.size, X = x => (x + T.size / 2) * sc, Z = z => (z + T.size / 2) * sc;
+  mctx.fillStyle = '#7fae5f'; mctx.fillRect(0, 0, W2, W2);
+  mctx.fillStyle = '#e6d29c'; mctx.fillRect(0, Z(T.coast.z0 - 8), W2, W2);
+  mctx.fillStyle = '#3e8fc2'; mctx.fillRect(0, Z(T.coast.z0 + 32), W2, W2);
+  mctx.strokeStyle = '#3e8fc2'; mctx.lineWidth = 4; mctx.beginPath();
+  T.river.pts.forEach(([x, z], i) => (i ? mctx.lineTo(X(x), Z(z)) : mctx.moveTo(X(x), Z(z)))); mctx.stroke();
+  mctx.strokeStyle = '#55524f'; mctx.lineWidth = 2;
+  for (const [a, b] of T.roads) { mctx.beginPath(); mctx.moveTo(X(a[0]), Z(a[1])); mctx.lineTo(X(b[0]), Z(b[1])); mctx.stroke(); }
+  const big = mm.classList.contains('big');
+  mctx.font = `600 ${big ? 15 : 10}px system-ui`; mctx.textAlign = 'center';
+  for (const z of world.zones) {
+    mctx.fillStyle = z.id === curZone?.id ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.25)';
+    mctx.beginPath(); mctx.arc(X(z.center[0]), Z(z.center[1]), z.radius * sc, 0, 7); mctx.fill();
+  }
+  for (const z of world.zones) {
+    if (!big && z.radius < 30 && z.id !== curZone?.id) continue;
+    mctx.fillStyle = '#1d1b19'; mctx.fillText(z.name[S.lang].replace(/^(the|il|lo|la|le|l'|el|der|die|das) |^l'/i, ''), X(z.center[0]), Z(z.center[1]) + 3);
+  }
+  if (target) { mctx.strokeStyle = '#e53935'; mctx.lineWidth = 2; mctx.beginPath(); mctx.arc(X(target[0]), Z(target[1]), 6, 0, 7); mctx.stroke(); }
+  mctx.save(); mctx.translate(X(P.x), Z(P.z)); mctx.rotate(-P.camYaw);
+  mctx.fillStyle = langColor(S.lang); mctx.beginPath(); mctx.moveTo(0, -7); mctx.lineTo(5, 5); mctx.lineTo(-5, 5); mctx.fill(); mctx.restore();
+}
+mm.addEventListener('click', () => { mm.classList.toggle('big'); const n = mm.classList.contains('big') ? 520 : 200; mm.width = mm.height = n; });
+
+// compass arrow toward the current target
+const arrow = $('#arrow');
+function drawArrow() {
+  if (!target || A.noHints()) { arrow.hidden = true; return; }
+  arrow.hidden = false;
+  const a = Math.atan2(target[0] - P.x, target[1] - P.z) - P.camYaw + Math.PI;
+  const d = Math.hypot(target[0] - P.x, target[1] - P.z);
+  arrow.style.transform = `rotate(${-a}rad)`;
+  arrow.dataset.d = Math.round(d) + ' m';
+}
+
+// ---------------------------------------------------------------- loop
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+let last = performance.now(), frame = 0;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  updateHero(dt); updateCamera();
+  const t = now / 1000;
+  for (const [m, ph] of anims) animate(m, t, ph);
+  water.position.y = T.water + Math.sin(t * 0.8) * 0.04;
+  if (frame++ % 10 === 0) { zoneBanner(false); drawMinimap(); A.tick(P); }
+  drawArrow();
+  renderer.render(scene, camera);
+  updateLabels(now);
+  requestAnimationFrame(loop);
+}
+
+// ---------------------------------------------------------------- API for the activity layer
+export const api = {
+  P, objects, scene, camera, renderer, world, T, groundAt,
+  teleport(x, z) { P.x = x; P.z = z; P.y = groundAt(x, z); },
+  fog(near, far) { scene.fog.near = near; scene.fog.far = far; },
+  nearest(id) { let b = null, bd = 1e9; for (const r of objects) if (r.id === id && !r.hidden) { const d = Math.hypot(r.o.p[0] - P.x, r.o.p[2] - P.z); if (d < bd) { bd = d; b = r; } } return b; },
+  setTarget, applyLens, setLang, cycleLang, learn,
+};
+A.init(api); M.init(api);
+window.openWorld = api;   // handy in devtools and for automated checks
+renderRail(); applyLens();
+document.documentElement.lang = S.lang;
+$('#loading').remove();
+requestAnimationFrame(loop);
+if (!S.onboarded) A.passport();

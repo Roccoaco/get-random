@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Open World · Get Random</title>
+<meta name="description" content="An open world for language learning: walk through forests, beaches, markets and museums, click any object to hear its name, and play the Italiano da usare / Le français en pratique workbook missions in Italian, English and French.">
+<link rel="stylesheet" href="css/world.css">
+</head>
+<body>
+<canvas id="scene" aria-label="3D open world. Use WASD to walk, drag to look, click objects to learn their names."></canvas>
+<div id="loading"><b>Open World</b><span>Loading the map…</span></div>
+
+<header id="top">
+  <a class="brand" href="../" title="Back to Get Random"><b>Open World</b><span>Get Random</span></a>
+  <nav id="rail" aria-label="Language: Italian, English, French"></nav>
+  <nav id="tools" aria-label="Tools">
+    <button data-p="play" title="Activities: riddles, listening, recipes, challenges">🧭<span>Play</span></button>
+    <button data-p="lens" title="Lens: filter themes, places, grammar, level, culture">🔍<span>Lens</span></button>
+    <button data-p="map" title="Curriculum map and workbook themes">🗺️<span>Curriculum</span></button>
+    <button data-p="book" title="Notebook: words, sketches, missions">📓<span>Notebook</span></button>
+    <button data-p="me" title="Passport: language, school track, voice">🛂<span>Passport</span></button>
+  </nav>
+</header>
+
+<aside id="zone" aria-live="polite"></aside>
+<div id="quest" hidden><span class="q"></span><button data-q="say" title="Say it again">🔊</button><button data-q="hint" title="Hint (−2 points)">🧭</button><button data-q="skip" title="Stop">✕</button></div>
+<div id="labels"></div>
+<div id="arrow" hidden aria-hidden="true">➤</div>
+<canvas id="minimap" width="200" height="200" title="Map (click to enlarge)"></canvas>
+<div id="stick" aria-hidden="true"><div id="knob"></div></div>
+<p id="help">WASD / arrows walk · Shift run · drag to look · click anything · <kbd>L</kbd> switches IT → EN → FR</p>
+<section id="panel" hidden role="dialog" aria-modal="false"></section>
+<div id="wipe" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

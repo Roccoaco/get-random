@@ -1,0 +1,2282 @@
+{
+ "version": 1,
+ "about": "Source of truth for the Open World. Word arrays follow the order of 'order'. Edit here, then run: python3 world/tools/worldsmith.py build",
+ "order": [
+  "en",
+  "it",
+  "fr",
+  "es",
+  "de",
+  "da"
+ ],
+ "languages": {
+  "en": {
+   "name": "English",
+   "speech": "en-GB",
+   "flag": "GB",
+   "riddle": "Find me {at}. I start with «{L}» and I have {n} letters.",
+   "find": "Find {name}!",
+   "listen": "Listen and find it.",
+   "well": "Well done!"
+  },
+  "it": {
+   "name": "Italiano",
+   "speech": "it-IT",
+   "flag": "IT",
+   "riddle": "Mi trovi {at}. Comincio con «{L}» e ho {n} lettere.",
+   "find": "Trova {name}!",
+   "listen": "Ascolta e trovalo.",
+   "well": "Bravo!"
+  },
+  "fr": {
+   "name": "Français",
+   "speech": "fr-FR",
+   "flag": "FR",
+   "riddle": "Tu me trouves {at}. Je commence par « {L} » et j'ai {n} lettres.",
+   "find": "Trouve {name} !",
+   "listen": "Écoute et trouve-le.",
+   "well": "Bravo !"
+  },
+  "es": {
+   "name": "Español",
+   "speech": "es-ES",
+   "flag": "ES",
+   "riddle": "Me encuentras {at}. Empiezo por «{L}» y tengo {n} letras.",
+   "find": "¡Encuentra {name}!",
+   "listen": "Escucha y encuéntralo.",
+   "well": "¡Muy bien!"
+  },
+  "de": {
+   "name": "Deutsch",
+   "speech": "de-DE",
+   "flag": "DE",
+   "riddle": "Du findest mich {at}. Ich beginne mit „{L}“ und habe {n} Buchstaben.",
+   "find": "Finde {name}!",
+   "listen": "Hör zu und finde es.",
+   "well": "Super!"
+  },
+  "da": {
+   "name": "Dansk",
+   "speech": "da-DK",
+   "flag": "DK",
+   "riddle": "Du finder mig {at}. Jeg starter med »{L}« og har {n} bogstaver.",
+   "find": "Find {name}!",
+   "listen": "Lyt og find den.",
+   "well": "Godt klaret!"
+  }
+ },
+ "articles": {
+  "en": [
+   "the"
+  ],
+  "it": [
+   "il",
+   "lo",
+   "la",
+   "i",
+   "gli",
+   "le",
+   "l'"
+  ],
+  "fr": [
+   "le",
+   "la",
+   "les",
+   "l'"
+  ],
+  "es": [
+   "el",
+   "la",
+   "los",
+   "las"
+  ],
+  "de": [
+   "der",
+   "die",
+   "das"
+  ],
+  "da": [
+   "en",
+   "et"
+  ]
+ },
+ "levels": [
+  "A1",
+  "A2",
+  "B1"
+ ],
+ "themes": {
+  "nature": "Nature",
+  "animals": "Animals",
+  "leisure": "Leisure",
+  "transport": "Transport",
+  "city": "City life",
+  "food": "Food & cooking",
+  "shopping": "Shopping",
+  "tableware": "At the table",
+  "art": "Art",
+  "science": "Science",
+  "places": "Places",
+  "school": "School"
+ },
+ "grammar": {
+  "articles": {
+   "label": "Articles & gender",
+   "cefr": "A1"
+  },
+  "prep-place": {
+   "label": "Prepositions of place",
+   "cefr": "A1"
+  },
+  "there-is": {
+   "label": "There is / there are",
+   "cefr": "A1"
+  },
+  "present": {
+   "label": "Present tense",
+   "cefr": "A1"
+  },
+  "impersonal": {
+   "label": "Weather & impersonal verbs",
+   "cefr": "A1"
+  },
+  "quantities": {
+   "label": "Numbers & quantities",
+   "cefr": "A1"
+  },
+  "questions": {
+   "label": "Asking questions",
+   "cefr": "A1"
+  },
+  "polite": {
+   "label": "Polite requests (conditional)",
+   "cefr": "A2"
+  },
+  "imperative": {
+   "label": "Imperative (instructions)",
+   "cefr": "A2"
+  },
+  "prep-movement": {
+   "label": "Prepositions of movement",
+   "cefr": "A2"
+  },
+  "likes": {
+   "label": "Likes & opinions",
+   "cefr": "A2"
+  },
+  "modals": {
+   "label": "Modal verbs (can)",
+   "cefr": "B1"
+  },
+  "time": {
+   "label": "Telling the time",
+   "cefr": "A1"
+  }
+ },
+ "units": [
+  {
+   "id": "u1",
+   "cefr": "A1",
+   "title": "Out in nature",
+   "zones": [
+    "forest",
+    "park",
+    "beach"
+   ],
+   "grammar": [
+    "articles",
+    "there-is",
+    "present",
+    "impersonal",
+    "prep-place"
+   ]
+  },
+  {
+   "id": "u2",
+   "cefr": "A1",
+   "title": "Food & shopping",
+   "zones": [
+    "market",
+    "supermarket",
+    "restaurant"
+   ],
+   "grammar": [
+    "quantities",
+    "questions",
+    "polite",
+    "imperative"
+   ]
+  },
+  {
+   "id": "u3",
+   "cefr": "A2",
+   "title": "Getting around",
+   "zones": [
+    "city",
+    "station",
+    "river",
+    "hill"
+   ],
+   "grammar": [
+    "imperative",
+    "questions",
+    "prep-movement",
+    "modals"
+   ]
+  },
+  {
+   "id": "u4",
+   "cefr": "A2",
+   "title": "Art & science",
+   "zones": [
+    "museum",
+    "science"
+   ],
+   "grammar": [
+    "likes",
+    "present"
+   ]
+  },
+  {
+   "id": "u5",
+   "cefr": "A1",
+   "title": "School & daily life",
+   "zones": [
+    "school"
+   ],
+   "grammar": [
+    "time",
+    "present"
+   ]
+  }
+ ],
+ "zones": [
+  {
+   "id": "forest",
+   "group": "nature",
+   "cefr": "A1",
+   "center": [
+    -130,
+    -110
+   ],
+   "radius": 55,
+   "ground": "#3d6b34",
+   "grammar": "there-is",
+   "name": [
+    "the forest",
+    "il bosco",
+    "la forêt",
+    "el bosque",
+    "der Wald",
+    "skoven"
+   ],
+   "at": [
+    "in the forest",
+    "nel bosco",
+    "dans la forêt",
+    "en el bosque",
+    "im Wald",
+    "i skoven"
+   ],
+   "phrase": [
+    "There is a fox behind the tree.",
+    "C'è una volpe dietro l'albero.",
+    "Il y a un renard derrière l'arbre.",
+    "Hay un zorro detrás del árbol.",
+    "Hinter dem Baum ist ein Fuchs.",
+    "Der er en ræv bag træet."
+   ]
+  },
+  {
+   "id": "park",
+   "group": "nature",
+   "cefr": "A1",
+   "center": [
+    -55,
+    -45
+   ],
+   "radius": 32,
+   "ground": "#5f9e45",
+   "grammar": "present",
+   "name": [
+    "the park",
+    "il parco",
+    "le parc",
+    "el parque",
+    "der Park",
+    "parken"
+   ],
+   "at": [
+    "in the park",
+    "nel parco",
+    "dans le parc",
+    "en el parque",
+    "im Park",
+    "i parken"
+   ],
+   "phrase": [
+    "The dog is playing near the fountain.",
+    "Il cane gioca vicino alla fontana.",
+    "Le chien joue près de la fontaine.",
+    "El perro juega cerca de la fuente.",
+    "Der Hund spielt neben dem Brunnen.",
+    "Hunden leger ved springvandet."
+   ]
+  },
+  {
+   "id": "beach",
+   "group": "nature",
+   "cefr": "A1",
+   "center": [
+    -30,
+    132
+   ],
+   "radius": 58,
+   "ground": "#e3cf96",
+   "grammar": "impersonal",
+   "name": [
+    "the beach",
+    "la spiaggia",
+    "la plage",
+    "la playa",
+    "der Strand",
+    "stranden"
+   ],
+   "at": [
+    "on the beach",
+    "sulla spiaggia",
+    "sur la plage",
+    "en la playa",
+    "am Strand",
+    "på stranden"
+   ],
+   "phrase": [
+    "It is hot today. Let's go swimming!",
+    "Oggi fa caldo. Andiamo a nuotare!",
+    "Il fait chaud aujourd'hui. Allons nager !",
+    "Hoy hace calor. ¡Vamos a nadar!",
+    "Heute ist es heiß. Lass uns schwimmen gehen!",
+    "Det er varmt i dag. Lad os gå ud og svømme!"
+   ]
+  },
+  {
+   "id": "hill",
+   "group": "urban",
+   "cefr": "B1",
+   "center": [
+    90,
+    -150
+   ],
+   "radius": 42,
+   "ground": "#7fa65a",
+   "grammar": "modals",
+   "name": [
+    "the hill",
+    "la collina",
+    "la colline",
+    "la colina",
+    "der Hügel",
+    "bakken"
+   ],
+   "at": [
+    "on the hill",
+    "sulla collina",
+    "sur la colline",
+    "en la colina",
+    "auf dem Hügel",
+    "på bakken"
+   ],
+   "phrase": [
+    "From the hill you can see the whole city.",
+    "Dalla collina si vede tutta la città.",
+    "De la colline, on peut voir toute la ville.",
+    "Desde la colina se puede ver toda la ciudad.",
+    "Vom Hügel aus kann man die ganze Stadt sehen.",
+    "Fra bakken kan man se hele byen."
+   ]
+  },
+  {
+   "id": "river",
+   "group": "urban",
+   "cefr": "A2",
+   "center": [
+    70,
+    -87
+   ],
+   "radius": 30,
+   "ground": "#6a9a52",
+   "grammar": "prep-movement",
+   "name": [
+    "the river",
+    "il fiume",
+    "la rivière",
+    "el río",
+    "der Fluss",
+    "floden"
+   ],
+   "at": [
+    "by the river",
+    "vicino al fiume",
+    "au bord de la rivière",
+    "junto al río",
+    "am Fluss",
+    "ved floden"
+   ],
+   "phrase": [
+    "The boat passes under the bridge.",
+    "La barca passa sotto il ponte.",
+    "La barque passe sous le pont.",
+    "La barca pasa por debajo del puente.",
+    "Das Boot fährt unter der Brücke durch.",
+    "Båden sejler under broen."
+   ]
+  },
+  {
+   "id": "city",
+   "group": "urban",
+   "cefr": "A2",
+   "center": [
+    0,
+    5
+   ],
+   "radius": 40,
+   "ground": "#b9b3a6",
+   "grammar": "imperative",
+   "paved": true,
+   "name": [
+    "the city centre",
+    "il centro",
+    "le centre-ville",
+    "el centro",
+    "die Innenstadt",
+    "centrum"
+   ],
+   "at": [
+    "in the city centre",
+    "in centro",
+    "au centre-ville",
+    "en el centro",
+    "in der Innenstadt",
+    "i centrum"
+   ],
+   "phrase": [
+    "Turn left at the traffic light, then go straight on.",
+    "Al semaforo gira a sinistra, poi vai sempre dritto.",
+    "Au feu, tourne à gauche, puis va tout droit.",
+    "En el semáforo, gira a la izquierda y luego sigue recto.",
+    "Bieg an der Ampel links ab und geh dann geradeaus.",
+    "Drej til venstre ved trafiklyset, og gå så ligeud."
+   ]
+  },
+  {
+   "id": "station",
+   "group": "urban",
+   "cefr": "A2",
+   "center": [
+    115,
+    80
+   ],
+   "radius": 25,
+   "ground": "#a9a49a",
+   "grammar": "questions",
+   "paved": true,
+   "landmark": true,
+   "name": [
+    "the station",
+    "la stazione",
+    "la gare",
+    "la estación",
+    "der Bahnhof",
+    "stationen"
+   ],
+   "at": [
+    "at the station",
+    "alla stazione",
+    "à la gare",
+    "en la estación",
+    "am Bahnhof",
+    "på stationen"
+   ],
+   "phrase": [
+    "What time does the train to the beach leave?",
+    "A che ora parte il treno per la spiaggia?",
+    "À quelle heure part le train pour la plage ?",
+    "¿A qué hora sale el tren para la playa?",
+    "Wann fährt der Zug zum Strand ab?",
+    "Hvornår kører toget til stranden?"
+   ]
+  },
+  {
+   "id": "restaurant",
+   "group": "culture",
+   "cefr": "A2",
+   "center": [
+    -15,
+    80
+   ],
+   "radius": 20,
+   "ground": "#c7b8a3",
+   "grammar": "polite",
+   "paved": true,
+   "landmark": true,
+   "name": [
+    "the restaurant",
+    "il ristorante",
+    "le restaurant",
+    "el restaurante",
+    "das Restaurant",
+    "restauranten"
+   ],
+   "at": [
+    "at the restaurant",
+    "al ristorante",
+    "au restaurant",
+    "en el restaurante",
+    "im Restaurant",
+    "på restauranten"
+   ],
+   "phrase": [
+    "I would like a glass of water, please.",
+    "Vorrei un bicchiere d'acqua, per favore.",
+    "Je voudrais un verre d'eau, s'il vous plaît.",
+    "Quisiera un vaso de agua, por favor.",
+    "Ich hätte gern ein Glas Wasser, bitte.",
+    "Jeg vil gerne have et glas vand, tak."
+   ]
+  },
+  {
+   "id": "supermarket",
+   "group": "culture",
+   "cefr": "A1",
+   "center": [
+    50,
+    80
+   ],
+   "radius": 22,
+   "ground": "#bdb6ab",
+   "grammar": "questions",
+   "paved": true,
+   "landmark": true,
+   "name": [
+    "the supermarket",
+    "il supermercato",
+    "le supermarché",
+    "el supermercado",
+    "der Supermarkt",
+    "supermarkedet"
+   ],
+   "at": [
+    "at the supermarket",
+    "al supermercato",
+    "au supermarché",
+    "en el supermercado",
+    "im Supermarkt",
+    "i supermarkedet"
+   ],
+   "phrase": [
+    "How much does the cheese cost?",
+    "Quanto costa il formaggio?",
+    "Combien coûte le fromage ?",
+    "¿Cuánto cuesta el queso?",
+    "Wie viel kostet der Käse?",
+    "Hvad koster osten?"
+   ]
+  },
+  {
+   "id": "market",
+   "group": "culture",
+   "cefr": "A1",
+   "center": [
+    -85,
+    75
+   ],
+   "radius": 26,
+   "ground": "#c4b08e",
+   "grammar": "quantities",
+   "paved": true,
+   "name": [
+    "the market",
+    "il mercato",
+    "le marché",
+    "el mercado",
+    "der Markt",
+    "markedet"
+   ],
+   "at": [
+    "at the market",
+    "al mercato",
+    "au marché",
+    "en el mercado",
+    "auf dem Markt",
+    "på markedet"
+   ],
+   "phrase": [
+    "A kilo of tomatoes and two lemons, please.",
+    "Un chilo di pomodori e due limoni, per favore.",
+    "Un kilo de tomates et deux citrons, s'il vous plaît.",
+    "Un kilo de tomates y dos limones, por favor.",
+    "Ein Kilo Tomaten und zwei Zitronen, bitte.",
+    "Et kilo tomater og to citroner, tak."
+   ]
+  },
+  {
+   "id": "museum",
+   "group": "culture",
+   "cefr": "A2",
+   "center": [
+    -80,
+    18
+   ],
+   "radius": 22,
+   "ground": "#d2cbbf",
+   "grammar": "likes",
+   "paved": true,
+   "landmark": true,
+   "name": [
+    "the art museum",
+    "il museo d'arte",
+    "le musée d'art",
+    "el museo de arte",
+    "das Kunstmuseum",
+    "kunstmuseet"
+   ],
+   "at": [
+    "at the art museum",
+    "al museo d'arte",
+    "au musée d'art",
+    "en el museo de arte",
+    "im Kunstmuseum",
+    "på kunstmuseet"
+   ],
+   "phrase": [
+    "I really like this painting.",
+    "Questo quadro mi piace molto.",
+    "J'aime beaucoup ce tableau.",
+    "Me gusta mucho este cuadro.",
+    "Dieses Gemälde gefällt mir sehr.",
+    "Jeg kan rigtig godt lide dette maleri."
+   ]
+  },
+  {
+   "id": "science",
+   "group": "culture",
+   "cefr": "B1",
+   "center": [
+    75,
+    18
+   ],
+   "radius": 22,
+   "ground": "#c9ccd2",
+   "grammar": "present",
+   "paved": true,
+   "landmark": true,
+   "name": [
+    "the science museum",
+    "il museo della scienza",
+    "le musée des sciences",
+    "el museo de ciencias",
+    "das Wissenschaftsmuseum",
+    "videnskabsmuseet"
+   ],
+   "at": [
+    "at the science museum",
+    "al museo della scienza",
+    "au musée des sciences",
+    "en el museo de ciencias",
+    "im Wissenschaftsmuseum",
+    "på videnskabsmuseet"
+   ],
+   "phrase": [
+    "The planet turns around the sun.",
+    "Il pianeta gira intorno al sole.",
+    "La planète tourne autour du soleil.",
+    "El planeta gira alrededor del sol.",
+    "Der Planet dreht sich um die Sonne.",
+    "Planeten drejer rundt om solen."
+   ]
+  },
+  {
+   "id": "school",
+   "group": "culture",
+   "cefr": "A1",
+   "center": [
+    -150,
+    30
+   ],
+   "radius": 24,
+   "ground": "#c8bfa8",
+   "grammar": "time",
+   "paved": true,
+   "landmark": true,
+   "name": [
+    "the school",
+    "la scuola",
+    "l'école",
+    "la escuela",
+    "die Schule",
+    "skolen"
+   ],
+   "at": [
+    "at school",
+    "a scuola",
+    "à l'école",
+    "en la escuela",
+    "in der Schule",
+    "i skolen"
+   ],
+   "phrase": [
+    "Lessons start at eight o'clock.",
+    "Le lezioni cominciano alle otto.",
+    "Les cours commencent à huit heures.",
+    "Las clases empiezan a las ocho.",
+    "Der Unterricht beginnt um acht Uhr.",
+    "Undervisningen begynder klokken otte."
+   ]
+  }
+ ],
+ "vocab": [
+  {
+   "id": "tree",
+   "zone": "forest",
+   "kind": "tree",
+   "theme": "nature",
+   "cefr": "A1",
+   "n": 16,
+   "w": [
+    "the tree",
+    "l'albero",
+    "l'arbre",
+    "el árbol",
+    "der Baum",
+    "et træ"
+   ]
+  },
+  {
+   "id": "pine",
+   "zone": "forest",
+   "kind": "pine",
+   "theme": "nature",
+   "cefr": "A2",
+   "n": 12,
+   "w": [
+    "the pine tree",
+    "il pino",
+    "le pin",
+    "el pino",
+    "die Kiefer",
+    "et fyrretræ"
+   ]
+  },
+  {
+   "id": "mushroom",
+   "zone": "forest",
+   "kind": "mushroom",
+   "theme": "nature",
+   "cefr": "A1",
+   "n": 5,
+   "scale": 1.6,
+   "w": [
+    "the mushroom",
+    "il fungo",
+    "le champignon",
+    "la seta",
+    "der Pilz",
+    "en svamp"
+   ]
+  },
+  {
+   "id": "fox",
+   "zone": "forest",
+   "kind": "quadruped",
+   "tint": "#d9772b",
+   "theme": "animals",
+   "cefr": "A1",
+   "n": 2,
+   "w": [
+    "the fox",
+    "la volpe",
+    "le renard",
+    "el zorro",
+    "der Fuchs",
+    "en ræv"
+   ]
+  },
+  {
+   "id": "rock",
+   "zone": "forest",
+   "kind": "rock",
+   "theme": "nature",
+   "cefr": "A1",
+   "n": 5,
+   "w": [
+    "the stone",
+    "la pietra",
+    "la pierre",
+    "la piedra",
+    "der Stein",
+    "en sten"
+   ]
+  },
+  {
+   "id": "bird",
+   "zone": "forest",
+   "kind": "bird",
+   "tint": "#3a6fb0",
+   "theme": "animals",
+   "cefr": "A1",
+   "n": 3,
+   "scale": 1.6,
+   "w": [
+    "the bird",
+    "l'uccello",
+    "l'oiseau",
+    "el pájaro",
+    "der Vogel",
+    "en fugl"
+   ]
+  },
+  {
+   "id": "bench",
+   "zone": "park",
+   "kind": "bench",
+   "theme": "leisure",
+   "cefr": "A1",
+   "n": 3,
+   "w": [
+    "the bench",
+    "la panchina",
+    "le banc",
+    "el banco",
+    "die Bank",
+    "en bænk"
+   ]
+  },
+  {
+   "id": "fountain",
+   "zone": "park",
+   "kind": "fountain",
+   "theme": "city",
+   "cefr": "A2",
+   "n": 1,
+   "w": [
+    "the fountain",
+    "la fontana",
+    "la fontaine",
+    "la fuente",
+    "der Brunnen",
+    "et springvand"
+   ]
+  },
+  {
+   "id": "flower",
+   "zone": "park",
+   "kind": "flower",
+   "tint": "#e0457b",
+   "theme": "nature",
+   "cefr": "A1",
+   "n": 8,
+   "scale": 1.8,
+   "w": [
+    "the flower",
+    "il fiore",
+    "la fleur",
+    "la flor",
+    "die Blume",
+    "en blomst"
+   ]
+  },
+  {
+   "id": "swing",
+   "zone": "park",
+   "kind": "swing",
+   "tint": "#d33f3f",
+   "theme": "leisure",
+   "cefr": "A2",
+   "n": 1,
+   "w": [
+    "the swing",
+    "l'altalena",
+    "la balançoire",
+    "el columpio",
+    "die Schaukel",
+    "en gynge"
+   ]
+  },
+  {
+   "id": "dog",
+   "zone": "park",
+   "kind": "quadruped",
+   "tint": "#8a5a32",
+   "theme": "animals",
+   "cefr": "A1",
+   "n": 2,
+   "w": [
+    "the dog",
+    "il cane",
+    "le chien",
+    "el perro",
+    "der Hund",
+    "en hund"
+   ]
+  },
+  {
+   "id": "kite",
+   "zone": "park",
+   "kind": "kite",
+   "tint": "#f2b134",
+   "theme": "leisure",
+   "cefr": "A2",
+   "n": 1,
+   "w": [
+    "the kite",
+    "l'aquilone",
+    "le cerf-volant",
+    "la cometa",
+    "der Drachen",
+    "en drage"
+   ]
+  },
+  {
+   "id": "shell",
+   "zone": "beach",
+   "kind": "shell",
+   "tint": "#f0c2a8",
+   "theme": "nature",
+   "cefr": "A1",
+   "n": 5,
+   "scale": 1.8,
+   "w": [
+    "the shell",
+    "la conchiglia",
+    "le coquillage",
+    "la concha",
+    "die Muschel",
+    "en musling"
+   ]
+  },
+  {
+   "id": "parasol",
+   "zone": "beach",
+   "kind": "parasol",
+   "tint": "#e8533f",
+   "theme": "leisure",
+   "cefr": "A2",
+   "n": 4,
+   "w": [
+    "the beach umbrella",
+    "l'ombrellone",
+    "le parasol",
+    "la sombrilla",
+    "der Sonnenschirm",
+    "en parasol"
+   ]
+  },
+  {
+   "id": "sandcastle",
+   "zone": "beach",
+   "kind": "sandcastle",
+   "theme": "leisure",
+   "cefr": "A2",
+   "n": 2,
+   "w": [
+    "the sandcastle",
+    "il castello di sabbia",
+    "le château de sable",
+    "el castillo de arena",
+    "die Sandburg",
+    "et sandslot"
+   ]
+  },
+  {
+   "id": "crab",
+   "zone": "beach",
+   "kind": "crab",
+   "tint": "#d2432f",
+   "theme": "animals",
+   "cefr": "A1",
+   "n": 3,
+   "scale": 1.6,
+   "w": [
+    "the crab",
+    "il granchio",
+    "le crabe",
+    "el cangrejo",
+    "die Krabbe",
+    "en krabbe"
+   ]
+  },
+  {
+   "id": "towel",
+   "zone": "beach",
+   "kind": "towel",
+   "tint": "#2f8fd1",
+   "theme": "leisure",
+   "cefr": "A1",
+   "n": 3,
+   "w": [
+    "the towel",
+    "l'asciugamano",
+    "la serviette",
+    "la toalla",
+    "das Handtuch",
+    "et håndklæde"
+   ]
+  },
+  {
+   "id": "sailboat",
+   "zone": "beach",
+   "kind": "sailboat",
+   "tint": "#f4f4f0",
+   "theme": "transport",
+   "cefr": "A2",
+   "n": 2,
+   "place": "sea",
+   "w": [
+    "the sailing boat",
+    "la barca a vela",
+    "le voilier",
+    "el velero",
+    "das Segelboot",
+    "en sejlbåd"
+   ]
+  },
+  {
+   "id": "windmill",
+   "zone": "hill",
+   "kind": "windmill",
+   "theme": "places",
+   "cefr": "B1",
+   "n": 1,
+   "w": [
+    "the windmill",
+    "il mulino a vento",
+    "le moulin à vent",
+    "el molino de viento",
+    "die Windmühle",
+    "en vindmølle"
+   ]
+  },
+  {
+   "id": "sheep",
+   "zone": "hill",
+   "kind": "quadruped",
+   "tint": "#f2efe6",
+   "theme": "animals",
+   "cefr": "A1",
+   "n": 5,
+   "w": [
+    "the sheep",
+    "la pecora",
+    "le mouton",
+    "la oveja",
+    "das Schaf",
+    "et får"
+   ]
+  },
+  {
+   "id": "cow",
+   "zone": "hill",
+   "kind": "quadruped",
+   "tint": "#3b3430",
+   "theme": "animals",
+   "cefr": "A1",
+   "n": 2,
+   "scale": 1.5,
+   "w": [
+    "the cow",
+    "la mucca",
+    "la vache",
+    "la vaca",
+    "die Kuh",
+    "en ko"
+   ]
+  },
+  {
+   "id": "chapel",
+   "zone": "hill",
+   "kind": "chapel",
+   "theme": "places",
+   "cefr": "B1",
+   "n": 1,
+   "w": [
+    "the chapel",
+    "la cappella",
+    "la chapelle",
+    "la capilla",
+    "die Kapelle",
+    "et kapel"
+   ]
+  },
+  {
+   "id": "bridge",
+   "zone": "river",
+   "kind": "bridge",
+   "theme": "city",
+   "cefr": "A1",
+   "n": 1,
+   "place": "bridge",
+   "w": [
+    "the bridge",
+    "il ponte",
+    "le pont",
+    "el puente",
+    "die Brücke",
+    "en bro"
+   ]
+  },
+  {
+   "id": "rowboat",
+   "zone": "river",
+   "kind": "rowboat",
+   "tint": "#8a5a32",
+   "theme": "transport",
+   "cefr": "A2",
+   "n": 2,
+   "place": "river",
+   "w": [
+    "the rowing boat",
+    "la barca",
+    "la barque",
+    "la barca",
+    "das Ruderboot",
+    "en robåd"
+   ]
+  },
+  {
+   "id": "fish",
+   "zone": "river",
+   "kind": "fish",
+   "tint": "#7fa3b8",
+   "theme": "animals",
+   "cefr": "A1",
+   "n": 3,
+   "scale": 1.8,
+   "place": "river",
+   "w": [
+    "the fish",
+    "il pesce",
+    "le poisson",
+    "el pez",
+    "der Fisch",
+    "en fisk"
+   ]
+  },
+  {
+   "id": "duck",
+   "zone": "river",
+   "kind": "bird",
+   "tint": "#e6c13a",
+   "theme": "animals",
+   "cefr": "A1",
+   "n": 3,
+   "scale": 2.2,
+   "place": "river",
+   "w": [
+    "the duck",
+    "l'anatra",
+    "le canard",
+    "el pato",
+    "die Ente",
+    "en and"
+   ]
+  },
+  {
+   "id": "house",
+   "zone": "city",
+   "kind": "house",
+   "tint": "#d9a679",
+   "theme": "city",
+   "cefr": "A1",
+   "n": 6,
+   "w": [
+    "the house",
+    "la casa",
+    "la maison",
+    "la casa",
+    "das Haus",
+    "et hus"
+   ]
+  },
+  {
+   "id": "trafficlight",
+   "zone": "city",
+   "kind": "trafficlight",
+   "theme": "city",
+   "cefr": "A2",
+   "n": 3,
+   "place": "roadside",
+   "w": [
+    "the traffic light",
+    "il semaforo",
+    "le feu",
+    "el semáforo",
+    "die Ampel",
+    "et trafiklys"
+   ]
+  },
+  {
+   "id": "busstop",
+   "zone": "city",
+   "kind": "busstop",
+   "theme": "transport",
+   "cefr": "A1",
+   "n": 1,
+   "place": "roadside",
+   "w": [
+    "the bus stop",
+    "la fermata dell'autobus",
+    "l'arrêt de bus",
+    "la parada de autobús",
+    "die Bushaltestelle",
+    "et busstoppested"
+   ]
+  },
+  {
+   "id": "bus",
+   "zone": "city",
+   "kind": "bus",
+   "tint": "#c8312b",
+   "theme": "transport",
+   "cefr": "A1",
+   "n": 1,
+   "place": "road",
+   "w": [
+    "the bus",
+    "l'autobus",
+    "le bus",
+    "el autobús",
+    "der Bus",
+    "en bus"
+   ]
+  },
+  {
+   "id": "postbox",
+   "zone": "city",
+   "kind": "postbox",
+   "tint": "#c8312b",
+   "theme": "city",
+   "cefr": "A2",
+   "n": 1,
+   "w": [
+    "the postbox",
+    "la cassetta delle lettere",
+    "la boîte aux lettres",
+    "el buzón",
+    "der Briefkasten",
+    "en postkasse"
+   ]
+  },
+  {
+   "id": "streetlamp",
+   "zone": "city",
+   "kind": "streetlamp",
+   "theme": "city",
+   "cefr": "A2",
+   "n": 5,
+   "place": "roadside",
+   "w": [
+    "the street lamp",
+    "il lampione",
+    "le lampadaire",
+    "la farola",
+    "die Straßenlaterne",
+    "en lygtepæl"
+   ]
+  },
+  {
+   "id": "bicycle",
+   "zone": "city",
+   "kind": "bicycle",
+   "tint": "#2b8a6e",
+   "theme": "transport",
+   "cefr": "A1",
+   "n": 3,
+   "scale": 1.3,
+   "w": [
+    "the bicycle",
+    "la bicicletta",
+    "le vélo",
+    "la bicicleta",
+    "das Fahrrad",
+    "en cykel"
+   ]
+  },
+  {
+   "id": "train",
+   "zone": "station",
+   "kind": "train",
+   "tint": "#2f5fa8",
+   "theme": "transport",
+   "cefr": "A1",
+   "n": 1,
+   "w": [
+    "the train",
+    "il treno",
+    "le train",
+    "el tren",
+    "der Zug",
+    "et tog"
+   ]
+  },
+  {
+   "id": "platform",
+   "zone": "station",
+   "kind": "platform",
+   "theme": "transport",
+   "cefr": "A2",
+   "n": 1,
+   "w": [
+    "the platform",
+    "il binario",
+    "le quai",
+    "el andén",
+    "das Gleis",
+    "en perron"
+   ]
+  },
+  {
+   "id": "ticketmachine",
+   "zone": "station",
+   "kind": "ticketmachine",
+   "tint": "#e0a427",
+   "theme": "transport",
+   "cefr": "B1",
+   "n": 1,
+   "w": [
+    "the ticket machine",
+    "la biglietteria automatica",
+    "le distributeur de billets",
+    "la máquina de billetes",
+    "der Fahrkartenautomat",
+    "en billetautomat"
+   ]
+  },
+  {
+   "id": "clock",
+   "zone": "station",
+   "kind": "clock",
+   "theme": "transport",
+   "cefr": "A1",
+   "n": 1,
+   "w": [
+    "the clock",
+    "l'orologio",
+    "l'horloge",
+    "el reloj",
+    "die Uhr",
+    "et ur"
+   ]
+  },
+  {
+   "id": "suitcase",
+   "zone": "station",
+   "kind": "suitcase",
+   "tint": "#7b3f8c",
+   "theme": "transport",
+   "cefr": "A2",
+   "n": 2,
+   "scale": 1.4,
+   "w": [
+    "the suitcase",
+    "la valigia",
+    "la valise",
+    "la maleta",
+    "der Koffer",
+    "en kuffert"
+   ]
+  },
+  {
+   "id": "table",
+   "zone": "restaurant",
+   "kind": "table",
+   "tint": "#f1ede4",
+   "theme": "tableware",
+   "cefr": "A1",
+   "n": 4,
+   "w": [
+    "the table",
+    "il tavolo",
+    "la table",
+    "la mesa",
+    "der Tisch",
+    "et bord"
+   ]
+  },
+  {
+   "id": "chair",
+   "zone": "restaurant",
+   "kind": "chair",
+   "theme": "tableware",
+   "cefr": "A1",
+   "n": 4,
+   "w": [
+    "the chair",
+    "la sedia",
+    "la chaise",
+    "la silla",
+    "der Stuhl",
+    "en stol"
+   ]
+  },
+  {
+   "id": "plate",
+   "zone": "restaurant",
+   "kind": "plate",
+   "theme": "tableware",
+   "cefr": "A1",
+   "n": 2,
+   "on": "table",
+   "w": [
+    "the plate",
+    "il piatto",
+    "l'assiette",
+    "el plato",
+    "der Teller",
+    "en tallerken"
+   ]
+  },
+  {
+   "id": "glass",
+   "zone": "restaurant",
+   "kind": "glass",
+   "theme": "tableware",
+   "cefr": "A1",
+   "n": 2,
+   "on": "table",
+   "w": [
+    "the glass",
+    "il bicchiere",
+    "le verre",
+    "el vaso",
+    "das Glas",
+    "et glas"
+   ]
+  },
+  {
+   "id": "menu",
+   "zone": "restaurant",
+   "kind": "menu",
+   "tint": "#7a1f2b",
+   "theme": "tableware",
+   "cefr": "A2",
+   "n": 1,
+   "on": "table",
+   "w": [
+    "the menu",
+    "il menù",
+    "la carte",
+    "la carta",
+    "die Speisekarte",
+    "et menukort"
+   ]
+  },
+  {
+   "id": "pizza",
+   "zone": "restaurant",
+   "kind": "pizza",
+   "theme": "food",
+   "cefr": "A1",
+   "n": 1,
+   "on": "table",
+   "w": [
+    "the pizza",
+    "la pizza",
+    "la pizza",
+    "la pizza",
+    "die Pizza",
+    "en pizza"
+   ]
+  },
+  {
+   "id": "waiter",
+   "zone": "restaurant",
+   "kind": "person",
+   "tint": "#2a2a2a",
+   "theme": "tableware",
+   "cefr": "A2",
+   "n": 1,
+   "w": [
+    "the waiter",
+    "il cameriere",
+    "le serveur",
+    "el camarero",
+    "der Kellner",
+    "en tjener"
+   ]
+  },
+  {
+   "id": "trolley",
+   "zone": "supermarket",
+   "kind": "trolley",
+   "theme": "shopping",
+   "cefr": "A2",
+   "n": 2,
+   "w": [
+    "the shopping trolley",
+    "il carrello",
+    "le chariot",
+    "el carrito",
+    "der Einkaufswagen",
+    "en indkøbsvogn"
+   ]
+  },
+  {
+   "id": "shelf",
+   "zone": "supermarket",
+   "kind": "shelf",
+   "tint": "#e8e4dc",
+   "theme": "shopping",
+   "cefr": "A2",
+   "n": 3,
+   "w": [
+    "the shelf",
+    "lo scaffale",
+    "l'étagère",
+    "la estantería",
+    "das Regal",
+    "en hylde"
+   ]
+  },
+  {
+   "id": "bread",
+   "zone": "supermarket",
+   "kind": "bread",
+   "theme": "food",
+   "cefr": "A1",
+   "n": 1,
+   "on": "shelf",
+   "w": [
+    "the bread",
+    "il pane",
+    "le pain",
+    "el pan",
+    "das Brot",
+    "et brød"
+   ]
+  },
+  {
+   "id": "milk",
+   "zone": "supermarket",
+   "kind": "bottle",
+   "tint": "#fbfbf7",
+   "theme": "food",
+   "cefr": "A1",
+   "n": 1,
+   "on": "shelf",
+   "w": [
+    "the milk",
+    "il latte",
+    "le lait",
+    "la leche",
+    "die Milch",
+    "mælk"
+   ]
+  },
+  {
+   "id": "cheese",
+   "zone": "supermarket",
+   "kind": "cheese",
+   "theme": "food",
+   "cefr": "A1",
+   "n": 1,
+   "on": "shelf",
+   "w": [
+    "the cheese",
+    "il formaggio",
+    "le fromage",
+    "el queso",
+    "der Käse",
+    "en ost"
+   ]
+  },
+  {
+   "id": "egg",
+   "zone": "supermarket",
+   "kind": "egg",
+   "theme": "food",
+   "cefr": "A1",
+   "n": 1,
+   "on": "shelf",
+   "w": [
+    "the egg",
+    "l'uovo",
+    "l'œuf",
+    "el huevo",
+    "das Ei",
+    "et æg"
+   ]
+  },
+  {
+   "id": "checkout",
+   "zone": "supermarket",
+   "kind": "checkout",
+   "tint": "#3c7d5b",
+   "theme": "shopping",
+   "cefr": "A2",
+   "n": 1,
+   "w": [
+    "the checkout",
+    "la cassa",
+    "la caisse",
+    "la caja",
+    "die Kasse",
+    "en kasse"
+   ]
+  },
+  {
+   "id": "stall",
+   "zone": "market",
+   "kind": "stall",
+   "tint": "#d8483b",
+   "theme": "shopping",
+   "cefr": "A2",
+   "n": 4,
+   "w": [
+    "the stall",
+    "la bancarella",
+    "l'étal",
+    "el puesto",
+    "der Stand",
+    "en bod"
+   ]
+  },
+  {
+   "id": "tomato",
+   "zone": "market",
+   "kind": "fruit",
+   "tint": "#d6332a",
+   "theme": "food",
+   "cefr": "A1",
+   "n": 1,
+   "on": "stall",
+   "w": [
+    "the tomato",
+    "il pomodoro",
+    "la tomate",
+    "el tomate",
+    "die Tomate",
+    "en tomat"
+   ]
+  },
+  {
+   "id": "lemon",
+   "zone": "market",
+   "kind": "lemon",
+   "tint": "#f3d23c",
+   "theme": "food",
+   "cefr": "A1",
+   "n": 1,
+   "on": "stall",
+   "w": [
+    "the lemon",
+    "il limone",
+    "le citron",
+    "el limón",
+    "die Zitrone",
+    "en citron"
+   ]
+  },
+  {
+   "id": "apple",
+   "zone": "market",
+   "kind": "fruit",
+   "tint": "#7cb342",
+   "theme": "food",
+   "cefr": "A1",
+   "n": 1,
+   "on": "stall",
+   "w": [
+    "the apple",
+    "la mela",
+    "la pomme",
+    "la manzana",
+    "der Apfel",
+    "et æble"
+   ]
+  },
+  {
+   "id": "basil",
+   "zone": "market",
+   "kind": "potplant",
+   "theme": "food",
+   "cefr": "A2",
+   "n": 1,
+   "on": "stall",
+   "w": [
+    "the basil",
+    "il basilico",
+    "le basilic",
+    "la albahaca",
+    "das Basilikum",
+    "basilikum"
+   ]
+  },
+  {
+   "id": "oliveoil",
+   "zone": "market",
+   "kind": "bottle",
+   "tint": "#9aa52e",
+   "theme": "food",
+   "cefr": "A2",
+   "n": 1,
+   "on": "stall",
+   "w": [
+    "the olive oil",
+    "l'olio d'oliva",
+    "l'huile d'olive",
+    "el aceite de oliva",
+    "das Olivenöl",
+    "olivenolie"
+   ]
+  },
+  {
+   "id": "basket",
+   "zone": "market",
+   "kind": "basket",
+   "theme": "shopping",
+   "cefr": "A1",
+   "n": 2,
+   "scale": 1.5,
+   "w": [
+    "the basket",
+    "il cesto",
+    "le panier",
+    "la cesta",
+    "der Korb",
+    "en kurv"
+   ]
+  },
+  {
+   "id": "scales",
+   "zone": "market",
+   "kind": "scales",
+   "theme": "shopping",
+   "cefr": "B1",
+   "n": 1,
+   "on": "stall",
+   "w": [
+    "the scales",
+    "la bilancia",
+    "la balance",
+    "la báscula",
+    "die Waage",
+    "en vægt"
+   ]
+  },
+  {
+   "id": "painting",
+   "zone": "museum",
+   "kind": "painting",
+   "tint": "#3b6ea5",
+   "theme": "art",
+   "cefr": "A2",
+   "n": 3,
+   "w": [
+    "the painting",
+    "il quadro",
+    "le tableau",
+    "el cuadro",
+    "das Gemälde",
+    "et maleri"
+   ]
+  },
+  {
+   "id": "statue",
+   "zone": "museum",
+   "kind": "statue",
+   "theme": "art",
+   "cefr": "A2",
+   "n": 2,
+   "w": [
+    "the statue",
+    "la statua",
+    "la statue",
+    "la estatua",
+    "die Statue",
+    "en statue"
+   ]
+  },
+  {
+   "id": "ticket",
+   "zone": "museum",
+   "kind": "ticketdesk",
+   "tint": "#f2d24b",
+   "theme": "art",
+   "cefr": "A1",
+   "n": 1,
+   "w": [
+    "the ticket",
+    "il biglietto",
+    "le billet",
+    "la entrada",
+    "die Eintrittskarte",
+    "en billet"
+   ]
+  },
+  {
+   "id": "vase",
+   "zone": "museum",
+   "kind": "vase",
+   "tint": "#c2683a",
+   "theme": "art",
+   "cefr": "B1",
+   "n": 2,
+   "w": [
+    "the vase",
+    "il vaso",
+    "le vase",
+    "el jarrón",
+    "die Vase",
+    "en vase"
+   ]
+  },
+  {
+   "id": "telescope",
+   "zone": "science",
+   "kind": "telescope",
+   "tint": "#f3f3f3",
+   "theme": "science",
+   "cefr": "B1",
+   "n": 1,
+   "w": [
+    "the telescope",
+    "il telescopio",
+    "le télescope",
+    "el telescopio",
+    "das Teleskop",
+    "et teleskop"
+   ]
+  },
+  {
+   "id": "microscope",
+   "zone": "science",
+   "kind": "microscope",
+   "theme": "science",
+   "cefr": "B1",
+   "n": 1,
+   "w": [
+    "the microscope",
+    "il microscopio",
+    "le microscope",
+    "el microscopio",
+    "das Mikroskop",
+    "et mikroskop"
+   ]
+  },
+  {
+   "id": "planet",
+   "zone": "science",
+   "kind": "planet",
+   "tint": "#d9a441",
+   "theme": "science",
+   "cefr": "A2",
+   "n": 1,
+   "w": [
+    "the planet",
+    "il pianeta",
+    "la planète",
+    "el planeta",
+    "der Planet",
+    "en planet"
+   ]
+  },
+  {
+   "id": "dinosaur",
+   "zone": "science",
+   "kind": "dinosaur",
+   "tint": "#7d9b5a",
+   "theme": "science",
+   "cefr": "A2",
+   "n": 1,
+   "w": [
+    "the dinosaur",
+    "il dinosauro",
+    "le dinosaure",
+    "el dinosaurio",
+    "der Dinosaurier",
+    "en dinosaur"
+   ]
+  },
+  {
+   "id": "robot",
+   "zone": "science",
+   "kind": "robot",
+   "theme": "science",
+   "cefr": "A2",
+   "n": 1,
+   "w": [
+    "the robot",
+    "il robot",
+    "le robot",
+    "el robot",
+    "der Roboter",
+    "en robot"
+   ]
+  },
+  {
+   "id": "blackboard",
+   "zone": "school",
+   "kind": "blackboard",
+   "theme": "school",
+   "cefr": "A1",
+   "n": 1,
+   "w": [
+    "the blackboard",
+    "la lavagna",
+    "le tableau noir",
+    "la pizarra",
+    "die Tafel",
+    "en tavle"
+   ]
+  },
+  {
+   "id": "schooldesk",
+   "zone": "school",
+   "kind": "schooldesk",
+   "tint": "#c99a5b",
+   "theme": "school",
+   "cefr": "A1",
+   "n": 4,
+   "w": [
+    "the desk",
+    "il banco",
+    "le pupitre",
+    "el pupitre",
+    "die Schulbank",
+    "et skolebord"
+   ]
+  },
+  {
+   "id": "book",
+   "zone": "school",
+   "kind": "book",
+   "tint": "#c0392b",
+   "theme": "school",
+   "cefr": "A1",
+   "n": 1,
+   "on": "schooldesk",
+   "w": [
+    "the book",
+    "il libro",
+    "le livre",
+    "el libro",
+    "das Buch",
+    "en bog"
+   ]
+  },
+  {
+   "id": "backpack",
+   "zone": "school",
+   "kind": "backpack",
+   "tint": "#2e86c1",
+   "theme": "school",
+   "cefr": "A1",
+   "n": 2,
+   "scale": 1.4,
+   "w": [
+    "the backpack",
+    "lo zaino",
+    "le sac à dos",
+    "la mochila",
+    "der Rucksack",
+    "en rygsæk"
+   ]
+  },
+  {
+   "id": "globe",
+   "zone": "school",
+   "kind": "globe",
+   "theme": "school",
+   "cefr": "A2",
+   "n": 1,
+   "on": "schooldesk",
+   "w": [
+    "the globe",
+    "il mappamondo",
+    "le globe",
+    "el globo terráqueo",
+    "der Globus",
+    "en globus"
+   ]
+  },
+  {
+   "id": "noticeboard",
+   "zone": "*",
+   "kind": "noticeboard",
+   "theme": "places",
+   "cefr": "A2",
+   "n": 1,
+   "w": [
+    "the noticeboard",
+    "la bacheca",
+    "le panneau d'affichage",
+    "el tablón de anuncios",
+    "das Schwarze Brett",
+    "en opslagstavle"
+   ]
+  }
+ ],
+ "surfaces": [
+  {
+   "id": "grass",
+   "theme": "nature",
+   "cefr": "A1",
+   "w": [
+    "the grass",
+    "l'erba",
+    "l'herbe",
+    "la hierba",
+    "das Gras",
+    "græs"
+   ]
+  },
+  {
+   "id": "sand",
+   "theme": "nature",
+   "cefr": "A1",
+   "w": [
+    "the sand",
+    "la sabbia",
+    "le sable",
+    "la arena",
+    "der Sand",
+    "sand"
+   ]
+  },
+  {
+   "id": "sea",
+   "theme": "nature",
+   "cefr": "A1",
+   "w": [
+    "the sea",
+    "il mare",
+    "la mer",
+    "el mar",
+    "das Meer",
+    "et hav"
+   ]
+  },
+  {
+   "id": "water",
+   "theme": "nature",
+   "cefr": "A1",
+   "w": [
+    "the water",
+    "l'acqua",
+    "l'eau",
+    "el agua",
+    "das Wasser",
+    "vand"
+   ]
+  },
+  {
+   "id": "road",
+   "theme": "city",
+   "cefr": "A1",
+   "w": [
+    "the road",
+    "la strada",
+    "la rue",
+    "la calle",
+    "die Straße",
+    "en vej"
+   ]
+  },
+  {
+   "id": "sky",
+   "theme": "nature",
+   "cefr": "A1",
+   "w": [
+    "the sky",
+    "il cielo",
+    "le ciel",
+    "el cielo",
+    "der Himmel",
+    "himlen"
+   ]
+  },
+  {
+   "id": "square",
+   "theme": "city",
+   "cefr": "A1",
+   "w": [
+    "the square",
+    "la piazza",
+    "la place",
+    "la plaza",
+    "der Platz",
+    "en plads"
+   ]
+  }
+ ],
+ "recipes": [
+  {
+   "id": "bruschetta",
+   "cefr": "A2",
+   "grammar": "imperative",
+   "ingredients": [
+    "bread",
+    "tomato",
+    "basil",
+    "oliveoil"
+   ],
+   "title": [
+    "Bruschetta",
+    "Bruschetta",
+    "Bruschetta",
+    "Bruschetta",
+    "Bruschetta",
+    "Bruschetta"
+   ],
+   "steps": [
+    [
+     "Toast the bread.",
+     "Tosta il pane.",
+     "Fais griller le pain.",
+     "Tuesta el pan.",
+     "Röste das Brot.",
+     "Rist brødet."
+    ],
+    [
+     "Chop the tomato and the basil.",
+     "Taglia il pomodoro e il basilico.",
+     "Coupe la tomate et le basilic.",
+     "Corta el tomate y la albahaca.",
+     "Schneide die Tomate und das Basilikum.",
+     "Hak tomaten og basilikummen."
+    ],
+    [
+     "Put everything on the bread and add olive oil.",
+     "Metti tutto sul pane e aggiungi l'olio d'oliva.",
+     "Mets tout sur le pain et ajoute l'huile d'olive.",
+     "Pon todo sobre el pan y añade el aceite de oliva.",
+     "Leg alles auf das Brot und gib Olivenöl dazu.",
+     "Læg det hele på brødet, og tilsæt olivenolie."
+    ]
+   ]
+  },
+  {
+   "id": "omelette",
+   "cefr": "A2",
+   "grammar": "imperative",
+   "ingredients": [
+    "egg",
+    "milk",
+    "cheese"
+   ],
+   "title": [
+    "Cheese omelette",
+    "Frittata al formaggio",
+    "Omelette au fromage",
+    "Tortilla francesa con queso",
+    "Käse-Omelett",
+    "Omelet med ost"
+   ],
+   "steps": [
+    [
+     "Beat the eggs with the milk.",
+     "Sbatti le uova con il latte.",
+     "Bats les œufs avec le lait.",
+     "Bate los huevos con la leche.",
+     "Verquirl die Eier mit der Milch.",
+     "Pisk æggene med mælken."
+    ],
+    [
+     "Grate the cheese.",
+     "Grattugia il formaggio.",
+     "Râpe le fromage.",
+     "Ralla el queso.",
+     "Reib den Käse.",
+     "Riv osten."
+    ],
+    [
+     "Cook everything in a pan for five minutes.",
+     "Cuoci tutto in padella per cinque minuti.",
+     "Fais cuire le tout à la poêle pendant cinq minutes.",
+     "Cocina todo en la sartén durante cinco minutos.",
+     "Brate alles fünf Minuten in der Pfanne.",
+     "Steg det hele på panden i fem minutter."
+    ]
+   ]
+  }
+ ],
+ "culture": {
+  "en": {
+   "restaurant": "In British pubs you usually order and pay at the bar; table service is more common in restaurants.",
+   "market": "Many British towns have a weekly street market and a covered market hall.",
+   "station": "On UK trains, off-peak tickets are cheaper outside the rush hours.",
+   "museum": "Most national museums in the UK, such as the British Museum, have free entry."
+  },
+  "it": {
+   "restaurant": "In Italy cappuccino is a breakfast drink; after a meal people order 'un caffè' (an espresso). The bill ('il conto') comes when you ask for it.",
+   "market": "Most Italian towns have a weekly open-air market. Greet the stallholder with 'Buongiorno' and let them choose the produce for you.",
+   "station": "Paper tickets for regional trains must be validated in the machines on the platform before you board.",
+   "museum": "Many Italian state museums are free on the first Sunday of the month ('Domenica al museo')."
+  },
+  "fr": {
+   "restaurant": "In France a jug of tap water ('une carafe d'eau') is free. 'Le menu' is a fixed-price meal; the full list of dishes is 'la carte'.",
+   "market": "Open-air markets run on fixed weekdays. Always say 'Bonjour' before asking for anything.",
+   "station": "High-speed TGV trains need a seat reservation; regional trains are called TER.",
+   "museum": "National museums in France are free for EU residents under 26."
+  },
+  "es": {
+   "restaurant": "Lunch in Spain is usually between 2 and 4 pm and dinner after 9 pm. Many restaurants offer a 'menú del día' at lunchtime.",
+   "market": "Covered food markets ('mercados') are at the heart of many Spanish neighbourhoods, often with tapas bars inside.",
+   "station": "Spain's high-speed trains are called AVE; luggage goes through a scanner before the platform.",
+   "museum": "The Prado in Madrid has free entry during the last two opening hours."
+  },
+  "de": {
+   "restaurant": "In Germany you often pay at the table and say the total including the tip; 'Stimmt so' means 'keep the change'.",
+   "market": "The weekly market ('Wochenmarkt') sells regional, seasonal produce. Bring your own bag.",
+   "station": "Platform displays show the track ('Gleis') and the section (A–F) where your carriage will stop.",
+   "museum": "Berlin's Museum Island ('Museumsinsel') groups five world-famous museums on an island in the Spree."
+  },
+  "da": {
+   "restaurant": "Service is included in Danish bills, so tipping is optional. After a meal people say 'Tak for mad' (thanks for the food).",
+   "market": "Food halls such as Torvehallerne in Copenhagen combine market stalls and small eateries.",
+   "station": "Trains, buses and the metro share one ticket system, and you can pay with the Rejsekort travel card.",
+   "museum": "Louisiana, north of Copenhagen, is a modern art museum with a sculpture park by the sea."
+  }
+ },
+ "workbook": {
+  "source": "Italiano da usare: 18 temi di vita quotidiana (quaderno operativo, Italiano L2)",
+  "language": "it",
+  "tracks": {
+   "primaria": {
+    "label": "Primaria",
+    "cefr": "A1",
+    "range": "Pre-A1–A1"
+   },
+   "secondaria1": {
+    "label": "Secondaria di primo grado",
+    "cefr": "A2",
+    "range": "A1–A2"
+   },
+   "secondaria2": {
+    "label": "Secondaria di secondo grado",
+    "cefr": "B1",
+    "range": "A2–B1 (B2)"
+   }
+  },
+  "themeZones": {
+   "1": "city",
+   "2": "park",
+   "3": "park",
+   "4": "market",
+   "5": "school",
+   "6": "station",
+   "7": "city",
+   "8": "restaurant",
+   "9": "park",
+   "10": "supermarket",
+   "11": "city",
+   "12": "beach",
+   "13": "forest",
+   "14": "museum",
+   "15": "science",
+   "16": "school",
+   "17": "market",
+   "18": "city"
+  }
+ }
+}

@@ -1,0 +1,269 @@
+# Open World: architecture
+
+An open world for language learning. Students walk through natural landscapes, an urban area and cultural and culinary places. Every object in the world is a word: click it and a temporary label shows its name, spoken aloud, in the language you are learning. The workbooks **Italiano da usare** and **Le français en pratique** (18 themes × 3 school tracks each) are built into the map as missions. An **IT · EN · FR** switch moves the whole world, and the open mission, between Italian, English and French.
+
+- Play: `world/index.html` (GitHub Pages: `/get-random/world/`)
+- Source of truth: `world/data/curriculum.json`, `world/data/kits.json`, the two workbook PDFs
+- Four toolchains, one data spine: **Python** builds the data, **Three.js** runs the world, **Blender** makes and tags the 3D models, and **Motion Canvas** renders animated cards with the same tokens.
+
+---
+
+## 1. System sketch
+
+```mermaid
+flowchart LR
+  subgraph Sources
+    PDF1[Italiano da usare.pdf]
+    PDF2[Le français en pratique.pdf]
+    CUR[curriculum.json<br/>zones · words in 6 languages · phrases<br/>grammar · units · recipes · culture]
+    KIT[kits.json<br/>low-poly part recipes]
+    ZIP[your 3D world .zip<br/>.glb / .gltf]
+  end
+
+  subgraph Python["Python · tools/worldsmith.py"]
+    IMP[import-pdf<br/>parse 54 lessons + answer key]
+    BLD[build<br/>layout · validation · height field]
+    ING[ingest-zip<br/>safe unpack · tag nodes with words]
+  end
+
+  subgraph Blender["Blender · blender/build_kits.py"]
+    BK[--kits: one .glb per word]
+    BW[--world: terrain + all objects → world.glb]
+    BT[--tag: tag your own .blend]
+  end
+
+  subgraph Data["world/data (shared contracts)"]
+    WB[workbook_it.json<br/>workbook_fr.json]
+    WJ[world.json]
+    AS[assets.json]
+    MT[motion_tokens.json]
+    MC[motion_cards.json]
+  end
+
+  subgraph Runtime["Three.js · index.html + js/"]
+    RT[explore · click to learn · labels + speech<br/>IT·EN·FR switch · missions · activities]
+  end
+
+  subgraph Motion["Motion Canvas · motion/"]
+    MV[language wipe · vocabulary cards · theme intros]
+  end
+
+  PDF1 & PDF2 --> IMP --> WB
+  CUR & KIT --> BLD --> WJ & MC
+  KIT --> BK & BW
+  WJ --> BW
+  BK & BW & BT -->|zip| ZIP --> ING --> AS
+  WB & WJ & AS & KIT & MT --> RT
+  MC & MT --> MV
+  MV -.->|rendered clips| RT
+```
+
+The four toolchains are combined in three ways:
+
+| Fusion point | Who writes it | Who reads it |
+|---|---|---|
+| `kits.json` part recipes | hand-edited | Three.js builds meshes at runtime; Blender builds the **same** meshes for artists to refine |
+| `heightAt()` terrain function | `worldsmith.py` (Python) | Python places objects with it, Blender imports it (`import worldsmith`) to mesh the terrain, `terrain.js` is a line-for-line port |
+| `motion_tokens.json` | hand-edited | Motion Canvas scenes (timing, colours) and the browser's label pop-up and language wipe (CSS variables) |
+| `world.json` / `motion_cards.json` | Python | Three.js, Blender `--world`, Motion Canvas |
+| `assets.json` | Python `ingest-zip` (from Blender or any DCC export) | Three.js loads the zip as the foundation layer and makes each tagged node a clickable word |
+
+They also take turns in one loop: Python lays out the world, then Blender exports it as `world.glb`, then you zip it and Python ingests it, then Three.js plays it. That loop was run end to end while building this (section 9).
+
+---
+
+## 2. Map sketch (top view, 520 × 520 m, north is up)
+
+```
+ z=-260                                    river ≈≈ (flows north → south-east to the sea)
+   ┌──────────────────────────────────────────────≈≈────────────────────────────────┐
+   │                                             ≈≈        ▲ HILL  (windmill, chapel,│
+   │      🌲🌲 FOREST 🌲🌲                         ≈≈       sheep, cows) · B1 modals   │
+   │     (tree, pine, fox, mushroom,               ≈≈                                 │
+   │      stone, bird) · there is/are               ≈≈  RIVER (bridge, rowing boat,   │
+   │                                                 ≈≈   duck, fish) · movement      │
+   │                  PARK (bench, fountain,           ≈≈≈                             │
+   │                   swing, dog, kite) · present   │     ≈≈                          │
+   │ SCHOOL       ART MUSEUM ══ road ═══ CITY CENTRE ══╪═══ SCIENCE MUSEUM   ≈≈        │
+   │ (blackboard, (painting,     (houses, bus, bus │     (planet, robot,      ≈≈      │
+   │  desks, book) statue, vase)  stop, traffic    │      dinosaur, telescope) ≈≈     │
+   │  · time       · likes        light) · imperative                           ≈≈    │
+   │ ═══════════ road ══════════════════════╪══════════════════════════ STATION ≈≈   │
+   │   MARKET (stalls, tomato,   RESTAURANT    │  SUPERMARKET (shelves,   (train,   ≈≈  │
+   │   lemon, apple, basil, oil)  (tables,     │   bread, milk, cheese,    platform, ≈≈ │
+   │   · quantities               plate, pizza)│   egg) · questions        clock)    ≈≈│
+   │ ░░░░░░░░░░░░░░░░░░░ BEACH (shell, parasol, sandcastle, crab, towel) ░░░░░░░░░░≈≈│
+   │ ~~~~~~~~~~~~~~~~~~~~~~ SEA (sailing boats) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ │
+   └──────────────────────────────────────────────────────────────────────────────────┘
+ z=+260
+```
+
+Each zone has a centre, a radius, a ground colour, a CEFR level, one grammar focus and one key phrase in six languages. Paved zones flatten the terrain. Zones that host workbook themes get a **noticeboard** (*la bacheca*, *le panneau d'affichage*).
+
+| Area | Zones |
+|---|---|
+| Natural landscapes | forest, park, beach (+ sea) |
+| Urban | hill, river, city centre (roads, bus, traffic lights), station (transport hub) |
+| Culture & food | restaurant, supermarket, market, art museum, science museum, school |
+
+---
+
+## 3. Learning design
+
+### 3.1 Everything is a word
+- Every mesh belongs to a vocabulary id: **194 placed objects, 75 object words, 13 places**, plus the ground itself: *grass, sand, sea, water, road, square, sky*. Clicking the empty sky gives *il cielo / le ciel / the sky*.
+- Clicking opens a **temporary label**. It shows the target word with its article, so learners see gender. Below it are the other two corners of the IT / EN / FR triangle. The label speaks the word (Web Speech API, `it-IT`, `fr-FR`, `en-GB`…) and has buttons for slow repeat and ✏️ sketch-from-memory. It fades after a time you choose.
+- The first click on a word "collects" it into the Notebook for that language.
+
+### 3.2 Switching between Italian, English and French
+The rail at the top has three large buttons (IT · EN · FR, each in its own colour), and the **L** key cycles through them in that order. Switching:
+
+1. plays a full-screen colour wipe (timing from `motion_tokens.json`, the same values the Motion Canvas `languageWipe` scene uses);
+2. relabels every open label, the zone banner, map names, riddles and recipe lists;
+3. recolours the explorer's scarf and backpack, so the current language is always visible in the world;
+4. **flips the open workbook mission to the parallel page**: the same theme and the same track, in the other edition.
+
+| Mode | World (labels, speech, phrases, riddles) | Workbook missions |
+|---|---|---|
+| **IT** | Italian | *Italiano da usare*, Italian step names |
+| **EN** (bridge) | English | Italian and French pages **side by side**, English step names and guidance, so learners can compare languages |
+| **FR** | French | *Le français en pratique*, French step names |
+
+Spanish, German and Danish are in the "+" menu for the world layer (objects, phrases, riddles). Progress is saved separately for each language. If an English edition of the workbook with the same layout is added, `import-pdf --lang en` will load it, and EN stops being a bridge and becomes a full edition.
+
+### 3.3 Curriculum
+- **CEFR units** (`curriculum.json → units`): U1 Out in nature (A1), U2 Food & shopping (A1), U3 Getting around (A2), U4 Art & science (A2), U5 School & daily life (A1). Each zone practises one grammar point, from *there is / there are* and the imperative to polite requests and modal verbs.
+- **Workbook themes**: each of the 18 themes is anchored to a zone, and the learner's **track** (Primaria · Secondaria I · Secondaria II, or École primaire · Premier cycle · Second cycle) chooses the page:
+
+| # | Theme (IT / FR) | Zone |
+|---|---|---|
+| 01 | Saluti, nomi, lingue… / Salutations, langues et origines | city centre |
+| 02 | Aspetto, carattere… / Apparence, caractère… | park |
+| 03 | Famiglia, amicizia… / Famille, amitié… | park |
+| 04 | Numeri, colori, forme e oggetti / Nombres, couleurs… | market |
+| 05 | Scuola, materie… / École, matières… | school |
+| 06 | Routine, giorni, orari… / Routine, jours, heures… | station |
+| 07 | Casa, stanze… / Logement, pièces… | city centre |
+| 08 | Cibo, bevande, mensa e ristorante / Alimentation… | restaurant |
+| 09 | Corpo, salute e benessere / Corps, santé… | park |
+| 10 | Vestiti, acquisti e denaro / Vêtements, achats… | supermarket |
+| 11 | Città, direzioni e trasporti / Ville, itinéraires… | city centre |
+| 12 | Meteo, stagioni, viaggi… / Météo, saisons… | beach |
+| 13 | Animali, natura… / Animaux, nature… | forest |
+| 14 | Sport, giochi, hobby, arte e musica / Sport, jeux… | art museum |
+| 15 | Tecnologia, media… / Technologie, médias… | science museum |
+| 16 | Professioni, studio… / Métiers, études… | school |
+| 17 | Feste, cultura e comunità / Fêtes, culture… | market |
+| 18 | Servizi, abitare e solidarietà / Services, logement… | city centre |
+
+A mission follows the workbook's own steps, made interactive:
+
+| Step | IT / FR / EN | In the world |
+|---|---|---|
+| 1 | Parole da usare / Mots à employer / Words to use | tap to hear each word; 📍 when the word exists in the world (for example *pane*, *mela*, *menu*) shows a compass arrow to it |
+| 2 | Leggi o ascolta / Lis ou écoute / Read or listen | "listen with the text hidden" (the workbook's own listening method), then reveal it; answer the question; the answer key from the PDF is checked by content-word overlap |
+| 3 | Prova la lingua / Entraîne-toi / Try the language | `(mi / ti)` choices become buttons; `___` becomes blanks checked against the key; rewrite tasks show the model answer |
+| 4 | Ora tocca a te / À toi de jouer / Your turn | sentence frames to tap and hear, a notes box, and a **sketch pad** (the primary tasks ask learners to draw) |
+| 5 | Rileggi o riascolta / Entre langues et cultures | review or cultural comparison, then mark the mission complete |
+
+### 3.4 Activities (🧭 Play)
+- **Riddle**: a clue in the target language built from the zone's *at* phrase, the first letter and the letter count (*"Tu me trouves à la gare. Je commence par « Q » et j'ai 4 lettres."* → *le quai*).
+- **Listening hunt**: only the spoken word; find the object.
+- **Lost!**: you are dropped far away in thick fog with the map hidden, and told to "Trova il mercato!". You navigate against the clock, and a hint (compass for 5 s) costs points.
+- **Recipe quests**: *Bruschetta* and *Cheese omelette*. Collect the ingredients in the market and supermarket, then cook from imperative steps in all three languages.
+- **Sketch a model**: draw an object from its name only, then compare with a snapshot of the real thing. Sketches go to the Notebook.
+
+### 3.5 Personalisation
+- **Passport** (first visit and 🛂): target language, school track (which sets the level), help language, show-all-three-languages, speech speed, how long labels stay.
+- **Lens** (🔍): filter by level (≤ A1/A2/B1), area (nature / urban / culture), themes, grammar focus and culture notes. Objects outside the lens turn grey and are left out of riddles and challenges.
+- **Culture notes** appear when you enter a place (for example the *Domenica al museo* in Italy, or the free *carafe d'eau* in France), chosen by the target language.
+- Everything is stored in `localStorage` only (`getrandom.openworld.v1`), like the Get Random app.
+
+---
+
+## 4. Runtime modules (Three.js, no build step)
+
+| File | Role |
+|---|---|
+| `index.html`, `css/world.css` | page shell and UI; fonts are system fonts; works offline once loaded |
+| `vendor/three.bundle.js` | three r187 + GLTFLoader, bundled and minified with esbuild (MIT, `vendor/three.LICENSE`) |
+| `js/main.js` | scene, lights, terrain, objects, explorer (WASD / arrows / touch joystick, drag to look, wheel zoom), colliders, walkable bridge, picking, labels, zone banner, minimap, compass arrow, IT·EN·FR rail, zip foundation layer |
+| `js/terrain.js` | `heightAt()` (twin of the Python one), `surfaceAt()` → grass/sand/sea/road/square, vertex-coloured ground and water |
+| `js/kits.js` | recipe → meshes (shared geometry and material caches), grey "out of lens" materials, part animations (windmill sails, planet, bobbing boats) |
+| `js/state.js` | profile and progress, word and noun lookup, lens filter, speech, toasts, loose answer check |
+| `js/activities.js` | Passport, Lens, riddles, listening, Lost!, recipes, sketching, Notebook, Curriculum map |
+| `js/missions.js` | workbook missions, noticeboards, the edition flip and the bridge view |
+
+`window.openWorld` exposes the runtime API (`teleport`, `setLang`, `nearest`, `learn`…) for teachers' devtools and automated checks.
+
+---
+
+## 5. Data contracts
+
+| File | Shape (abridged) |
+|---|---|
+| `curriculum.json` | `order: [en,it,fr,es,de,da]`; `zones[]: {id, group, cefr, center, radius, ground, grammar, paved?, landmark?, name[6], at[6], phrase[6]}`; `vocab[]: {id, zone, kind, theme, cefr, n, tint?, scale?, place?: river/sea/road/roadside/bridge, on?: table/stall/shelf/schooldesk, w[6]}`; `surfaces`, `units`, `grammar`, `recipes`, `culture`, `workbook.themeZones` |
+| `kits.json` | `kinds.<kind> = [part…]` or `{parts, top: {y, slots}}`; part = `[box/cyl/sph/cone/tor, dims, [x,y,z], "#hex" or "t" (tint), {r, k, seg, m, a}]` |
+| `workbook_<lang>.json` | `lessons[]: {page, theme, track, level, title, themeName, themeEn, words[], wordsHow, text, question, hint?, practice, choices[][], task, frames[], review? / culture?, answer, languageAnswer}` |
+| `world.json` | merged, compact runtime file: languages, zones (by language), words and nouns (article stripped), terrain parameters, `objects[]: {v, k, p, yaw, zone, s?, t?, float?, on?}`, missions by zone, spawn |
+| `motion_tokens.json` | language colours, label in/hold/out timing and easing, wipe timing, card style |
+| `motion_cards.json` | words, zone intros, 18 theme titles in IT / EN / FR + tokens |
+| `assets.json` (optional) | `foundation: {path, scale, replaceTerrain, replaceObjects}`, `byWord: {fox: "…/fox.glb"}`, `nodeTags: {glb: {nodeName: vocabId}}`, `unmatched[]` |
+
+---
+
+## 6. Using your zip as the foundation layer
+
+No zip had arrived when this was built, so the world currently uses its own procedural foundation. When you have one:
+
+```bash
+python3 world/tools/worldsmith.py ingest-zip path/to/your_world.zip --replace-terrain
+```
+```bash
+python3 world/tools/worldsmith.py build
+```
+
+- The importer is safe. It keeps only `.glb .gltf .bin .png .jpg .webp .ktx2 .json`, and rejects absolute paths, `..` entries and symlinks. It caps file and total size, and unpacks into `world/assets/zip/<name>/`.
+- It reads every glTF node name and matches it to a word **in any of the six languages** (`Tree_03`, `albero`, `Baum`, `zone_market`, `il mercato`…). Each match becomes a clickable, spoken object, and unmatched names are listed for you.
+- The largest scene, or one named *world / map / terrain / level*, becomes the foundation layer. Files named after a word (`fox.glb`) replace that word's built-in model everywhere.
+- `--replace-terrain` makes the explorer walk on your meshes (raycast ground). `--replace-objects` hides the built-in objects when your scene brings its own.
+
+## 7. Commands
+
+```bash
+# Python: workbooks → data, data → world
+python3 world/tools/worldsmith.py import-pdf "Italiano_da_usare_Tre_ordini.pdf" --lang it
+python3 world/tools/worldsmith.py import-pdf "Francais_en_pratique.pdf" --lang fr
+python3 world/tools/worldsmith.py build
+python3 world/tools/worldsmith.py serve        # http://localhost:8000/world/
+
+# Blender: same recipes → editable models
+blender -b -P world/blender/build_kits.py -- --kits --world
+
+# Motion Canvas: animated cards with the same tokens
+cd world/motion && npm install && npm start      # editor; set variables lang / zone / theme, then Render
+```
+
+## 8. Extending
+
+- **New word**: add a `vocab` entry (six translations, zone, kind) and run `build`. Placement, the noticeboard links, riddles, Blender kits and Motion Canvas cards all follow.
+- **New place**: add a zone (centre, radius, phrase, grammar) and optionally map workbook themes to it in `workbook.themeZones`.
+- **New model**: add a recipe to `kits.json`, or model it in Blender and drop `<word>.glb` into your zip.
+- **New language**: add a column to every `w`, `name`, `at` and `phrase` array, plus `languages` and `articles` entries.
+- **English workbook**: a PDF with the same layout imports with `--lang en`.
+
+## 9. What was verified
+
+- Python: both PDFs parse to 54/54 lessons with all 54 answers each; `build` places all 194 objects with no failures and the data validation passes.
+- Browser (headless Chromium, WebGL): the world loads with no console errors. Tested: walking, clicking objects and ground, labels in three languages, the zone banner with culture notes, the IT → EN → FR switch with the open mission flipping (Italian page, bridge view, French page), answer checking, a riddle, and the beach, hill and market.
+- Blender (bpy 5.0, headless): `--kits` exported 75 models and `--world` exported `world.glb` with terrain and 194 objects.
+- Round trip: the Blender `world.glb` was zipped and run through `ingest-zip`. It tagged 197 nodes with 0 unmatched, and the browser ran entirely on the zip layer. A `../` zip-slip entry in the test zip was rejected.
+- Motion Canvas: the project typechecks and bundles with Vite. The scenes have not been rendered to video here: that needs the Motion Canvas editor running in a browser.
+- Not tested: real speech voices (they depend on the device), touch devices, and `build_kits.py --tag` on a real `.blend`.
+
+## 10. Next steps
+
+- Render the Motion Canvas clips (one language wipe, 13 zone intros, 18 × 3 theme intros) and play them when you enter a zone or open a theme.
+- Speech recognition for the "say it" steps, where the browser supports it.
+- Teacher view: export a class's mission progress (today it lives only in each browser).
+- Dialogues with characters (the waiter, the stallholder) that use each zone's grammar focus.

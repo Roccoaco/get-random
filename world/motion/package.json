@@ -1,0 +1,22 @@
+{
+  "name": "open-world-motion",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Motion Canvas layer: animated vocabulary cards, the IT · EN · FR language wipe and workbook theme intros, driven by world/data/motion_cards.json",
+  "scripts": {
+    "start": "vite",
+    "build": "tsc && vite build",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@motion-canvas/2d": "^3.17.2",
+    "@motion-canvas/core": "^3.17.2"
+  },
+  "devDependencies": {
+    "@motion-canvas/ffmpeg": "^1.1.0",
+    "@motion-canvas/ui": "^3.17.2",
+    "@motion-canvas/vite-plugin": "^3.17.2",
+    "typescript": "^5.2.2",
+    "vite": "^4.0.0"
+  }
+}
