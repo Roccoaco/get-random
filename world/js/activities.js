@@ -25,7 +25,7 @@ export function closePanels() { panel.hidden = true; panel.innerHTML = ''; }
 function open(title, html, wide) {
   panel.hidden = false;
   panel.className = wide ? 'wide' : '';
-  panel.innerHTML = `<header><h2>${title}</h2><button class="x" aria-label="Close">✕</button></header><div class="body">${html}</div>`;
+  panel.innerHTML = `<header><h2>${title}</h2><button class="x" aria-label="Close"><i data-ic="close"></i></button></header><div class="body">${html}</div>`;
   panel.querySelector('.x').onclick = closePanels;
   return panel.querySelector('.body');
 }
@@ -48,7 +48,7 @@ export function passport() {
     <h3>Pronunciation</h3>
     <div class="row"><label>Speed <input type="range" name="rate" min="0.6" max="1.2" step="0.05" value="${S.rate}"></label>
       <label>Labels stay for <input type="number" name="labelSecs" min="2" max="30" value="${S.labelSecs}" style="width:4em"> s</label>
-      <button type="button" data-test>🔊 Test voice</button></div>
+      <button type="button" data-test><i data-ic="speaker"></i> Test voice</button></div>
     <div class="foot"><button class="primary" data-go>${S.onboarded ? 'Save' : 'Start exploring'}</button>
       ${S.onboarded ? '<button class="ghost" data-reset>Reset all progress</button>' : ''}</div>`);
   b.querySelector('[data-test]').onclick = () => { const l = b.querySelector('[name=lang]:checked').value; speak(W.world.zones[0].phrase[l], l); };
@@ -98,11 +98,11 @@ function activities() {
   const recipes = w.recipes.filter(r => levelOk(r.cefr) || true);
   const b = open('Activities', `
     <div class="cards">
-      <button class="card" data-a="riddle"><b>🧩 Riddle</b><span>Read a clue in ${esc(langMeta(S.lang).name)} and find the object.</span></button>
-      <button class="card" data-a="listen"><b>👂 Listening hunt</b><span>Only sound: hear a word, then find it.</span></button>
-      <button class="card" data-a="lost"><b>🌫️ Lost!</b><span>Fog, no map. Find a place named in ${esc(langMeta(S.lang).name)} against the clock.</span></button>
-      ${recipes.map(r => `<button class="card" data-a="recipe" data-r="${r.id}"><b>🍳 ${esc(r.title[S.lang])}</b><span>Collect ${r.ingredients.length} ingredients at the market and supermarket, then cook with the imperative.</span></button>`).join('')}
-      <button class="card" data-a="sketchmap"><b>✏️ Sketch a model</b><span>Draw an object from its name only, then compare with the real thing.</span></button>
+      <button class="card" data-a="riddle"><b><i data-ic="puzzle"></i> Riddle</b><span>Read a clue in ${esc(langMeta(S.lang).name)} and find the object.</span></button>
+      <button class="card" data-a="listen"><b><i data-ic="headphones"></i> Listening hunt</b><span>Only sound: hear a word, then find it.</span></button>
+      <button class="card" data-a="lost"><b><i data-ic="cloud"></i> Lost!</b><span>Fog, no map. Find a place named in ${esc(langMeta(S.lang).name)} against the clock.</span></button>
+      ${recipes.map(r => `<button class="card" data-a="recipe" data-r="${r.id}"><b><i data-ic="pot"></i> ${esc(r.title[S.lang])}</b><span>Collect ${r.ingredients.length} ingredients at the market and supermarket, then cook with the imperative.</span></button>`).join('')}
+      <button class="card" data-a="sketchmap"><b><i data-ic="pencil"></i> Sketch a model</b><span>Draw an object from its name only, then compare with the real thing.</span></button>
     </div>`);
   b.addEventListener('click', e => {
     const c = e.target.closest('.card'); if (!c) return;
@@ -139,7 +139,7 @@ function riddle(listen) {
   const n = noun(id);
   const text = fmt(langMeta(S.lang).riddle, { at: z.at[S.lang], L: n[0].toUpperCase(), n: n.replace(/[^\p{L}]/gu, '').length });
   quest = { type: listen ? 'listen' : 'riddle', id, text, t0: performance.now(), hints: 0 };
-  showQuest(listen ? `👂 <b>${esc(langMeta(S.lang).listen)}</b>` : `🧩 ${esc(text)}`);
+  showQuest(listen ? `<i data-ic="headphones"></i> <b>${esc(langMeta(S.lang).listen)}</b>` : `<i data-ic="puzzle"></i> ${esc(text)}`);
   sayQuest();
 }
 function lost() {
@@ -153,7 +153,7 @@ function lost() {
   const text = fmt(langMeta(S.lang).find, { name });
   quest = { type: 'lost', zone: z, text, t0: performance.now(), hints: 0 };
   api.fog(8, 55); document.body.classList.add('lost');
-  showQuest(`🌫️ ${esc(text)} <span class="timer"></span>`);
+  showQuest(`<i data-ic="cloud"></i> ${esc(text)} <span class="timer"></span>`);
   sayQuest();
 }
 function recipe(rid) {
@@ -164,14 +164,14 @@ function recipe(rid) {
 }
 function renderRecipe() {
   const r = quest.recipe;
-  showQuest(`🍳 <b>${esc(r.title[S.lang])}</b> ${r.ingredients.map(i => `<span class="ing ${quest.got.has(i) ? 'ok' : ''}">${quest.got.has(i) ? '✓ ' : ''}${esc(word(i))}</span>`).join(' ')}`);
+  showQuest(`<i data-ic="pot"></i> <b>${esc(r.title[S.lang])}</b> ${r.ingredients.map(i => `<span class="ing ${quest.got.has(i) ? 'ok' : ''}">${quest.got.has(i) ? '<i data-ic="check"></i> ' : ''}${esc(word(i))}</span>`).join(' ')}`);
 }
 export function noHints() { return quest?.type === 'lost' && !quest.hinting; }
 function hint() {
   if (!quest) return;
   quest.hints++; S.points = Math.max(0, S.points - 2); save();
   let p = null;
-  if (quest.type === 'riddle' || quest.type === 'listen') { const r = api.nearest(quest.id); p = r && [r.o.p[0], r.o.p[2]]; if (quest.type === 'listen') showQuest(`👂 ${esc(word(quest.id))} <small>(${esc(word(quest.id, S.gloss))})</small>`); }
+  if (quest.type === 'riddle' || quest.type === 'listen') { const r = api.nearest(quest.id); p = r && [r.o.p[0], r.o.p[2]]; if (quest.type === 'listen') showQuest(`<i data-ic="headphones"></i> ${esc(word(quest.id))} <small>(${esc(word(quest.id, S.gloss))})</small>`); }
   if (quest.type === 'lost') { p = quest.zone.center; quest.hinting = true; setTimeout(() => { if (quest) quest.hinting = false; }, 5000); }
   if (quest.type === 'recipe') { const need = quest.recipe.ingredients.find(i => !quest.got.has(i)); const r = need && api.nearest(need); p = r && [r.o.p[0], r.o.p[2]]; }
   api.setTarget(p);
@@ -182,7 +182,7 @@ function endQuest(win) {
     const secs = Math.round((performance.now() - quest.t0) / 1000);
     const pts = Math.max(5, 25 - quest.hints * 5);
     S.points += pts; save();
-    showQuest(`🎉 <b>${esc(langMeta(S.lang).well)}</b> +${pts} · ${secs}s`);
+    showQuest(`<i data-ic="sparkle"></i> <b>${esc(langMeta(S.lang).well)}</b> +${pts} · ${secs}s`);
     speak(langMeta(S.lang).well);
     setTimeout(() => { if (!quest) $('#quest').hidden = true; }, 3500);
   } else $('#quest').hidden = true;
@@ -199,8 +199,8 @@ export function onLearn(id) {
 }
 function cook(r) {
   const steps = r.steps;
-  const b = open(`🍳 ${esc(r.title[S.lang])}`, `<p class="lead">You have everything. Read and listen to the steps: they use the <b>imperative</b>.</p>
-    <ol class="steps">${steps.map((s, i) => `<li><button data-s="${i}">🔊</button> <b>${esc(s[S.lang])}</b>${others().map(l => `<small><i>${l.toUpperCase()}</i> ${esc(s[l])}</small>`).join('')}</li>`).join('')}</ol>
+  const b = open(`<i data-ic="pot"></i> ${esc(r.title[S.lang])}`, `<p class="lead">You have everything. Read and listen to the steps: they use the <b>imperative</b>.</p>
+    <ol class="steps">${steps.map((s, i) => `<li><button data-s="${i}"><i data-ic="speaker"></i></button> <b>${esc(s[S.lang])}</b>${others().map(l => `<small><i>${l.toUpperCase()}</i> ${esc(s[l])}</small>`).join('')}</li>`).join('')}</ol>
     <div class="foot"><button class="primary" data-done>Bon appétit!</button></div>`);
   b.addEventListener('click', e => { const s = e.target.dataset.s; if (s !== undefined) speak(steps[+s][S.lang]); if (e.target.dataset.done !== undefined) { closePanels(); endQuest(true); } });
 }
@@ -215,13 +215,13 @@ export function tick(P) {
 }
 export function onLang() {
   if (quest?.type === 'recipe') renderRecipe();
-  else if (quest?.type === 'riddle') { const id = quest.id; const z = zoneOf(W.world.words[id].zone); const n = noun(id); quest.text = fmt(langMeta(S.lang).riddle, { at: z.at[S.lang], L: n[0].toUpperCase(), n: n.replace(/[^\p{L}]/gu, '').length }); showQuest(`🧩 ${esc(quest.text)}`); }
-  else if (quest?.type === 'lost') { quest.text = fmt(langMeta(S.lang).find, { name: quest.zone.name[S.lang] }); showQuest(`🌫️ ${esc(quest.text)} <span class="timer"></span>`); }
+  else if (quest?.type === 'riddle') { const id = quest.id; const z = zoneOf(W.world.words[id].zone); const n = noun(id); quest.text = fmt(langMeta(S.lang).riddle, { at: z.at[S.lang], L: n[0].toUpperCase(), n: n.replace(/[^\p{L}]/gu, '').length }); showQuest(`<i data-ic="puzzle"></i> ${esc(quest.text)}`); }
+  else if (quest?.type === 'lost') { quest.text = fmt(langMeta(S.lang).find, { name: quest.zone.name[S.lang] }); showQuest(`<i data-ic="cloud"></i> ${esc(quest.text)} <span class="timer"></span>`); }
 }
 
 // ------------------------------------------------------------------ sketching
 export function sketch(id, snap, after) {
-  const b = open(`✏️ Sketch: ${esc(word(id))}`, `
+  const b = open(`<i data-ic="pencil"></i> Sketch: ${esc(word(id))}`, `
     <p class="lead">Draw <b>${esc(word(id))}</b> from memory${snap ? '' : ' (you have only its name)'}. Then compare.</p>
     <div class="sk"><canvas width="520" height="360"></canvas><div class="ref" hidden></div></div>
     <div class="row"><input type="color" value="#1d1b19" aria-label="Pen colour"><button data-c>Clear</button><button data-cmp>Compare</button><button class="primary" data-save>Save to notebook</button></div>`, true);
@@ -248,7 +248,7 @@ export function sketch(id, snap, after) {
 }
 /** A free sketch pad used by workbook tasks ("Disegna…", "Dessine…"). */
 export function sketchPad(title, onSave) {
-  const b = open(`✏️ ${esc(title)}`, `<div class="sk"><canvas width="520" height="360"></canvas></div><div class="row"><input type="color" value="#1d1b19"><button data-c>Clear</button><button class="primary" data-save>Save</button></div>`, true);
+  const b = open(`<i data-ic="pencil"></i> ${esc(title)}`, `<div class="sk"><canvas width="520" height="360"></canvas></div><div class="row"><input type="color" value="#1d1b19"><button data-c>Clear</button><button class="primary" data-save>Save</button></div>`, true);
   const cv = b.querySelector('canvas'), ctx = cv.getContext('2d');
   ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.lineCap = 'round'; ctx.lineWidth = 4;
   let down = false;
@@ -268,24 +268,24 @@ function notebook() {
     return { z, ids, have: ids.filter(i => got[i]).length };
   });
   const done = Object.entries(S.missions).filter(([, m]) => m.done).length;
-  const b = open(`📓 Notebook · ${esc(langMeta(S.lang).name)}`, `
+  const b = open(`<i data-ic="notebook"></i> Notebook · ${esc(langMeta(S.lang).name)}`, `
     <div class="stats"><div><b>${Object.keys(got).length}</b><span>words found</span></div><div><b>${done}</b><span>workbook missions</span></div><div><b>${S.sketches.length}</b><span>sketches</span></div><div><b>${S.points}</b><span>points</span></div></div>
     ${byZone.map(({ z, ids, have }) => `<details><summary><b>${esc(z.name[S.lang])}</b> <span class="bar"><i style="width:${ids.length ? (100 * have / ids.length) : 0}%"></i></span> ${have}/${ids.length}</summary>
       <div class="words">${ids.map(i => `<button class="wd ${got[i] ? 'ok' : ''}" data-w="${i}">${got[i] ? esc(word(i)) : '？'}<small>${got[i] ? esc(word(i, S.gloss)) : esc(w.themes[w.words[i].theme] || '')}</small></button>`).join('')}</div></details>`).join('')}
-    <h3>Sketches</h3><div class="gallery">${S.sketches.map(s => `<figure><img src="${s.img}" alt=""><figcaption>${esc(W.world.words[s.id] ? word(s.id, s.lang) : s.id)}</figcaption></figure>`).join('') || '<p class="muted">Use ✏️ on any label to sketch from memory.</p>'}</div>`, true);
+    <h3>Sketches</h3><div class="gallery">${S.sketches.map(s => `<figure><img src="${s.img}" alt=""><figcaption>${esc(W.world.words[s.id] ? word(s.id, s.lang) : s.id)}</figcaption></figure>`).join('') || '<p class="muted">Use <i data-ic="pencil"></i> on any label to sketch from memory.</p>'}</div>`, true);
   b.addEventListener('click', e => { const id = e.target.closest('[data-w]')?.dataset.w; if (id && got[id]) speak(word(id)); });
 }
 
 function curriculum() {
   const w = W.world, got = S.collected[S.lang] || {};
   const book = W.books[S.lang] || W.books.it;
-  const b = open('🗺️ Curriculum map', `
+  const b = open('<i data-ic="map"></i> Curriculum map', `
     <p class="lead">Units follow the CEFR levels. Each zone practises one grammar point; the noticeboards hold the workbook missions for <b>${esc(w.workbook.tracks[S.track].label)}</b>.</p>
     ${w.units.map(u => {
       const ids = Object.keys(w.words).filter(id => u.zones.includes(w.words[id].zone));
       const pct = ids.length ? Math.round(100 * ids.filter(i => got[i]).length / ids.length) : 0;
       return `<section class="unit ${levelOk(u.cefr) ? '' : 'locked'}"><h3>${u.cefr} · ${esc(u.title)} <span class="bar"><i style="width:${pct}%"></i></span> ${pct}%</h3>
-        <div class="row">${u.zones.map(z => `<button class="chip" data-go="${z}">📍 ${esc(zoneOf(z).name[S.lang])}</button>`).join('')}</div>
+        <div class="row">${u.zones.map(z => `<button class="chip" data-go="${z}"><i data-ic="pin"></i> ${esc(zoneOf(z).name[S.lang])}</button>`).join('')}</div>
         <div class="row">${u.grammar.map(g => `<span class="chip">${esc(w.grammar[g].label)}</span>`).join('')}</div></section>`;
     }).join('')}
     <h3>Workbook themes (${esc(book.title)}${W.books.it && W.books.fr ? ' · Le français en pratique' : ''})</h3>
@@ -293,7 +293,7 @@ function curriculum() {
       const n = i + 1, z = w.workbook.themeZones[n];
       const itn = W.books.it?.lessons.find(l => l.theme === n)?.themeName, frn = W.books.fr?.lessons.find(l => l.theme === n)?.themeName;
       const doneT = ['primaria', 'secondaria1', 'secondaria2'].filter(t => S.missions[`${n}:${t}`]?.done).length;
-      return `<button class="theme" data-theme="${n}"><b>${String(n).padStart(2, '0')}</b><span><span class="t-it">${esc(itn || '')}</span><span class="t-en">${esc(en)}</span><span class="t-fr">${esc(frn || '')}</span></span><i>📍 ${esc(zoneOf(z).name[S.lang])} · ${doneT}/3</i></button>`;
+      return `<button class="theme" data-theme="${n}"><b>${String(n).padStart(2, '0')}</b><span><span class="t-it">${esc(itn || '')}</span><span class="t-en">${esc(en)}</span><span class="t-fr">${esc(frn || '')}</span></span><i><i data-ic="pin"></i> ${esc(zoneOf(z).name[S.lang])} · ${doneT}/3</i></button>`;
     }).join('')}</div>`, true);
   b.addEventListener('click', e => {
     const z = e.target.closest('[data-go]')?.dataset.go;

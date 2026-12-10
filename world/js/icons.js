@@ -1,12 +1,10 @@
-// Emoji -> minimalist Three.js buttons. Every emoji in the interface is replaced by a small
-// rendered 3D icon (one accent colour + white), and the button keeps a spoken name for
-// VoiceOver and other screen readers. Works on content added later (MutationObserver).
+// 3D icon recipes (Three.js primitives, the same part grammar as data/kits.json): the models
+// that pop up in the M menu. The flat interface icons live in ui.js.
 import * as THREE from '../vendor/three.bundle.js';
-import { render } from './thumbs.js';
 
 const A = '#2b6cb0', W = '#f4f1ea', D = '#2d3036', G = '#2e8b57', R = '#d0453a', Y = '#f2b134';
 // [shape, dims, pos, colour, rotDeg?] — same part grammar as data/kits.json
-const ICONS = {
+export const ICONS = {
   speaker: { name: 'Listen', parts: [['box', [0.5, 0.7, 0.5], [-0.45, 0, 0], D], ['cone', [0.6, 0.7], [0.05, 0, 0], D, [0, 0, 90]],
     ['tor', [0.55, 0.06, 3], [0.2, 0, 0], A, [0, 0, 0], 1.2], ['tor', [0.9, 0.06, 3], [0.2, 0, 0], A, [0, 0, 0], 1.2]] },
   compass: { name: 'Activities', parts: [['cyl', [0.95, 0.95, 0.2], [0, 0, 0], W, [90, 0, 0]], ['tor', [0.95, 0.08], [0, 0, 0.05], D],
@@ -52,19 +50,9 @@ const ICONS = {
   hourglass: { name: 'Time', parts: [['cone', [0.5, 0.7], [0, 0.35, 0], Y, [180, 0, 0]], ['cone', [0.5, 0.7], [0, -0.35, 0], Y], ['box', [1.1, 0.1, 0.5], [0, 0.72, 0], D], ['box', [1.1, 0.1, 0.5], [0, -0.72, 0], D]] },
   token: { name: '', parts: [['cyl', [0.8, 0.8, 0.25], [0, 0, 0], A, [90, 0, 0]], ['tor', [0.8, 0.07], [0, 0, 0.1], W]] },
 };
-const EMOJI = {
-  '🔊': 'speaker', '🔈': 'speaker', '🔉': 'speaker', '🗣': 'bubble', '🧭': 'compass', '🔍': 'lens', '🔎': 'lens', '🗺': 'map', '📓': 'notebook', '📒': 'notebook',
-  '🛂': 'passport', '🧩': 'puzzle', '👂': 'ear', '🌫': 'fog', '🍳': 'pan', '✏': 'pencil', '📋': 'board', '🌍': 'globe', '🌎': 'globe', '🌏': 'globe', '🌐': 'globe',
-  '🎭': 'masks', '🎲': 'dice', '🃏': 'cards', '💬': 'bubble', '📖': 'book', '🎧': 'headphones', '🔢': 'bingo', '🏳': 'flag', '🚩': 'flag', '✅': 'check', '✔': 'check',
-  '❌': 'cross', '▶': 'play', '🏆': 'trophy', '📍': 'pin', '📏': 'ruler', '📐': 'ruler', '☀': 'sun', '🏢': 'building', '🏗': 'building', '📤': 'export', '💾': 'export',
-  '⭐': 'star', '🔁': 'refresh', '🔄': 'refresh', '⏳': 'hourglass', '⌛': 'hourglass',
-};
-// real emoji only: emoji-presentation characters, or text symbols followed by VS16 (so ↔, ▶, © stay text)
-const RX = /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/gu;
 const D2R = Math.PI / 180;
-const urls = new Map();
 
-function makeIcon(key) {
+export function makeIcon(key) {
   const g = new THREE.Group();
   for (const [shape, d, p, col, r = [0, 0, 0], arc = 0, k = [1, 1, 1], seg] of ICONS[key].parts) {
     let geo;
@@ -80,51 +68,3 @@ function makeIcon(key) {
   return g;
 }
 
-export function iconURL(key, size = 64) {
-  const k = key + size;
-  if (!urls.has(k)) urls.set(k, render(() => makeIcon(key), { style: 'icon', size, yaw: 0.35, pitch: 0.25 }).toDataURL());
-  return urls.get(k);
-}
-
-/** An <img> for an icon key, decorative (the button carries the name). */
-export const icon = (key, cls = '') => `<img class="i3d ${cls}" src="${iconURL(ICONS[key] ? key : 'token')}" alt="" aria-hidden="true" draggable="false">`;
-
-function swap(node) {
-  const text = node.nodeValue;
-  RX.lastIndex = 0;
-  if (!RX.test(text)) return;
-  const host = node.parentElement;
-  if (!host || host.closest('[data-noicons], textarea, input, select, option, script, style')) return;
-  const frag = document.createDocumentFragment();
-  let last = 0, names = [];
-  text.replace(RX, (m, at) => {
-    if (at > last) frag.appendChild(document.createTextNode(text.slice(last, at)));
-    const key = EMOJI[m.replace('️', '')] || 'token';
-    names.push(ICONS[key].name);
-    const img = document.createElement('img');
-    img.className = 'i3d'; img.alt = ''; img.setAttribute('aria-hidden', 'true'); img.draggable = false;
-    img.src = iconURL(key);
-    frag.appendChild(img);
-    last = at + m.length;
-    return m;
-  });
-  if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
-  node.replaceWith(frag);
-  // a button that was only an emoji still needs a name for VoiceOver
-  const btn = host.closest('button, a, [role=button]');
-  if (btn && !btn.getAttribute('aria-label') && !btn.textContent.trim()) btn.setAttribute('aria-label', btn.title || names.join(' '));
-}
-
-export function iconize(root) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const hits = [];
-  while (walker.nextNode()) { RX.lastIndex = 0; if (RX.test(walker.currentNode.nodeValue)) hits.push(walker.currentNode); }
-  hits.forEach(swap);
-}
-
-let pending = false;
-new MutationObserver(() => {
-  if (pending) return;
-  pending = true;
-  requestAnimationFrame(() => { pending = false; iconize(document.body); });
-}).observe(document.documentElement, { childList: true, subtree: true, characterData: true });

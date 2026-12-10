@@ -13,7 +13,7 @@ const HEAD = {
   en: { words: 'Words to use', read: 'Read or listen', practice: 'Try the language', task: 'Your turn', review: 'Read again or listen again', culture: 'Between languages and cultures', listen: 'Listen (text hidden)', show: 'Show the text', check: 'Check', answer: 'Answer key', done: 'Mission complete', yours: 'Your answer…' },
 };
 const GUIDE = {  // English guidance for each step, shown in the bridge view and as gloss
-  words: 'Say each word aloud. Tap 📍 to find it in the world.',
+  words: 'Say each word aloud. Tap the pin to find it in the world.',
   read: 'Listen first with the text hidden, then read and answer the question.',
   practice: 'Choose or write the correct form.',
   task: 'Use the sentence frames. Write, record or sketch your answer.',
@@ -41,7 +41,7 @@ export function openBoard(zone) {
   if (!themes.length) return;
   if (themes.length === 1) return openTheme(themes[0]);
   const p = $('#panel'); p.hidden = false; p.className = '';
-  p.innerHTML = `<header><h2>📋 ${esc(W.world.zones.find(z => z.id === zone).name[S.lang])}</h2><button class="x">✕</button></header>
+  p.innerHTML = `<header><h2><i data-ic="board"></i> ${esc(W.world.zones.find(z => z.id === zone).name[S.lang])}</h2><button class="x"><i data-ic="close"></i></button></header>
     <div class="body"><div class="themes">${themes.map(n => themeButton(n)).join('')}</div></div>`;
   p.querySelector('.x').onclick = () => { p.hidden = true; };
   p.querySelector('.body').onclick = e => { const t = e.target.closest('[data-theme]'); if (t) openTheme(+t.dataset.theme); };
@@ -73,13 +73,13 @@ function render() {
       <div><small>${bridge ? 'Theme' : L === 'fr' ? 'Thème' : 'Tema'} ${String(cur.theme).padStart(2, '0')} · ${esc(zone.name[L] || zone.name.en)}</small>
       <h2>${bridge ? esc(W.world.workbook.enThemes[cur.theme - 1]) : esc(ref.title)}</h2>
       <small class="muted">${editions.map(e => esc(lessonOf(e, cur.theme, cur.track).themeName)).join(' · ')}${bridge ? '' : ' · ' + esc(W.world.workbook.enThemes[cur.theme - 1])}</small></div>
-      <button class="x">✕</button></header>
+      <button class="x"><i data-ic="close"></i></button></header>
     <nav class="mtabs">
       <span class="ed">${['it', 'en', 'fr'].map(l => `<button data-ed="${l}" class="${l === L ? 'on' : ''}" style="--c:${langColor(l)}">${l.toUpperCase()}${l === 'en' ? ' bridge' : ''}</button>`).join('')}</span>
-      <span class="tr">${TRACKS.map(t => `<button data-tr="${t}" class="${t === cur.track ? 'on' : ''}">${esc(W.world.workbook.tracks[t].label)}<small>${W.world.workbook.tracks[t].range}${S.missions[`${cur.theme}:${t}`]?.done ? ' ✓' : ''}</small></button>`).join('')}</span>
+      <span class="tr">${TRACKS.map(t => `<button data-tr="${t}" class="${t === cur.track ? 'on' : ''}">${esc(W.world.workbook.tracks[t].label)}<small>${W.world.workbook.tracks[t].range}${S.missions[`${cur.theme}:${t}`]?.done ? ' <i data-ic="check"></i>' : ''}</small></button>`).join('')}</span>
     </nav>
     <div class="body">${bridge ? bridgeView(editions, head) : single(L, lessonOf(L, cur.theme, cur.track), head)}
-      <div class="foot"><button class="primary" data-done>${st.done ? '✓ ' : ''}${esc(head.done)}</button>
+      <div class="foot"><button class="primary" data-done>${st.done ? '<i data-ic="check"></i> ' : ''}${esc(head.done)}</button>
       <button class="ghost" data-prev>←</button><button class="ghost" data-next>→</button></div></div>`;
   wire(p);
 }
@@ -89,13 +89,13 @@ const step = (n, k, head, inner, guideOn) => `<section class="step"><h3><i>${n}<
 function words(les, l) {
   return `<div class="row">${(les.words || []).map(w => {
     const id = findInWorld(w, l);
-    return `<span class="wchip"><button data-say="${esc(w)}" data-l="${l}">🔊 ${esc(w)}</button>${id ? `<button data-find="${id}" title="Find it in the world">📍</button>` : ''}</span>`;
+    return `<span class="wchip"><button data-say="${esc(w)}" data-l="${l}"><i data-ic="speaker"></i> ${esc(w)}</button>${id ? `<button data-find="${id}" title="Find it in the world"><i data-ic="pin"></i></button>` : ''}</span>`;
   }).join('')}</div>${les.wordsHow ? `<p class="muted">${esc(les.wordsHow)}</p>` : ''}`;
 }
 function read(les, l, head, idx) {
-  return `<div class="row"><button data-listen="${idx}" data-l="${l}">▶ ${esc(head.listen)}</button><button data-show="${idx}">${esc(head.show)}</button></div>
+  return `<div class="row"><button data-listen="${idx}" data-l="${l}"><i data-ic="play"></i> ${esc(head.listen)}</button><button data-show="${idx}">${esc(head.show)}</button></div>
     <p class="text" data-text="${idx}" hidden>${esc(les.text)}</p>
-    <p class="q"><button data-say="${esc(les.question)}" data-l="${l}">🔊</button> <b>${esc(les.question)}</b></p>
+    <p class="q"><button data-say="${esc(les.question)}" data-l="${l}"><i data-ic="speaker"></i></button> <b>${esc(les.question)}</b></p>
     ${les.hint ? `<p class="muted">${esc(les.hint)}</p>` : ''}
     <div class="row"><input class="ans" data-ans="${idx}" placeholder="${esc(head.yours)}"><button data-check="${idx}">${esc(head.check)}</button></div>
     <p class="res" data-res="${idx}"></p>`;
@@ -112,16 +112,16 @@ function practice(les, idx) {
   }
   if (les.practice.includes('___')) {
     const n = les.practice.split('___').length - 1;
-    return `<p class="pr">${esc(les.practice)}</p><div class="row">${Array.from({ length: n }, (_, g) => `<input class="ans" data-blank="${idx}:${g}" data-key="${esc(keys[g] || '')}" placeholder="${g + 1}">`).join('')}<button data-blanks="${idx}">✓</button></div><p class="res" data-bres="${idx}"></p>`;
+    return `<p class="pr">${esc(les.practice)}</p><div class="row">${Array.from({ length: n }, (_, g) => `<input class="ans" data-blank="${idx}:${g}" data-key="${esc(keys[g] || '')}" placeholder="${g + 1}">`).join('')}<button data-blanks="${idx}"><i data-ic="check"></i></button></div><p class="res" data-bres="${idx}"></p>`;
   }
-  return `<p class="pr">${esc(les.practice)}</p><textarea data-open="${idx}" rows="2"></textarea><div class="row"><button data-model="${idx}">💡</button></div><p class="res" data-mres="${idx}" data-key="${esc(les.languageAnswer || '')}"></p>`;
+  return `<p class="pr">${esc(les.practice)}</p><textarea data-open="${idx}" rows="2"></textarea><div class="row"><button data-model="${idx}"><i data-ic="bulb"></i></button></div><p class="res" data-mres="${idx}" data-key="${esc(les.languageAnswer || '')}"></p>`;
 }
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ']/g, '').trim();
 function task(les, l, idx) {
   const note = (S.notes[key()] || {})[l] || '';
-  return `<p>${esc(les.task)}</p>${les.frames?.length ? `<div class="row">${les.frames.map(f => `<button class="frame" data-say="${esc(f)}" data-l="${l}">💬 ${esc(f)}</button>`).join('')}</div>` : ''}
+  return `<p>${esc(les.task)}</p>${les.frames?.length ? `<div class="row">${les.frames.map(f => `<button class="frame" data-say="${esc(f)}" data-l="${l}"><i data-ic="chat"></i> ${esc(f)}</button>`).join('')}</div>` : ''}
     <textarea data-note="${l}" rows="3" placeholder="…">${esc(note)}</textarea>
-    <div class="row"><button data-pad="${idx}">✏️ Sketch pad</button></div>`;
+    <div class="row"><button data-pad="${idx}"><i data-ic="pencil"></i> Sketch pad</button></div>`;
 }
 function single(l, les, head) {
   const guide = S.gloss === 'en' && l !== 'en';
@@ -163,7 +163,7 @@ function wire(p) {
       const i = +d.check, l = les(i), v = p.querySelector(`[data-ans="${i}"]`).value;
       const ok = close(v, l.answer || '');
       const head = HEAD[eds[i]];
-      p.querySelector(`[data-res="${i}"]`).innerHTML = `${v.trim() ? (ok ? '✅ ' : '🤔 ') : ''}<b>${esc(head.answer)}:</b> ${esc(l.answer || '')}`;
+      p.querySelector(`[data-res="${i}"]`).innerHTML = `${v.trim() ? (ok ? '<i data-ic="checkCircle"></i> ' : '<i data-ic="help"></i> ') : ''}<b>${esc(head.answer)}:</b> ${esc(l.answer || '')}`;
       p.querySelector(`[data-text="${i}"]`).hidden = false;
       if (ok) { S.points += 5; save(); }
     }
@@ -176,7 +176,7 @@ function wire(p) {
     if (d.blanks !== undefined) {
       const ins = [...p.querySelectorAll(`[data-blank^="${d.blanks}:"]`)];
       const ok = ins.every(x => norm(x.value) === norm(x.dataset.key));
-      p.querySelector(`[data-bres="${d.blanks}"]`).innerHTML = `${ok ? '✅' : '🤔'} <b>${esc(HEAD[eds[+d.blanks]].answer)}:</b> ${esc(ins.map(x => x.dataset.key).join(' · '))}`;
+      p.querySelector(`[data-bres="${d.blanks}"]`).innerHTML = `${ok ? '<i data-ic="checkCircle"></i>' : '<i data-ic="help"></i>'} <b>${esc(HEAD[eds[+d.blanks]].answer)}:</b> ${esc(ins.map(x => x.dataset.key).join(' · '))}`;
     }
     if (d.model !== undefined) { const r = p.querySelector(`[data-mres="${d.model}"]`); r.innerHTML = `<b>${esc(HEAD[eds[+d.model]].answer)}:</b> ${esc(r.dataset.key)}`; }
     if (d.pad !== undefined) { const k = key(); sketchPad(les(+d.pad).task.slice(0, 60), () => { toast('Saved to your notebook.'); openTheme(cur.theme, cur.track); }); }

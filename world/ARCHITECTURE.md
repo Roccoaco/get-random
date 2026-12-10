@@ -160,13 +160,13 @@ A mission follows the workbook's own steps, made interactive:
 
 | Step | IT / FR / EN | In the world |
 |---|---|---|
-| 1 | Parole da usare / Mots à employer / Words to use | tap to hear each word; 📍 when the word exists in the world (for example *pane*, *mela*, *menu*) shows a compass arrow to it |
+| 1 | Parole da usare / Mots à employer / Words to use | tap to hear each word; the pin button, when the word exists in the world (for example *pane*, *mela*, *menu*) shows a compass arrow to it |
 | 2 | Leggi o ascolta / Lis ou écoute / Read or listen | "listen with the text hidden" (the workbook's own listening method), then reveal it; answer the question; the answer key from the PDF is checked by content-word overlap |
 | 3 | Prova la lingua / Entraîne-toi / Try the language | `(mi / ti)` choices become buttons; `___` becomes blanks checked against the key; rewrite tasks show the model answer |
 | 4 | Ora tocca a te / À toi de jouer / Your turn | sentence frames to tap and hear, a notes box, and a **sketch pad** (the primary tasks ask learners to draw) |
 | 5 | Rileggi o riascolta / Entre langues et cultures | review or cultural comparison, then mark the mission complete |
 
-### 3.4 Activities (🧭 Play)
+### 3.4 Activities (Play)
 - **Riddle**: a clue in the target language built from the zone's *at* phrase, the first letter and the letter count (*"Tu me trouves à la gare. Je commence par « Q » et j'ai 4 lettres."* → *le quai*).
 - **Listening hunt**: only the spoken word; find the object.
 - **Lost!**: you are dropped far away in thick fog with the map hidden, and told to "Trova il mercato!". You navigate against the clock, and a hint (compass for 5 s) costs points.
@@ -174,13 +174,13 @@ A mission follows the workbook's own steps, made interactive:
 - **Sketch a model**: draw an object from its name only, then compare with a snapshot of the real thing. Sketches go to the Notebook.
 
 ### 3.5 Personalisation
-- **Passport** (first visit and 🛂): target language, school track (which sets the level), help language, show-all-three-languages, speech speed, how long labels stay.
-- **Lens** (🔍): filter by level (≤ A1/A2/B1), area (nature / urban / culture), themes, grammar focus and culture notes. Objects outside the lens turn grey and are left out of riddles and challenges.
+- **Passport** (first visit, and in the menu): target language, school track (which sets the level), help language, show-all-three-languages, speech speed, how long labels stay.
+- **Lens**: filter by level (≤ A1/A2/B1), area (nature / urban / culture), themes, grammar focus and culture notes. Objects outside the lens turn grey and are left out of riddles and challenges.
 - **Culture notes** appear when you enter a place (for example the *Domenica al museo* in Italy, or the free *carafe d'eau* in France), chosen by the target language.
 - Everything is stored in `localStorage` only (`getrandom.openworld.v1`), like the Get Random app.
 
-### 3.6 Cultural challenges (🎭 Culture, or "Challenges" anywhere in the world)
-Six activities, each in **60 versions per language** (Italian, English, French, Spanish, German): versions 1–20 are A1, 21–40 A2, 41–60 B1. `tools/culture.py` builds them from words, zone phrases and grammar already in the game, plus `data/culture.json`. Version *n* uses the same random seed in every language, so "Bingo 12" is the same card in IT, FR or DE. The 🎭 button in the toolbar, the floating **Challenges** button and the **Challenges here** chip on the zone banner all open the hub. The hub suggests versions for the place you are standing in, at your level.
+### 3.6 Cultural challenges (Culture, or "Challenges" anywhere in the world)
+Six activities, each in **60 versions per language** (Italian, English, French, Spanish, German): versions 1–20 are A1, 21–40 A2, 41–60 B1. `tools/culture.py` builds them from words, zone phrases and grammar already in the game, plus `data/culture.json`. Version *n* uses the same random seed in every language, so "Bingo 12" is the same card in IT, FR or DE. The Culture tile in the menu, the floating **Challenges** button and the **Challenges here** chip on the zone banner all open the hub. The hub suggests versions for the place you are standing in, at your level.
 
 | Activity | What changes with the level |
 |---|---|
@@ -191,22 +191,26 @@ Six activities, each in **60 versions per language** (Italian, English, French, 
 | **Memory**: 11 sets (food, transport, professions, colours, nature, weekdays, time, objects, rooms, family, traditions) | 6 / 8 / 10 pairs. Three mode buttons: picture ↔ picture, picture ↔ live 3D model, 3D model ↔ word |
 | **Audio comprehension** | IT and FR: workbook passages with their questions. Distractors are other workbook answers of the same kind (a place for "where", a person for "who"), and practice items become grammar questions. Every language also gets passages generated from the world. B1 hides the text until you answer |
 
-### 3.7 Atlas (🌍)
-A world-map workshop on top of the game, styled after a pastel political map with a flag strip:
-- **3D Earth in the centre**: drag to turn (with inertia), scroll or pinch to zoom, use the arrow keys, click a country. The globe is `assets/earth.glb` from `blender/build_kits.py --earth` when present (UVs match the map texture), otherwise a Three.js sphere.
-- **198 flags along the bottom** (193 UN members + Vatican, Palestine, Kosovo, Taiwan, Western Sahara). A flag is in colour, with its map colour underneath, once its country is on your map. **Flag live update**: adding a country from the map, a continent, the flag strip or a Bingo square makes its flag pop, scroll into view and get spoken.
-- **Customise**: title, country names, graticule, ocean colour, per-country colours (6-colour pastel palette, no two neighbours alike), add a continent or all 198, clear, and a reference image laid over the flat map for tracing.
-- **Site & terrain analysis**: pin a site, open Street View, satellite, Esri Wayback historical imagery or OpenStreetMap, load elevation (Open Topo Data, Mapzen), draw contours and cut a cross-section A–B (length, rise, steepest slope).
-- **Building & solar**: a 3D site studio on that terrain. Draw a parcel, extrude a building (floors, floor height, setback), and read area, coverage, height, floor area, FAR and a rough roof PV figure. Set the sun from date and solar time for shadows, altitude, azimuth and day length. Load OpenStreetMap buildings (Overpass).
-- **Height & scale**: a 1.75 m figure, a ruler (horizontal, along the ground, height difference, slope), an inspect tool for building heights, and placing kit models or your own `.glb` (1 unit = 1 m).
-- **Diagrams & masterplans**: the map as PNG (4096 × 2048, with or without labels and grid), GeoJSON or SVG; the site as an orthographic PNG base image with north arrow and scale bar, DXF R12 layers (CONTOURS, PARCEL, BUILDING, OSM_BUILDINGS, RULER) for CAD, SVG layers, and GeoJSON.
+### 3.7 Atlas ("My world map")
+- **3D Earth in the centre, always upright**: north stays up and the equator stays level. Drag sideways to turn it east–west and up or down to tilt it north–south (stopping at 80°). Every move is eased, a flick keeps gliding and slows down, and flying to a country takes the short way round. Scroll, pinch or +/− to zoom; the arrow keys turn it. The globe is `assets/earth.glb` from `blender/build_kits.py --earth` when present (UVs match the map texture), otherwise a Three.js sphere.
+- **198 flags along the bottom** (193 UN members + Vatican, Palestine, Kosovo, Taiwan, Western Sahara), each a small 3D cloth flag on a pole with a gilded finial (`js/flags3d.js`). One shared renderer draws each flag once, when it scrolls into view, and caches it; the flag you hover, focus or have just added waves live. A flag is grey until its country is on your map, then in colour with its map colour underneath. **Flag live update**: adding a country from the globe, a continent, the flag strip or a Bingo square makes its flag pop, scroll into view, wave and get spoken.
+- **Country**: name, capital, neighbours, add or remove, colour, *Coordinates here*, and for Italy *Explore Milan in 3D*.
+- **Map**: title, country names, graticule, ocean colour, per-country colours (6-colour pastel palette, no two neighbours alike), add a continent or all 198, reset colours, clear.
+- **Find me**: *Use my location* (the browser asks first; the position stays on the device), *Go to coordinates*, or click any point on the globe. **Coordinates** shows the point in decimal and in degrees, minutes and seconds, each with a copy button; the copy button on the globe and the C key copy too. *Look around* opens Street View, satellite, Esri Wayback historical imagery or OpenStreetMap; *Elevation* loads Open Topo Data (Mapzen), draws contours and cuts a cross-section A–B, with the Open World terrain as an offline fallback. A point inside Milan offers *Walk here in 3D Milan*.
 
-If the elevation or Overpass services are unreachable, the site tools fall back to the Open World terrain as an offline demo.
+### 3.7b Milan, an exploration zone at real scale
+The Painted Front Milan map (its Blender landmarks, `models/milan.json` in `painted-front-milan.zip`) is a zone you can travel to, and the first part of the game laid out as a real geographical area: one unit is one metre, x points east and −z north, and the origin is the Duomo (45.46420 N, 9.19190 E). `tools/milan.py ingest <zip>` places each of the 23 models at its real latitude and longitude, turns it to its real bearing and scales it back to its real footprint and height (the arena had shrunk them about threefold), so Milano Centrale is 2.6 km from the Duomo and San Siro 5 km west, as they are. It writes `assets/milan.bin` (7.9 MB, positions quantised to int16 per mesh) and `data/milan.json`: the meshes, the voxel walls as colliders, the places, the main streets, the Navigli canals, the parks, the squares and 16 metro stations.
+- **Getting there**: *Train to Milano Centrale* is on the village station's banner, in the menu (M) and in the Atlas (Italy, or any Milan coordinate in Find me). You arrive in Piazza Duca d'Aosta with the arrow pointing to the Duomo. The train back leaves from Milano Centrale (also in the menu).
+- **Finding your way**: the guide panel (in place of the zone banner) names where you are, with the noun in the language you are learning (*la stazione*, *der Bahnhof*), and shows your live coordinates with a copy button. *Find your way to…* lists the places by distance; choose one and the guide says how far it is, the compass direction and whether it is ahead, left, right or behind you, in the target language, with the question *Dov'è…?* spoken. The compass arrow shows the distance in m or km, the minimap is a north-up plan with a scale bar (click it for the whole city), names float over the landmarks, and red M signs mark the metro: walk to an entrance and ride to any other station.
+- **What you can click**: every landmark (its noun in the target language, its Italian name and a line about it), streets, squares, parks, canals, the palazzi, and the metro signs. 23 places are counted as you discover them.
+- **Built at runtime**: the landmarks, a painted ground map of the street plan at about 2 m a pixel, glossy canals, about 9,000 palazzi as one instanced mesh turned to the nearest street (taller at Porta Nuova), park and avenue trees, Leonardo's Last Supper in the refectory of Santa Maria delle Grazie and the Biscione on the Castello (both painted in code, from the Painted Front Milan map). Landmarks beyond the haze are not drawn.
+- **Approximate**: the street lines, canal and park outlines are drawn by hand from the city plan, not surveyed; landmark positions are within a few tens of metres.
 
 ### 3.8 Voices and accessibility
 - `tools/voices.py` pre-generates ElevenLabs audio (`eleven_multilingual_v2`) for every spoken line in IT, EN, FR, DE and ES. Each clip is named by an FNV-1a hash of `lang|text`, computed identically in Python and JS. The game plays a clip when one exists and otherwise uses the device voice.
 - Everything that is spoken also appears in a caption bar that is an ARIA live region, so VoiceOver reads it. Every 🔊 button has a spoken label: what it says and in which language.
-- `js/icons.js` turns every emoji in the interface into a small rendered Three.js icon (one accent colour plus white), keeping the button's name for screen readers. This also covers content added later.
+- There are no emoji in the interface. `js/ui.js` swaps `<i data-ic="…">` markers for rounded line icons (inline SVG); icon-only buttons become round buttons with an `aria-label`, and a MutationObserver covers content added later.
+- **The menu** (`js/menu.js`): the M key or the Menu button opens a pop-up card with seven 3D icons (Play, Culture, Atlas, Lens, Curriculum, Notebook, Passport) on pastel pedestals, drawn in Three.js. They pop in one after another on a spring, lift and turn on hover, and bob gently. 1–7 jump straight to one, the arrow keys move between them, Tab stays inside, Esc closes, and reduced-motion settings are respected. It replaces the row of seven toolbar icons.
 
 ---
 
@@ -223,9 +227,13 @@ If the elevation or Overpass services are unreachable, the site tools fall back 
 | `js/activities.js` | Passport, Lens, riddles, listening, Lost!, recipes, sketching, Notebook, Curriculum map |
 | `js/missions.js` | workbook missions, noticeboards, the edition flip and the bridge view |
 | `js/culture.js` | cultural challenges hub and the six activities |
-| `js/atlas.js` | Atlas: globe, flat map, flags, map customisation, site/terrain, studio, exports |
+| `js/atlas.js` | Atlas: upright globe with eased navigation, country, map customisation, Find me (coordinates, copy, location, elevation) |
+| `js/flags3d.js` | the 3D cloth flags of the Atlas flag strip |
+| `js/milan.js` | the Milan zone: landmarks at real positions, ground plan, city fill, colliders, guide panel, metro, minimap |
+| `js/menu.js` | the M menu with its 3D icons |
+| `js/ui.js` | line icons and rounded buttons in place of emoji |
 | `js/thumbs.js` | one shared offscreen renderer for kit thumbnails, memory cards and live-rotating 3D faces |
-| `js/icons.js` | emoji → Three.js icons, with accessible names |
+| `js/icons.js` | the 3D icon models used by the menu |
 
 `window.openWorld` exposes the runtime API (`teleport`, `setLang`, `nearest`, `learn`…) for teachers' devtools and automated checks.
 
@@ -284,6 +292,9 @@ python3 world/tools/worldsmith.py atlas --world-atlas package-world-atlas/ --fla
 ELEVENLABS_API_KEY=… python3 world/tools/worldsmith.py voices --dry-run   # count characters first
 ELEVENLABS_API_KEY=… python3 world/tools/worldsmith.py voices
 
+# Milan zone from the Painted Front Milan zip
+python3 world/tools/milan.py ingest painted-front-milan.zip
+
 # Blender: same recipes → editable models, and the Atlas globe
 blender -b -P world/blender/build_kits.py -- --kits --world --earth
 
@@ -306,7 +317,8 @@ cd world/motion && npm install && npm start      # editor; set variables lang / 
 - Blender (bpy 5.0, headless): `--kits` exported 75 models and `--world` exported `world.glb` with terrain and 194 objects.
 - Round trip: the Blender `world.glb` was zipped and run through `ingest-zip`. It tagged 197 nodes with 0 unmatched, and the browser ran entirely on the zip layer. A `../` zip-slip entry in the test zip was rejected.
 - Motion Canvas: the project typechecks and bundles with Vite. The scenes have not been rendered to video here: that needs the Motion Canvas editor running in a browser.
-- Cultural challenges and Atlas (headless Chromium, in IT, DE and FR): the hub and all six activities, the three memory modes, bingo adding countries to the Atlas, the globe (drag, zoom, fly to a flag), flat map, adding a continent, demo terrain with contours and a cross-section, the studio (parcel, 8-floor building, metrics, ruler, placing a model) and all six exports, with no console errors. `build` makes 60 versions × 6 activities × 5 languages, and its validation passes. Blender (bpy 5.3) exported `earth.glb`, and all 36,480 faces point outward.
+- Cultural challenges and the earlier Atlas (headless Chromium, in IT, DE and FR; the flat map, studio and exports have since been removed): the hub and all six activities, the three memory modes, bingo adding countries to the Atlas, the globe (drag, zoom, fly to a flag), flat map, adding a continent, demo terrain with contours and a cross-section, the studio (parcel, 8-floor building, metrics, ruler, placing a model) and all six exports, with no console errors. `build` makes 60 versions × 6 activities × 5 languages, and its validation passes. Blender (bpy 5.3) exported `earth.glb`, and all 36,480 faces point outward.
+- Menu, Atlas and Milan (headless Chromium, in IT and DE, French for culture): no emoji left in the page; M opens the menu, Esc closes it and 2 opens Culture; the globe stays upright when dragged; 3D flags render and the selected one waves; Find me copies decimal and DMS coordinates and C copies; *Explore Milan in 3D* arrives at Centrale; the guide gives distance and direction in the target language; the metro rides from Duomo to Cairoli; clicking places gives labels; the big minimap; the Navigli, San Siro and Porta Nuova; the train home. No console errors. In software WebGL Milan draws about 430,000 triangles at 5 fps (the village runs at 9.5 fps there); a real GPU is much faster.
 - Not tested here: ElevenLabs (needs a key), Open Topo Data and Overpass (unreachable from the test machine; the offline fallbacks were tested), the external Street View / Wayback links, VoiceOver itself (live regions and labels are in place).
 - Not tested: real speech voices (they depend on the device), touch devices, and `build_kits.py --tag` on a real `.blend`.
 

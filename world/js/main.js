@@ -8,7 +8,9 @@ import * as A from './activities.js';
 import * as M from './missions.js';
 import * as C from './culture.js';
 import * as AT from './atlas.js';
-import { iconize } from './icons.js';
+import { fill as fillIcons } from './ui.js';
+import * as MENU from './menu.js';
+import * as MI from './milan.js';
 
 const $ = s => document.querySelector(s);
 const base = new URL('.', import.meta.url).href.replace(/js\/$/, '');
@@ -123,6 +125,7 @@ for (const [vid, path] of Object.entries(assets?.byWord || {})) {
 }
 const downRay = new THREE.Raycaster();
 function groundAt(x, z) {
+  if (MI.isOn()) return MI.groundAt(x, z);
   let h = heightAt(x, z, T);
   if (foundation && assets.foundation.replaceTerrain) {
     downRay.set(new THREE.Vector3(x, 400, z), new THREE.Vector3(0, -1, 0));
@@ -153,7 +156,7 @@ const P = { x: world.spawn[0], z: world.spawn[1], y: 0, yaw: Math.PI, camYaw: 0,
 P.y = groundAt(P.x, P.z);
 const keys = new Set();
 addEventListener('keydown', e => {
-  if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.target.closest('input, textarea, select, [contenteditable]') || document.body.classList.contains('menu-open')) return;
   keys.add(e.code);
   if (e.code === 'KeyL') cycleLang();
   if (e.code === 'Escape') A.closePanels();
@@ -187,6 +190,7 @@ function moveStick(e) {
 }
 
 function blocked(x, z) {
+  if (MI.isOn()) return MI.blocked(x, z);
   if (Math.abs(x) > T.size / 2 - 4 || Math.abs(z) > T.size / 2 - 4) return true;
   if (groundAt(x, z) < -0.9) return true;      // too deep: the sea
   for (const [cx, cz, r] of colliders) if ((x - cx) ** 2 + (z - cz) ** 2 < (r + 0.35) ** 2) return true;
@@ -238,6 +242,11 @@ function pick(cx, cy) {
   const r = canvas.getBoundingClientRect();
   ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
+  if (MI.isOn()) {
+    const mh = ray.intersectObjects(MI.pickList(), false).find(h => h.object.visible);
+    if (mh) MI.learn(mh);
+    return;
+  }
   const hits = ray.intersectObjects([...pickables, ground, water], false).concat(foundation ? ray.intersectObject(foundation, true) : []).sort((a, b) => a.distance - b.distance);
   const hit = hits.find(h => { let o = h.object; while (o) { if (!o.visible) return false; o = o.parent; } return true; });
   if (!hit) { const p = ray.ray.at(60, new THREE.Vector3()); return learn('sky', p, null); }
@@ -265,7 +274,7 @@ function learn(id, pos, rec) {
   const gl = !S.triad && S.gloss !== S.lang ? `<span class="gloss">${esc(word(id, S.gloss))}</span>` : '';
   el.innerHTML = `<div class="w"><span class="lg">${S.lang.toUpperCase()}</span>${esc(w)}${first ? '<span class="new">new</span>' : ''}</div>
     <div class="row">${tri}${gl}</div>
-    <div class="acts"><button data-a="say" title="Say it">🔊</button><button data-a="slow" title="Slowly">🐢</button><button data-a="sketch" title="Sketch it from memory">✏️</button><button data-a="x" title="Close">✕</button></div>`;
+    <div class="acts"><button data-a="say" title="Say it"><i data-ic="speaker"></i></button><button data-a="slow" title="Slowly"><i data-ic="slow"></i></button><button data-a="sketch" title="Sketch it from memory"><i data-ic="pencil"></i></button><button data-a="x" title="Close"><i data-ic="close"></i></button></div>`;
   el.addEventListener('click', e => {
     const a = e.target.closest('button')?.dataset.a;
     if (a === 'say') speak(word(id));
@@ -273,11 +282,24 @@ function learn(id, pos, rec) {
     if (a === 'sketch') A.sketch(id, snap);
     if (a === 'x') el.remove();
   });
+  addLabel(el, pos, id);
+  if (rec?.id === 'noticeboard') M.openBoard(rec.zone);
+  A.onLearn(id, rec);
+}
+
+function addLabel(el, pos, id) {
   labelsEl.appendChild(el);
   labels.push({ el, pos, until: performance.now() + S.labelSecs * 1000, id });
   while (labels.length > 4) labels.shift().el.remove();
-  if (rec?.id === 'noticeboard') M.openBoard(rec.zone);
-  A.onLearn(id, rec);
+}
+/** A label like the vocabulary ones, with free content (Milan places, metro stops). */
+function card(pos, { html, say }) {
+  const el = document.createElement('div');
+  el.className = 'label';
+  el.style.setProperty('--c', langColor(S.lang));
+  el.innerHTML = `${html}<div class="acts"><button data-a="say" title="Say it"><i data-ic="speaker"></i></button><button data-a="x" title="Close"><i data-ic="close"></i></button></div>`;
+  el.addEventListener('click', e => { const a = e.target.closest('button')?.dataset.a; if (a === 'say') say(); if (a === 'x') el.remove(); });
+  addLabel(el, pos, null);
 }
 
 function updateLabels(now) {
@@ -293,6 +315,7 @@ function updateLabels(now) {
 }
 function relabel() {
   for (const L of labels) {
+    if (!L.id) continue;
     L.el.querySelector('.w').innerHTML = `<span class="lg">${S.lang.toUpperCase()}</span>${esc(word(L.id))}`;
     L.el.style.setProperty('--c', langColor(S.lang));
     L.el.querySelector('.row').innerHTML = S.triad ? others().map(l => `<span class="tri" style="--c:${langColor(l)}"><b>${l.toUpperCase()}</b> ${esc(word(L.id, l))}</span>`).join('') : '';
@@ -338,6 +361,7 @@ export function setLang(l) {
 let curZone = null;
 export const currentZone = () => curZone;
 function zoneBanner(force) {
+  if (MI.isOn()) { MI.banner(force); return; }
   let best = null, bd = 1e9;
   for (const z of world.zones) { const d = Math.hypot(P.x - z.center[0], P.z - z.center[1]); if (d < z.radius && d / z.radius < bd) { bd = d / z.radius; best = z; } }
   if (best?.id === curZone?.id && !force) return;
@@ -347,15 +371,17 @@ function zoneBanner(force) {
   const note = S.culture && world.culture[S.lang]?.[best.id];
   const themes = world.missions[best.id] || [];
   el.style.setProperty('--c', langColor(S.lang));
-  el.innerHTML = `<div class="zn">${esc(best.name[S.lang])}<button data-say="name" title="Say it">🔊</button></div>
-    <div class="ph">“${esc(best.phrase[S.lang])}” <button data-say="phrase" title="Say it">🔊</button></div>
+  el.innerHTML = `<div class="zn">${esc(best.name[S.lang])}<button data-say="name" title="Say it"><i data-ic="speaker"></i></button></div>
+    <div class="ph">“${esc(best.phrase[S.lang])}” <button data-say="phrase" title="Say it"><i data-ic="speaker"></i></button></div>
     <div class="ph gl">${others().map(l => `<span><b>${l.toUpperCase()}</b> ${esc(best.phrase[l])}</span>`).join('')}</div>
-    <div class="chips"><span class="chip">${esc(world.grammar[best.grammar].label)}</span><span class="chip">${best.cefr}</span><button class="chip go" data-culture>🎭 Challenges here</button>${themes.length ? `<button class="chip go" data-board>📋 ${themes.length} workbook theme${themes.length > 1 ? 's' : ''}: open the noticeboard</button>` : ''}</div>
+    <div class="chips"><span class="chip">${esc(world.grammar[best.grammar].label)}</span><span class="chip">${best.cefr}</span><button class="chip go" data-culture><i data-ic="culture"></i> Challenges here</button>${best.id === 'station' ? MI.trainButton() : ''}${themes.length ? `<button class="chip go" data-board><i data-ic="board"></i> ${themes.length} workbook theme${themes.length > 1 ? 's' : ''}: open the noticeboard</button>` : ''}</div>
     ${note ? `<div class="note">${esc(note)}</div>` : ''}`;
   el.classList.add('show');
   if (!force) speak(best.name[S.lang]);
 }
+$('#zone').addEventListener('change', e => { if (MI.isOn()) MI.onZoneChange(e); });
 $('#zone').addEventListener('click', e => {
+  if (MI.isOn()) { MI.onZoneClick(e); return; }
   const s = e.target.dataset.say;
   if (s && curZone) speak(curZone[s][S.lang]);
   if (e.target.closest('[data-board]') && curZone) M.openBoard(curZone.id);
@@ -364,8 +390,9 @@ $('#zone').addEventListener('click', e => {
 
 const mm = $('#minimap'), mctx = mm.getContext('2d');
 let target = null;
-export function setTarget(t) { target = t; }
+export function setTarget(t, milan) { if (t && MI.isOn() && !milan) MI.leave(); target = t; }
 function drawMinimap() {
+  if (MI.isOn()) { MI.minimap(mctx, mm.width, P, target, mm.classList.contains('big')); return; }
   const W2 = mm.width, sc = W2 / T.size, X = x => (x + T.size / 2) * sc, Z = z => (z + T.size / 2) * sc;
   mctx.fillStyle = '#7fae5f'; mctx.fillRect(0, 0, W2, W2);
   mctx.fillStyle = '#e6d29c'; mctx.fillRect(0, Z(T.coast.z0 - 8), W2, W2);
@@ -398,7 +425,20 @@ function drawArrow() {
   const a = Math.atan2(target[0] - P.x, target[1] - P.z) - P.camYaw + Math.PI;
   const d = Math.hypot(target[0] - P.x, target[1] - P.z);
   arrow.style.transform = `rotate(${-a}rad)`;
-  arrow.dataset.d = Math.round(d) + ' m';
+  arrow.dataset.d = d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m';
+}
+
+// ---------------------------------------------------------------- regions: the village, or Milan (js/milan.js)
+function setRegion(r) {
+  const v = r !== 'milan';
+  ground.visible = water.visible = v;
+  for (const o of objects) o.group.visible = v && !o.hidden;
+  if (foundation) foundation.visible = v;
+  camera.far = v ? 900 : 6000; camera.updateProjectionMatrix();
+  scene.fog.near = v ? 70 : 240; scene.fog.far = v ? 330 : 2200;
+  scene.background = scene.fog.color = new THREE.Color(v ? '#bfe1f2' : '#d6e4ec');
+  for (const L of labels.splice(0)) L.el.remove();
+  zoneBanner(true); drawMinimap();
 }
 
 // ---------------------------------------------------------------- loop
@@ -412,6 +452,7 @@ function loop(now) {
   const t = now / 1000;
   for (const [m, ph] of anims) animate(m, t, ph);
   water.position.y = T.water + Math.sin(t * 0.8) * 0.04;
+  if (MI.isOn()) MI.tick(t, camera);
   if (frame++ % 10 === 0) { zoneBanner(false); drawMinimap(); A.tick(P); }
   drawArrow();
   renderer.render(scene, camera);
@@ -422,13 +463,18 @@ function loop(now) {
 // ---------------------------------------------------------------- API for the activity layer
 export const api = {
   P, objects, scene, camera, renderer, world, T, groundAt,
-  teleport(x, z) { P.x = x; P.z = z; P.y = groundAt(x, z); },
+  teleport(x, z, milan) { if (MI.isOn() && !milan) MI.leave(); P.x = x; P.z = z; P.y = groundAt(x, z); },
+  label: card, setRegion, closeOverlays() { AT.close(); A.closePanels(); },
   fog(near, far) { scene.fog.near = near; scene.fog.far = far; },
   nearest(id) { let b = null, bd = 1e9; for (const r of objects) if (r.id === id && !r.hidden) { const d = Math.hypot(r.o.p[0] - P.x, r.o.p[2] - P.z); if (d < bd) { bd = d; b = r; } } return b; },
   setTarget, applyLens, setLang, cycleLang, learn, paused: false, currentZone: () => curZone,
 };
-A.init(api); M.init(api); C.init(api); AT.init(api);
-iconize(document.body);
+A.init(api); M.init(api); C.init(api); AT.init(api); MI.init(api);
+MENU.init({
+  go: p => { if (p !== 'atlas') AT.close(); document.querySelector(`#tools [data-p="${p}"]`)?.click(); },
+  travel: () => MI.trainButton('wi soft'),
+});
+fillIcons(document.body);
 window.openWorld = api;   // handy in devtools and for automated checks
 renderRail(); applyLens();
 document.documentElement.lang = S.lang;

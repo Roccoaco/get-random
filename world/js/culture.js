@@ -4,7 +4,7 @@
 // from the game's own words, zone phrases and the workbooks.
 import { S, W, save, langMeta, langColor, speak, speakSeq, stopSpeech, toast, esc, announce } from './state.js';
 import { kitImage, drawKit } from './thumbs.js';
-import { icon } from './icons.js';
+import { ico as icon } from './ui.js';
 import * as AT from './atlas.js';
 
 let api;
@@ -15,9 +15,9 @@ let view = null;     // { act, v, lang, zone }
 let raf = 0;
 
 export const ACTS = {
-  gaps: { icon: 'masks', title: 'Cultural gaps', blurb: 'Italian regions: what each element says about the culture, and how far it is from yours.' },
+  gaps: { icon: 'culture', title: 'Cultural gaps', blurb: 'Italian regions: what each element says about the culture, and how far it is from yours.' },
   story: { icon: 'book', title: 'Word-bank story', blurb: 'Fill the story from the word bank; every sentence carries a cultural aspect.' },
-  debate: { icon: 'bubble', title: 'Debate', blurb: 'Hear each participant’s perspective, then give yours with evidence from the world.' },
+  debate: { icon: 'chat', title: 'Debate', blurb: 'Hear each participant’s perspective, then give yours with evidence from the world.' },
   bingo: { icon: 'bingo', title: 'Cultural bingo', blurb: 'Listen to the call and mark the cultural element from that country.' },
   memory: { icon: 'cards', title: 'Memory', blurb: 'Pairs in three modes: picture ↔ picture, picture ↔ 3D model, 3D model ↔ word.' },
   audio: { icon: 'headphones', title: 'Audio comprehension', blurb: 'Listen, then answer multiple-choice questions from the source material.' },
@@ -53,9 +53,9 @@ function finish(act, v, score, max) {
 export function init(a) {
   api = a;
   const tools = $('#tools');
-  tools.insertAdjacentHTML('afterbegin', '<button data-p="culture" title="Cultural challenges: 6 activities, 60 versions each">🎭<span>Culture</span></button>');
+  tools.insertAdjacentHTML('afterbegin', '<button data-p="culture" title="Cultural challenges: 6 activities, 60 versions each"><i data-ic="culture"></i><span>Culture</span></button>');
   tools.addEventListener('click', e => { if (e.target.closest('[data-p=culture]')) open(); });
-  document.body.insertAdjacentHTML('beforeend', '<button id="challenge" title="Play a cultural challenge here">🎭 <span>Challenges</span></button>');
+  document.body.insertAdjacentHTML('beforeend', '<button id="challenge" title="Play a cultural challenge here"><i data-ic="culture"></i> <span>Challenges</span></button>');
   $('#challenge').onclick = () => open(null, api.currentZone()?.id);
 }
 
@@ -65,13 +65,13 @@ function shell(title, html, cls = '') {
   cancelAnimationFrame(raf); stopSpeech();
   const p = panel();
   p.hidden = false; p.className = 'wide culture ' + cls; p.dataset.culture = '1';
-  p.innerHTML = `<header><h2>${title}</h2><button class="x" aria-label="Close">✕</button></header><div class="body">${html}</div>`;
+  p.innerHTML = `<header><h2>${title}</h2><button class="x" aria-label="Close"><i data-ic="close"></i></button></header><div class="body">${html}</div>`;
   p.querySelector('.x').onclick = close;
   return p.querySelector('.body');
 }
 function close() { cancelAnimationFrame(raf); stopSpeech(); const p = panel(); p.hidden = true; p.innerHTML = ''; delete p.dataset.culture; view = null; }
 const lvlOf = v => (v <= 20 ? 'A1' : v <= 40 ? 'A2' : 'B1');
-const sayBtn = (text, lang, label = 'Listen') => `<button class="say" data-say="${esc(text)}" data-l="${lang}" aria-label="${esc(label)}: ${esc(text)}, ${esc(langMeta(lang).name)}" title="Listen">🔊</button>`;
+const sayBtn = (text, lang, label = 'Listen') => `<button class="say" data-say="${esc(text)}" data-l="${lang}" aria-label="${esc(label)}: ${esc(text)}, ${esc(langMeta(lang).name)}" title="Listen"><i data-ic="speaker"></i></button>`;
 function bindSay(b) {
   b.addEventListener('click', e => { const s = e.target.closest('[data-say]'); if (s) speak(s.dataset.say, s.dataset.l); });
 }
@@ -120,7 +120,7 @@ function drawTab(b, d) {
   b.querySelector('.tabbody').innerHTML = `
     <p class="lead">${icon(ACTS[act].icon, 'big')} ${esc(ACTS[act].blurb)}</p>
     <div class="row">${['A1', 'A2', 'B1'].map(l => `<button class="pill ${view.level === l ? 'on' : ''}" data-level="${l}" aria-pressed="${view.level === l}">${l}</button>`).join('')}
-      <button class="primary" data-random>🎲 Play a new one</button><span class="muted">${n} of ${list.length} done in ${view.lang.toUpperCase()}</span></div>
+      <button class="primary" data-random><i data-ic="dice"></i> Play a new one</button><span class="muted">${n} of ${list.length} done in ${view.lang.toUpperCase()}</span></div>
     <div class="versions">${list.filter(x => x.level === view.level).map(x => `<button class="ver ${done[x.v] !== undefined ? 'done' : ''}" data-go="${act}:${x.v}"
       aria-label="${esc(ACTS[act].title)} ${x.v}${done[x.v] !== undefined ? ', done, ' + done[x.v] + '%' : ''}"><b>${x.v}</b><span>${esc(x.title || x.motion || '')}</span>${done[x.v] !== undefined ? `<i>${done[x.v]}%</i>` : ''}</button>`).join('')}</div>`;
 }
@@ -165,7 +165,7 @@ function gaps(el, x, d, lang) {
         <div class="row" role="group" aria-label="Which aspect?">${it.options.map(o => `<button class="pill" data-asp="${o.k}">${esc(o.label)}</button>`).join('')}</div>`}
       ${s.aspect ? `<div class="row" role="group" aria-label="${esc(x.ask)}">${Object.entries(x.marks).map(([k, l]) => `<button class="pill mk ${s.mark === k ? 'on' : ''}" data-mark="${k}" aria-pressed="${s.mark === k}" style="--m:${MARK[k].c}"><i aria-hidden="true">${MARK[k].s}</i> ${esc(l)}</button>`).join('')}</div>` : ''}
       ${x.mode === 'compare' && s.mark ? `<textarea data-cmp rows="2" placeholder="${esc(x.compare)}" aria-label="${esc(x.compare)}">${esc(s.text)}</textarea>` : ''}
-      ${it.word ? `<button class="ghost small" data-find="${it.word}">📍 Find it in the world</button>` : ''}
+      ${it.word ? `<button class="ghost small" data-find="${it.word}"><i data-ic="pin"></i> Find it in the world</button>` : ''}
     </article>`;
   };
   const draw = () => {
@@ -235,7 +235,7 @@ function story(el, x, d, lang) {
         return `<li data-line="${i}"><span class="chip asp">${esc(s.aspect)}</span> ${esc(parts[0])}${g}${esc(parts[1] || '')} ${checked || !s.gap ? sayBtn(s.say, lang) : ''}</li>`;
       }).join('')}</ol>
       ${x.write ? `<label class="block">Continue the story with two words from the bank<textarea data-write rows="2"></textarea></label>` : ''}
-      <div class="foot"><button class="primary" data-check>Check</button><button class="ghost" data-read>▶ Read the story</button></div>`;
+      <div class="foot"><button class="primary" data-check>Check</button><button class="ghost" data-read><i data-ic="play"></i> Read the story</button></div>`;
   };
   draw();
   el.addEventListener('click', e => {
@@ -273,11 +273,11 @@ function debate(el, x, d, lang) {
   el.innerHTML = `<div class="motion"><span class="muted">Motion</span><h3>${esc(x.motion)} ${sayBtn(x.motion, lang)}</h3></div>
     <div class="people">${x.participants.map((p, i) => `<article class="who"><img src="${person(p)}" alt=""><div><b>${esc(p.name)}</b> <span class="chip">${stanceLabel[p.stance]}</span>
       <p>${esc(p.text)}</p>${sayBtn(p.text, lang, p.name)}</div></article>`).join('')}</div>
-    <button class="ghost" data-all>▶ Hear the whole debate</button>
+    <button class="ghost" data-all><i data-ic="play"></i> Hear the whole debate</button>
     <h3>Your turn</h3>
     <div class="row" role="radiogroup" aria-label="Your position">${['yes', 'no', 'nuance'].map(k => `<label class="pill"><input type="radio" name="stance" value="${k}"> ${stanceLabel[k]}</label>`).join('')}</div>
     <div class="row">${x.frames.map(f => `<button class="chip" data-frame="${esc(f)}">${esc(f)}</button>`).join('')}</div>
-    <div class="row"><span class="muted">Evidence in the world:</span>${x.evidence.map(e => `<button class="chip" data-ev="${e.id}" title="Find it">📍 ${esc(e.w)}</button>`).join('')}</div>
+    <div class="row"><span class="muted">Evidence in the world:</span>${x.evidence.map(e => `<button class="chip" data-ev="${e.id}" title="Find it"><i data-ic="pin"></i> ${esc(e.w)}</button>`).join('')}</div>
     <textarea data-say-own rows="3" aria-label="Your argument" placeholder="${esc(x.frames[0])}"></textarea>
     <div class="foot"><button class="primary" data-vote>Give my view and vote</button></div><div class="result"></div>`;
   const ta = el.querySelector('textarea');
@@ -297,7 +297,7 @@ function debate(el, x, d, lang) {
       const usedFrame = x.frames.some(fr => ta.value.toLowerCase().includes(fr.replace(/….*$/, '').toLowerCase().trim()));
       st().debates.push({ v: x.v, lang, stance: s, t: ta.value }); save();
       el.querySelector('.result').innerHTML = `<table class="bars"><caption class="muted small">Votes</caption>${Object.entries(votes).map(([k, n]) => `<tr><th>${stanceLabel[k]}</th><td><div class="bar"><span style="width:${25 * n}%;background:${{ yes: '#8fd19e', no: '#f2a48f', nuance: '#c4a7ec' }[k]}">${n}</span></div></td></tr>`).join('')}</table>
-        <p>${usedFrame ? '✅ You used a sentence frame.' : 'Tip: start with one of the sentence frames.'} ${usedEv ? '✅ You named evidence from the world.' : 'Tip: name a piece of evidence from the world.'}</p>
+        <p>${usedFrame ? '<i data-ic="checkCircle"></i> You used a sentence frame.' : 'Tip: start with one of the sentence frames.'} ${usedEv ? '<i data-ic="checkCircle"></i> You named evidence from the world.' : 'Tip: name a piece of evidence from the world.'}</p>
         <p class="muted">Reflection: did anyone change your mind? Note it in your Notebook.</p>`;
       finish('debate', x.v, 1 + usedFrame + usedEv, 3);
     }
@@ -310,7 +310,7 @@ function bingo(el, x, d, lang) {
   let ci = -1;
   const marked = new Set();
   const call = () => (ci >= 0 ? x.squares[x.calls[ci]] : null);
-  el.innerHTML = `<div class="caller"><button class="primary" data-call>▶ Next call</button><button class="ghost" data-again aria-label="Say the call again">🔊</button>
+  el.innerHTML = `<div class="caller"><button class="primary" data-call><i data-ic="play"></i> Next call</button><button class="ghost" data-again aria-label="Say the call again"><i data-ic="speaker"></i></button>
       <b class="calltext" aria-live="polite">${x.audioOnly ? 'Listen carefully: the calls are audio only at B1.' : 'Press “Next call”.'}</b><span class="muted cnt"></span></div>
     <div class="card" style="--n:${x.size}" role="grid" aria-label="Bingo card ${x.size} by ${x.size}">${x.squares.map((s, i) => `<button class="sq" data-i="${i}" role="gridcell" aria-label="${esc(s.name)}${x.flags ? ', ' + esc(s.country) : ''}">
       ${x.flags ? `<img src="${W.base}vendor/flags/${s.cc.toLowerCase()}.svg" alt="">` : ''}<b>${esc(s.name)}</b>${x.level === 'A1' ? `<small>${esc(s.country)}</small>` : ''}</button>`).join('')}</div>`;
@@ -411,7 +411,7 @@ function audio(el, x, d, lang) {
   let shown = false, answered = false;
   const pick = x.questions.map(() => -1);
   const draw = () => {
-    el.innerHTML = `<div class="listen"><button class="primary big" data-play aria-label="Listen to the passage">▶ Listen</button><button class="ghost" data-slow>Slower</button>
+    el.innerHTML = `<div class="listen"><button class="primary big" data-play aria-label="Listen to the passage"><i data-ic="play"></i> Listen</button><button class="ghost" data-slow>Slower</button>
       ${x.level !== 'B1' || answered ? `<button class="ghost" data-text aria-expanded="${shown}">${shown ? 'Hide' : 'Show'} the text</button>` : '<span class="muted">B1: no text until you answer.</span>'}
       <span class="muted">${x.source === 'workbook' ? `From the workbook${x.page ? ', page ' + x.page : ''}` : 'From the open world'}</span></div>
       ${shown ? `<div class="transcript" lang="${lang}">${x.passage.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}

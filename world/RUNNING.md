@@ -96,6 +96,14 @@ Clips go to `world/audio/<lang>/` and are listed in `world/data/voices.json`, an
 
 **Blender globe.** `blender -b -P world/blender/build_kits.py -- --earth` writes `world/assets/earth.glb`. Run `build` afterwards so the Atlas uses it. Without it, the Atlas uses a Three.js sphere.
 
+**Milan zone.** `world/assets/milan.bin` and `world/data/milan.json` are committed. To rebuild them from the Painted Front Milan zip:
+
+```bash
+python3 world/tools/milan.py ingest painted-front-milan.zip
+```
+
+Without them, the train to Milan is not offered.
+
 **Atlas data.** `world/data/countries.json` and `world/vendor/flags/` are committed. To rebuild them, see ARCHITECTURE.md §7.
 
 **Workbook text.** The workbook passages used by Audio comprehension go to `world/data/activities_it.workbook.json` and `activities_fr.workbook.json`. Like `workbook_*.json`, these are built locally and not committed. Without them, for example on GitHub Pages, the Italian and French challenges still work, with audio passages drawn from the open world.
