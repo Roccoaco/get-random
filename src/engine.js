@@ -176,6 +176,48 @@ function ghIssueURL(w,note){
   const lines=w.days.map((d,i)=>'- **'+DayC(i)+':** '+(d.map(e=>{const x=evText(e);return x.title+(x.twist?' ('+x.twist+')':'')}).join(' + ')||t('free_word')));
   const body='<!-- note -->\n'+(note||'').replace(/<!--|-->/g,'')+'\n<!-- /note -->\n\n'+lines.join('\n')+'\n\n`'+encodeWeek(w)+'`\n\n<sub>'+t('made_with')+'</sub>';
   return 'https://github.com/'+REPO+'/issues/new?template=week.md&labels=week&title='+encodeURIComponent('[Week] '+weekName(w))+'&body='+encodeURIComponent(body)}
+/* ---- Share with friends: WhatsApp and a one-page PDF ---- */
+const APP_URL=()=>HOSTED?location.origin+location.pathname:'';
+function waURL(w,note){const n=(note||'').trim();return 'https://wa.me/?text='+encodeURIComponent(weekText(w)+(n?'\n\n“'+n+'”':'')+(APP_URL()?'\n\n'+t('sh_open')+' '+APP_URL():''))}
+const waIcon=()=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+const pdfIcon=()=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>';
+/* A small PDF writer (PDF 1.4, the standard Helvetica and Courier fonts, WinAnsi text): no library needed. */
+const WIN={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159,'→':0,'×':215};
+function winAnsi(str){let o='';for(const ch of String(str).normalize('NFC')){const c=ch.codePointAt(0);if(WIN[ch]!==undefined){o+=WIN[ch]?String.fromCharCode(WIN[ch]):'>';continue}
+  if(c<32)continue;if(c<128||(c>=160&&c<256)){o+=ch;continue}const b=ch.normalize('NFD').replace(/[\u0300-\u036f]/g,'');o+=b.length===1&&b.codePointAt(0)<256?b:'';}return o}
+const pEsc=s=>s.replace(/[\\()]/g,m=>'\\'+m);
+function wrapText(str,size,maxW,mono){const cw=mono?.6:.48,max=Math.max(8,Math.floor(maxW/(size*cw)));const out=[];
+  for(const para of String(str).split('\n')){let line='';for(const word of para.split(/\s+/)){if(!word)continue;
+      if(word.length>max){if(line){out.push(line);line=''}for(let i=0;i<word.length;i+=max)out.push(word.slice(i,i+max));continue}
+      if((line?line+' '+word:word).length>max){out.push(line);line=word}else line=line?line+' '+word:word}out.push(line)}return out}
+function weekPDF(w,note){
+  const W=595,H=842,M=56,pages=[];let ops=[],y=0;
+  const page=()=>{ops=[];pages.push(ops);ops.push('0.184 0.263 0.337 rg 0 '+(H-64)+' '+W+' 64 re f','1 1 1 rg BT /F2 20 Tf '+M+' '+(H-41)+' Td ('+pEsc(winAnsi('Get Random'))+') Tj ET','0.647 0.306 0.18 rg '+(W-M-20)+' '+(H-46)+' 20 20 re f');y=H-110};
+  const text=(str,font,size,col,indent=0,lead=1.35)=>{for(const ln of wrapText(winAnsi(str),size,W-2*M-indent,font==='F4')){if(y<M+40)page();ops.push(col+' rg BT /'+font+' '+size+' Tf '+(M+indent)+' '+y+' Td ('+pEsc(ln)+') Tj ET');y-=size*lead}};
+  const rule=()=>{ops.push('0.85 0.82 0.75 RG 0.8 w '+M+' '+y+' m '+(W-M)+' '+y+' l S');y-=16};
+  page();
+  text(t('sh_week').toUpperCase(),'F1',9,'0.45 0.45 0.45');y-=18;
+  text(weekName(w),'F2',24,'0.12 0.15 0.2',0,1.2);y-=4;
+  if(note){text('“'+note+'”','F3',12,'0.3 0.3 0.3');y-=4}
+  rule();
+  w.days.forEach((d,i)=>{if(y<M+90)page();text(DayC(i),'F2',13,'0.647 0.306 0.18');
+    const evs=d.length?d.map(e=>{const x=evText(e);return x.title+(x.twist?' ('+x.twist+')':'')}):[t('free_word')];
+    evs.forEach(e=>text('•  '+e,'F1',11,'0.15 0.15 0.15',12));y-=8});
+  rule();
+  text(t('share_import'),'F1',9,'0.4 0.4 0.4');text(encodeWeek(w),'F4',7.5,'0.3 0.3 0.3',0,1.3);
+  if(APP_URL()){y-=6;text(t('sh_open')+' '+APP_URL(),'F1',9,'0.4 0.4 0.4')}
+  y-=6;text(t('made_with'),'F3',9,'0.5 0.5 0.5');
+  const objs=[],add=s=>{objs.push(s);return objs.length};
+  add('<< /Type /Catalog /Pages 2 0 R >>');add('PAGES');
+  const fonts=['Helvetica','Helvetica-Bold','Helvetica-Oblique','Courier'].map(f=>add('<< /Type /Font /Subtype /Type1 /BaseFont /'+f+' /Encoding /WinAnsiEncoding >>'));
+  const kids=pages.map(o=>{const c=o.join('\n');const ci=add('<< /Length '+c.length+' >>\nstream\n'+c+'\nendstream');
+    return add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 '+fonts[0]+' 0 R /F2 '+fonts[1]+' 0 R /F3 '+fonts[2]+' 0 R /F4 '+fonts[3]+' 0 R >> >> /Contents '+ci+' 0 R >>')});
+  objs[1]='<< /Type /Pages /Kids ['+kids.map(k=>k+' 0 R').join(' ')+'] /Count '+kids.length+' >>';
+  let out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];
+  objs.forEach((o,i)=>{off.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+  const xr=out.length;out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  const bytes=new Uint8Array(out.length);for(let i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&255;
+  return new Blob([bytes],{type:'application/pdf'})}
 async function connectServices(){
   if(HOSTED){sample=loadByok();if(sample)render();return}
   try{const [d,u]=await Promise.all([window.claude?claude.use('db'):null,window.claude?claude.use('user'):null]);
@@ -555,12 +597,13 @@ function vCommonsGH(){
         <ol style="margin:0;padding-left:1.2rem;font-size:.86rem;display:grid;gap:2px">${p.w.days.map((d,i)=>`<li value="${i+1}"><b>${esc(DayS(i))}</b> ${esc(d.map(evTitle).join(' + ')||t('free'))}</li>`).join('')}</ol>
         <div class="row"><button class="btn sm primary" data-act="adoptGh" data-id="${esc(p.id)}">${icon('plus')}${esc(t('adopt'))}</button>${/^https:\/\/github\.com\//.test(p.url)?`<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(t('gh_open'))}</a>`:''}</div></article>`).join('')||(GH.state==='ok'?`<p class="muted">${esc(t('commons_empty'))}</p>`:'')}</div>
     </section>
-    <aside class="panel"><h2>${esc(t('suggest_h'))}</h2>
+    <aside class="panel"><h2>${esc(t('sh_h'))}</h2>
       <label class="f" for="cw">${esc(t('f_week'))}<select id="cw">${S.weeks.map(w=>`<option value="${w.id}"${w.id===pickW.id?' selected':''}>${esc(weekName(w))}</option>`).join('')}</select></label>
       <label class="f" for="cn">${esc(t('f_why'))}<textarea id="cn" rows="3" maxlength="280" placeholder="${esc(t('ph_why'))}"></textarea></label>
-      <a class="btn primary" id="ghpost" href="${esc(ghIssueURL(pickW,''))}" target="_blank" rel="noopener" style="justify-content:center">${icon('share')}${esc(t('gh_post'))}</a>
-      <p class="muted" style="font-size:.8rem">${esc(t('gh_post_note'))}</p>
-      <p class="muted" style="font-size:.8rem">${esc(t('gh_privacy'))}</p>
+      <div class="share-to"><a class="btn primary wa" id="shwa" href="${esc(waURL(pickW,''))}" target="_blank" rel="noopener">${waIcon()}${esc(t('sh_wa'))}</a>
+        <button class="btn" data-act="sharePdf">${pdfIcon()}${esc(t('sh_pdf'))}</button></div>
+      <p class="muted" style="font-size:.8rem">${esc(t('sh_note'))}</p>
+      <p class="muted" style="font-size:.8rem">${esc(t('sh_privacy'))}</p>
     </aside>
   </div>`}
 function vCommons(){
@@ -670,6 +713,8 @@ const A={
   async postWeek(){await postWeek(S.weeks.find(x=>x.id===$('#cw').value),$('#cn').value.trim())},
   async adopt(b){const p=C.posts.find(x=>x.id===b.dataset.id);if(!p)return;const o=p.data||{};const w=sanitizeCompact({n:o.name,d:o.days});if(!w)return;w.origin='commons';S.weeks.unshift(w);save();toast(t('toast_adopted'));try{await db.collection('commons').doc(p.id).update({adopted:(+o.adopted||0)+1})}catch(e){}},
   ghRefresh(){loadGH(true)},
+  sharePdf(){const w=S.weeks.find(x=>x.id===$('#cw').value)||curWeek();const blob=weekPDF(w,$('#cn').value.trim());const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=(weekName(w).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'week')+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(t('sh_pdf_done'))},
   adoptGh(b){const p=GH.items.find(x=>x.id===b.dataset.id);if(!p)return;const w=decodeWeek(p.code);if(!w)return;w.origin='commons';S.weeks.unshift(w);save();toast(t('toast_adopted'))},
   toClaude(){go('compass');setTimeout(()=>{const k=$('#ckey')||$('#claudepanel');if(k){k.scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});if(k.focus)k.focus({preventScroll:true})}},60)},
   async clSave(b){const key=($('#ckey').value||'').trim();const model=$('#cmodel').value;if(!key){$('#ckey').focus();return}b.disabled=true;toast(t('cl_testing'));const s=byok(key,model);
@@ -680,7 +725,7 @@ const A={
 };
 
 /* ================= event wiring ================= */
-function updateGhLink(){const a=$('#ghpost');if(!a)return;const w=S.weeks.find(x=>x.id===$('#cw').value)||curWeek();a.href=ghIssueURL(w,$('#cn').value.trim())}
+function updateGhLink(){const a=$('#shwa');if(!a)return;const w=S.weeks.find(x=>x.id===$('#cw').value)||curWeek();a.href=waURL(w,$('#cn').value.trim())}
 document.addEventListener('click',ev=>{
   const g=ev.target.closest('[data-go]');if(g){ev.preventDefault();go(g.dataset.go);return}
   const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f){if(b.tagName==='A')ev.preventDefault();f(b,ev)}});

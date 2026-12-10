@@ -36,3 +36,8 @@ main.fade{opacity:0;transform:translateY(4px)}
 #ow-back:hover{transform:translateY(-2px)}#ow-back:focus-visible{outline:3px solid #A54E2E;outline-offset:3px}
 #ow-back svg{width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){#ow-back{transition:none}}
+
+/* Commons: share with friends */
+.share-to{display:grid;gap:8px}.share-to .btn{justify-content:center}
+.share-to .btn.wa{background:#1f7a4d;border-color:#1f7a4d;color:#fff}.share-to .btn.wa:hover{background:#18653f}
+.share-to .ic{flex:none}
