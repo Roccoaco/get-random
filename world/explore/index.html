@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore</title>
+<link rel="stylesheet" href="explore.css">
+<style>html,body{margin:0;min-height:100%;background:#0d0e12}#menu.pf-explore{min-height:100vh}</style>
+</head>
+<body>
+<!-- The Open World's Explore section: the Painted Front globe (explore.js, survey.js, unchanged) with the cities' real
+     Blender landmarks as walkable sites (sites.js). Everything loads from this folder: no CDN. -->
+<script>window.EXPLORE_CONFIG = {title: 'EXPLORE', intro: 'Drag the Earth to turn it. Click a country, a city pin or a planet, then ▶ to walk among that city’s landmarks under its real sun. ORBIT, RULER, SUN and SURVEY are at the top right.'};</script>
+<script src="vendor/three.min.js"></script>
+<script src="dom.js"></script>
+<script src="pf-movement.js"></script>
+<script src="data/world.js"></script>
+<script src="data/flags.js"></script>
+<script src="data/places.js"></script>
+<script src="data/names.js"></script>
+<script src="host.js"></script>
+<script src="explore.js"></script>
+<script src="survey.js"></script>
+<script src="pf-blender.js"></script>
+<script src="sites.js"></script>
+<script src="after.js"></script>
+</body>
+</html>

@@ -104,6 +104,14 @@ python3 world/tools/milan.py ingest painted-front-milan.zip
 
 Without them, the train to Milan is not offered.
 
+**Explore city sites.** `world/explore/sites/*.bin` (60 MB) are committed. To rebuild them from the Painted Front Blender zip:
+
+```bash
+python3 world/tools/sites.py pf-blender.zip
+```
+
+Without a city's pack, ▶ opens the kit's stand-in site (generic blocks under that city's real sun) instead.
+
 **Atlas data.** `world/data/countries.json` and `world/vendor/flags/` are committed. To rebuild them, see ARCHITECTURE.md §7.
 
 **Workbook text.** The workbook passages used by Audio comprehension go to `world/data/activities_it.workbook.json` and `activities_fr.workbook.json`. Like `workbook_*.json`, these are built locally and not committed. Without them, for example on GitHub Pages, the Italian and French challenges still work, with audio passages drawn from the open world.

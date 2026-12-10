@@ -1,5 +1,5 @@
-// The M menu: the seven places of the game (Play, Culture, Atlas, Lens, Curriculum, Notebook,
-// Passport) as a small pop-up card. Each destination is a real HTML button (keyboard, VoiceOver),
+// The M menu: the eight places of the game (Play, Culture, Atlas, Explore, Lens, Curriculum,
+// Notebook, Passport) as a small pop-up card. Each destination is a real HTML button (keyboard, VoiceOver),
 // and a Three.js scene behind the card draws its 3D model on a soft pedestal: they pop in one
 // after another on a spring, bob gently, and lift and turn towards you on hover or focus.
 import * as THREE from '../vendor/three.bundle.js';
@@ -10,6 +10,7 @@ const ITEMS = [
   { p: 'play', model: 'compass', label: 'Play', hint: 'Riddles, listening, recipes', col: '#8fd19e' },
   { p: 'culture', model: 'masks', label: 'Culture', hint: 'Six challenges to explore', col: '#f3d27a' },
   { p: 'atlas', model: 'globe', label: 'Atlas', hint: 'Spin the globe, collect flags', col: '#a9cfe3' },
+  { p: 'explore', model: 'planet', label: 'Explore', hint: 'Walk among the cities’ landmarks', col: '#f2c230' },
   { p: 'lens', model: 'lens', label: 'Lens', hint: 'Choose what you see', col: '#c9b5e6' },
   { p: 'map', model: 'map', label: 'Curriculum', hint: 'Themes and workbook', col: '#f2b6a5' },
   { p: 'book', model: 'notebook', label: 'Notebook', hint: 'Your words and sketches', col: '#a8dcd1' },
@@ -34,7 +35,7 @@ export function init(o) {
       <div class="mgrid">${ITEMS.map((it, i) => `<button class="mi" data-go="${it.p}" style="--mc:${it.col}">
         <span class="slot" aria-hidden="true"></span><b>${it.label}</b><small>${it.hint}</small><kbd aria-hidden="true">${i + 1}</kbd></button>`).join('')}</div>
       <div class="mtravel" aria-label="Travel"></div>
-      <p class="mfoot"><kbd>M</kbd> opens and closes this menu · <kbd>1</kbd>–<kbd>7</kbd> jump straight there · <kbd>Esc</kbd> closes</p>
+      <p class="mfoot"><kbd>M</kbd> opens and closes this menu · <kbd>1</kbd>–<kbd>${ITEMS.length}</kbd> jump straight there · <kbd>Esc</kbd> closes</p>
     </section></div>`);
   root = document.querySelector('#menu'); card = root.querySelector('.mcard'); canvas = card.querySelector('canvas');
   root.addEventListener('click', e => {

@@ -206,6 +206,13 @@ The Painted Front Milan map (its Blender landmarks, `models/milan.json` in `pain
 - **Built at runtime**: the landmarks, a painted ground map of the street plan at about 2 m a pixel, glossy canals, about 9,000 palazzi as one instanced mesh turned to the nearest street (taller at Porta Nuova), park and avenue trees, Leonardo's Last Supper in the refectory of Santa Maria delle Grazie and the Biscione on the Castello (both painted in code, from the Painted Front Milan map). Landmarks beyond the haze are not drawn.
 - **Approximate**: the street lines, canal and park outlines are drawn by hand from the city plan, not surveyed; landmark positions are within a few tens of metres.
 
+### 3.7c Explore: the globe and the cities' landmarks
+The M menu's **Explore** (key 4) opens the Painted Front globe (`explore/`, from `explore.zip`) in a frame over the world: a draggable Earth lit by today's real sun, 198 flags, 33 city pins, the twelve painted canvases as planets on Kepler orbits, and the ORBIT, RULER, SUN and SURVEY tools. It is a separate page with its own three.js (r128) so its globals never meet the world's own; `js/explore.js` opens and closes it, pauses the world underneath and says "Back to the Open World" in the learner's language.
+
+- **City sites**: ▶ on a city opens a walkable site built from that city's real Blender models (from `pf-blender.zip`): the named landmarks stand round a central plaza, each turned to face it, a square ring road carries the city's own vehicles, and the street's houses, blocks and shops line its far side. Street furniture dots the plaza. The sun is the real sun over the city now, the walls are the models' own voxel colliders, and the survey tools (plan, 2 m contours, section, heights, solar study, PNG / SVG / JSON export) measure the real geometry. A planet opens its canvas centrepiece in its own palette.
+- **Not the street plan**: the sights are gathered round one plaza so you can walk between them in minutes. Each site's HUD says so. Milan is the exception: its ▶ closes Explore and takes you into the real-map Milan zone (§3.7b); its SURVEY opens the gathered site.
+- **Data**: `tools/sites.py <pf-blender.zip>` packs the 33 city files, the canvases and the street furniture into `explore/sites/<city>.bin`: gzip of a JSON header and the geometry, with positions quantised to uint16 per part, int8 normals and the baked AO (227 MB of JSON becomes 60 MB; the largest city is 4.8 MB). The browser unzips a pack with `DecompressionStream` the first time you open that city. `explore/sites/materials.json` is the kit's material table and `explore/pf-blender.js` the kit's loader and render finish, unchanged. `explore/data/names.js` maps each pin to its file and names 504 landmarks. The airports, soldiers and weapons in the zip are not used.
+
 ### 3.8 Voices and accessibility
 - `tools/voices.py` pre-generates ElevenLabs audio (`eleven_multilingual_v2`) for every spoken line in IT, EN, FR, DE and ES. Each clip is named by an FNV-1a hash of `lang|text`, computed identically in Python and JS. The game plays a clip when one exists and otherwise uses the device voice.
 - Everything that is spoken also appears in a caption bar that is an ARIA live region, so VoiceOver reads it. Every 🔊 button has a spoken label: what it says and in which language.
@@ -230,6 +237,8 @@ The Painted Front Milan map (its Blender landmarks, `models/milan.json` in `pain
 | `js/atlas.js` | Atlas: upright globe with eased navigation, country, map customisation, Find me (coordinates, copy, location, elevation) |
 | `js/flags3d.js` | the 3D cloth flags of the Atlas flag strip |
 | `js/milan.js` | the Milan zone: landmarks at real positions, ground plan, city fill, colliders, guide panel, metro, minimap |
+| `js/explore.js` | Explore: the globe page in a frame over the world, and the way into the Milan zone from it |
+| `explore/sites.js` | Explore's city sites: loads a city pack, lays out its landmarks, colliders, labels and render finish |
 | `js/menu.js` | the M menu with its 3D icons |
 | `js/ui.js` | line icons and rounded buttons in place of emoji |
 | `js/thumbs.js` | one shared offscreen renderer for kit thumbnails, memory cards and live-rotating 3D faces |
@@ -295,6 +304,9 @@ ELEVENLABS_API_KEY=… python3 world/tools/worldsmith.py voices
 # Milan zone from the Painted Front Milan zip
 python3 world/tools/milan.py ingest painted-front-milan.zip
 
+# Explore city sites from the Painted Front Blender models
+python3 world/tools/sites.py pf-blender.zip
+
 # Blender: same recipes → editable models, and the Atlas globe
 blender -b -P world/blender/build_kits.py -- --kits --world --earth
 
@@ -319,6 +331,7 @@ cd world/motion && npm install && npm start      # editor; set variables lang / 
 - Motion Canvas: the project typechecks and bundles with Vite. The scenes have not been rendered to video here: that needs the Motion Canvas editor running in a browser.
 - Cultural challenges and the earlier Atlas (headless Chromium, in IT, DE and FR; the flat map, studio and exports have since been removed): the hub and all six activities, the three memory modes, bingo adding countries to the Atlas, the globe (drag, zoom, fly to a flag), flat map, adding a continent, demo terrain with contours and a cross-section, the studio (parcel, 8-floor building, metrics, ruler, placing a model) and all six exports, with no console errors. `build` makes 60 versions × 6 activities × 5 languages, and its validation passes. Blender (bpy 5.3) exported `earth.glb`, and all 36,480 faces point outward.
 - Menu, Atlas and Milan (headless Chromium, in IT and DE, French for culture): no emoji left in the page; M opens the menu, Esc closes it and 2 opens Culture; the globe stays upright when dragged; 3D flags render and the selected one waves; Find me copies decimal and DMS coordinates and C copies; *Explore Milan in 3D* arrives at Centrale; the guide gives distance and direction in the target language; the metro rides from Duomo to Cairoli; clicking places gives labels; the big minimap; the Navigli, San Siro and Porta Nuova; the train home. No console errors. In software WebGL Milan draws about 430,000 triangles at 5 fps (the village runs at 9.5 fps there); a real GPU is much faster.
+- Explore (headless Chromium with software WebGL, in IT): M → Explore opens the globe in the frame and pauses the world. Paris, Tokyo, New York, Rome, Prague, Vienna, Milan and a planet load as sites in about 2 s each, with 13 to 21 labelled sights and 5,000 to 14,000 colliders. The survey panel draws its plan, contours and section on Prague. ▶ on Milan closes Explore and enters the Milan zone. The back button returns to the world. No console errors. The render finish switches itself off on software WebGL, so it was not seen here.
 - Not tested here: ElevenLabs (needs a key), Open Topo Data and Overpass (unreachable from the test machine; the offline fallbacks were tested), the external Street View / Wayback links, VoiceOver itself (live regions and labels are in place).
 - Not tested: real speech voices (they depend on the device), touch devices, and `build_kits.py --tag` on a real `.blend`.
 

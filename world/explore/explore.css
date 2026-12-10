@@ -1,0 +1,16 @@
+/* Explore drop-in: base look. Everything is scoped to .pf-explore and the survey panel, so it leaves the host page alone. */
+.pf-explore,#svPanel{--ink:#0d0e12;--panel:rgba(13,14,18,.82);--line:rgba(236,230,214,.22);--paper:#ece6d6;--dim:#a39d8e;--amber:#f2c230;--red:#d9342b;--green:#7fe08a;
+  --display:"Arial Narrow","Roboto Condensed",Impact,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;color:var(--paper);font:13px/1.45 var(--mono)}
+#menu.pf-explore{background:var(--ink);padding:16px;box-sizing:border-box}#menu.pf-explore[hidden]{display:none}
+.pf-explore *{box-sizing:border-box}
+.pf-explore .top h1{margin:0;font:900 34px/1 var(--display);letter-spacing:.06em;color:var(--amber)}.pf-explore .top p{margin:6px 0 14px;color:var(--dim);max-width:72ch}
+.pf-explore .chip,#svPanel .chip{all:unset;cursor:pointer;display:inline-block;padding:5px 9px;border:1px solid var(--line);font:700 11px/1.2 var(--mono);letter-spacing:.08em;color:var(--paper)}
+.pf-explore .chip:hover,.pf-explore .chip[aria-pressed=true],#svPanel .chip:hover{border-color:var(--amber);color:var(--amber)}.pf-explore .chip.go,#svPanel .chip.go{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+.pf-explore .btn{all:unset;cursor:pointer;display:block;padding:10px 14px;margin:6px 0;border:1px solid var(--line);font:800 15px/1 var(--display);letter-spacing:.1em;text-align:center}.pf-explore .btn:hover{border-color:var(--amber);color:var(--amber)}
+.pf-explore-layer #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:50}.pf-explore-layer #gl[hidden]{display:none}
+.pf-explore-layer #hud{position:fixed;left:16px;bottom:16px;z-index:55;max-width:min(440px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line);padding:10px 12px}.pf-explore-layer #hud[hidden]{display:none}
+.pf-explore-layer #hud b{display:block;font:900 18px/1.1 var(--display);letter-spacing:.06em;color:var(--amber)}.pf-explore-layer #hud small{color:var(--dim)}
+.pf-explore-layer #dot{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(236,230,214,.85);pointer-events:none;z-index:55}.pf-explore-layer #hud[hidden]+#dot{display:none}
+.pf-explore-layer #end{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,7,10,.6);z-index:60}.pf-explore-layer #end[hidden]{display:none}
+.pf-explore-layer #end>div{background:var(--panel);border:1px solid var(--amber);padding:18px 22px;width:min(380px,calc(100% - 32px))}.pf-explore-layer #eT{font:900 22px/1.1 var(--display);letter-spacing:.05em;margin-bottom:10px}
+.pf-explore-layer #msg{position:fixed;left:50%;top:18%;transform:translateX(-50%);font:700 18px var(--display);letter-spacing:.12em;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .4s;pointer-events:none;z-index:80}

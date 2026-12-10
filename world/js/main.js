@@ -11,6 +11,7 @@ import * as AT from './atlas.js';
 import { fill as fillIcons } from './ui.js';
 import * as MENU from './menu.js';
 import * as MI from './milan.js';
+import * as EX from './explore.js';
 
 const $ = s => document.querySelector(s);
 const base = new URL('.', import.meta.url).href.replace(/js\/$/, '');
@@ -472,9 +473,9 @@ export const api = {
   nearest(id) { let b = null, bd = 1e9; for (const r of objects) if (r.id === id && !r.hidden) { const d = Math.hypot(r.o.p[0] - P.x, r.o.p[2] - P.z); if (d < bd) { bd = d; b = r; } } return b; },
   setTarget, applyLens, setLang, cycleLang, learn, paused: false, currentZone: () => curZone,
 };
-A.init(api); M.init(api); C.init(api); AT.init(api); MI.init(api);
+A.init(api); M.init(api); C.init(api); AT.init(api); MI.init(api); EX.init(api);
 MENU.init({
-  go: p => { if (p !== 'atlas') AT.close(); document.querySelector(`#tools [data-p="${p}"]`)?.click(); },
+  go: p => { if (p !== 'atlas') AT.close(); if (p !== 'explore') EX.close(); document.querySelector(`#tools [data-p="${p}"]`)?.click(); },
   travel: () => MI.trainButton('wi soft'),
 });
 fillIcons(document.body);
