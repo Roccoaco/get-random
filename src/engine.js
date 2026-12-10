@@ -717,8 +717,11 @@ const A={
   async postWeek(){await postWeek(S.weeks.find(x=>x.id===$('#cw').value),$('#cn').value.trim())},
   async adopt(b){const p=C.posts.find(x=>x.id===b.dataset.id);if(!p)return;const o=p.data||{};const w=sanitizeCompact({n:o.name,d:o.days});if(!w)return;w.origin='commons';S.weeks.unshift(w);save();toast(t('toast_adopted'));try{await db.collection('commons').doc(p.id).update({adopted:(+o.adopted||0)+1})}catch(e){}},
   ghRefresh(){loadGH(true)},
-  sharePdf(){const w=S.weeks.find(x=>x.id===$('#cw').value)||curWeek();const blob=weekPDF(w,$('#cn').value.trim());const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-    a.download=(weekName(w).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'week')+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(t('sh_pdf_done'))},
+  async sharePdf(){const w=S.weeks.find(x=>x.id===$('#cw').value)||curWeek();const blob=weekPDF(w,$('#cn').value.trim());
+    const name=(weekName(w).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'week')+'.pdf';
+    if(!HOSTED){let dl=null;try{dl=await claude.use('downloads')}catch(e){}
+      if(dl){try{await dl.save({filename:name,data:blob});toast(t('sh_pdf_done'))}catch(e){}return}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(t('sh_pdf_done'))},
   adoptGh(b){const p=GH.items.find(x=>x.id===b.dataset.id);if(!p)return;const w=decodeWeek(p.code);if(!w)return;w.origin='commons';S.weeks.unshift(w);save();toast(t('toast_adopted'))},
   toClaude(){go('compass');setTimeout(()=>{const k=$('#ckey')||$('#claudepanel');if(k){k.scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});if(k.focus)k.focus({preventScroll:true})}},60)},
   async clSave(b){const key=($('#ckey').value||'').trim();const model=$('#cmodel').value;if(!key){$('#ckey').focus();return}b.disabled=true;toast(t('cl_testing'));const s=byok(key,model);
