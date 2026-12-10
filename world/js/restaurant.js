@@ -1,0 +1,322 @@
+// The trattoria: a real building you walk into, with a waiter who takes your order.
+//
+// Outside: walls, windows, a sign over the door, a flat roof. Inside: a terracotta floor, a bar with
+// bottles, four laid tables with chairs, a chalkboard menu written in the language you are learning,
+// warm lamps, and Sara, the waiter. When you are inside, the roof lifts off and the walls between you
+// and the camera turn see-through, so you can always see where you are going.
+//
+// Ordering is a practice conversation (data/restaurant.json): Sara speaks, you answer by choosing what
+// to say or by choosing dishes from the menu (your sentence is built from them), and, where the
+// browser can listen, you can say your line aloud and see what it heard. At the end the dishes arrive
+// on your table and Sara tells you the bill, which you have to understand by ear.
+import * as THREE from '../vendor/three.bundle.js';
+import { S, W, save, langColor, speak, toast, esc, announce, close as near } from './state.js';
+import { buildKit } from './kits.js';
+import { openPanel, closePanels } from './activities.js';
+
+let api, R = null;                                  // R: data/restaurant.json
+const $ = s => document.querySelector(s);
+// footprint of the building (world coordinates): the restaurant zone is centred at (-15, 80)
+const B = { cx: -15, cz: 82, hw: 9, hd: 8, h: 4.2, door: 1.25, t: 0.3 };
+const inside = (x, z, m = 0) => Math.abs(x - B.cx) < B.hw - m && Math.abs(z - B.cz) < B.hd - m;
+let floorY = 0, roof, walls = {}, group, board, boardTex, tables = [], served = [], light;
+
+/** Called before the world is built: the restaurant's tables, plates and waiter move indoors (built
+ *  here), and the noticeboard that stood where the building now stands moves outside the door. */
+export function prepare(world, heightAt) {
+  const claimed = new Set(['table', 'plate', 'glass', 'menu', 'pizza', 'person', 'chair']);
+  world.objects = world.objects.filter(o => !(o.zone === 'restaurant' && claimed.has(o.k)));
+  for (const o of world.objects) if (o.zone === 'restaurant' && o.v === 'noticeboard') { o.p = [B.cx + B.hw + 3, heightAt(B.cx + B.hw + 3, B.cz - 5), B.cz - 5]; o.yaw = Math.PI / 2; }
+  const zr = world.zones.find(z => z.id === 'restaurant'); if (zr) zr.signShift = 4.5;
+  let top = -1e9;
+  for (let x = -B.hw; x <= B.hw; x += 1) for (let z = -B.hd; z <= B.hd; z += 1) top = Math.max(top, heightAt(B.cx + x, B.cz + z));
+  floorY = top + 0.06;
+}
+export const floorAt = (x, z) => (inside(x, z, -0.2) ? floorY : null);
+export const isInside = (x, z) => inside(x, z, 0.1);
+
+function tex(w, h, draw, rep) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); }
+  return t;
+}
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+
+function build() {
+  group = new THREE.Group(); group.position.set(B.cx, floorY, B.cz);
+  const { hw, hd, h, t, door } = B;
+  // floor: terracotta tiles
+  const tiles = tex(256, 256, (c, w) => {
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#c56b45' : '#b85f3c'; c.fillRect(i * 64, j * 64, 64, 64); }
+    c.strokeStyle = '#e8d3b8'; c.lineWidth = 3; for (let k = 0; k <= 4; k++) { c.beginPath(); c.moveTo(k * 64, 0); c.lineTo(k * 64, w); c.stroke(); c.beginPath(); c.moveTo(0, k * 64); c.lineTo(w, k * 64); c.stroke(); }
+  }, [hw / 2, hd / 2]);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(hw * 2, 0.12, hd * 2), new THREE.MeshStandardMaterial({ map: tiles, roughness: 0.9 }));
+  floor.position.y = -0.06; floor.receiveShadow = true; group.add(floor);
+  // a step up to the door
+  const step = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, door * 2 + 0.6), mat('#cfc6b4')); step.position.set(hw + 0.6, -0.12, 0); group.add(step);
+  // walls: plaster outside, warm cream inside (one material each, so they can fade separately)
+  const plaster = () => mat('#efe2c8');
+  const wallBox = (w, d, x, z, name, parent = group) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), plaster()); m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true;
+    m.userData.wall = name; parent.add(m); (walls[name] ||= []).push(m); return m;
+  };
+  wallBox(hw * 2 + t, t, 0, -hd, 'n'); wallBox(hw * 2 + t, t, 0, hd, 's'); wallBox(t, hd * 2, -hw, 0, 'w');
+  const side = hd - door; wallBox(t, side, hw, -door - side / 2, 'e'); wallBox(t, side, hw, door + side / 2, 'e');
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(t, h - 2.6, door * 2), plaster()); lintel.position.set(hw, 2.6 + (h - 2.6) / 2, 0); lintel.userData.wall = 'e'; walls.e.push(lintel); group.add(lintel);
+  // windows (light panes with green shutters) on the long walls and the front
+  const pane = new THREE.MeshStandardMaterial({ color: '#bfe1f2', emissive: '#8fc3dc', emissiveIntensity: 0.25, roughness: 0.2 });
+  const shutter = mat('#2f6b46');
+  const win = (x, z, rotY, name) => {
+    const g = new THREE.Group(); g.position.set(x, 2, z); g.rotation.y = rotY;
+    const p = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, t + 0.06), pane); g.add(p);
+    for (const s of [-1, 1]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.5, 0.06), shutter); sh.position.set(s * 1.1, 0, t / 2 + 0.05); g.add(sh); }
+    g.traverse(m => { if (m.isMesh) { m.userData.wall = name; (walls[name] ||= []).push(m); } });
+    group.add(g);
+  };
+  for (const x of [-5, 0, 5]) { win(x, -hd, Math.PI, 'n'); win(x, hd, 0, 's'); }
+  win(hw, -5, Math.PI / 2, 'e'); win(hw, 5, Math.PI / 2, 'e');
+  // roof: a slab with a cornice, lifted off while you are inside
+  roof = new THREE.Group();
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 1, 0.35, hd * 2 + 1), mat('#a0522d')); slab.position.y = h + 0.18; slab.castShadow = true;
+  const corn = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 1.3, 0.18, hd * 2 + 1.3), mat('#e8d9bd')); corn.position.y = h + 0.02;
+  roof.add(slab, corn); group.add(roof);
+  // sign over the door
+  const sign = tex(512, 128, (c, w, hh) => {
+    c.fillStyle = '#2f6b46'; c.fillRect(0, 0, w, hh); c.strokeStyle = '#f2c94c'; c.lineWidth = 8; c.strokeRect(8, 8, w - 16, hh - 16);
+    c.fillStyle = '#fbf4e2'; c.font = '700 64px "Barlow Condensed", "Arial Narrow", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Trattoria da Sara', w / 2, hh / 2 + 4);
+  });
+  // a board facing the street (+x): BoxGeometry face 0 is +x
+  const green = mat('#2f6b46'), sm = new THREE.MeshStandardMaterial({ map: sign });
+  const sg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 3.6), [sm, green, green, green, green, green]);
+  sg.position.set(hw + 0.25, 3.35, 0); group.add(sg);
+  const awning = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, door * 2 + 1), mat('#a54e2e')); awning.position.set(hw + 0.7, 2.85, 0); awning.rotation.z = -0.25; group.add(awning);
+  // the bar along the back wall, with bottles and a coffee machine
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(1, 1.1, 8), mat('#6b4226')); bar.position.set(-hw + 2.4, 0.55, 0.5); bar.castShadow = true; group.add(bar);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 8.2), mat('#3b2a1e', { roughness: 0.4 })); top.position.set(-hw + 2.4, 1.14, 0.5); group.add(top);
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.06, 7), mat('#6b4226')); shelf.position.set(-hw + 0.35, 2.1, 0.5); group.add(shelf);
+  const cols = ['#2f6b46', '#a54e2e', '#f2c94c', '#3e8fc2', '#7a1f2b', '#d9d2c3'];
+  for (let i = 0; i < 16; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.42, 10), mat(cols[i % cols.length], { roughness: 0.3 })); b.position.set(-hw + 0.35, 2.34, -2.8 + i * 0.44); group.add(b); }
+  const coffee = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.7), mat('#b8b8b8', { metalness: 0.7, roughness: 0.3 })); coffee.position.set(-hw + 2.4, 1.43, -2.4); group.add(coffee);
+  const kdoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.4, 1.3), mat('#5a3a22')); kdoor.position.set(-hw + 0.2, 1.2, -5.5); group.add(kdoor);
+  // chalkboard menu on the north wall (redrawn when the language changes)
+  boardTex = tex(512, 384, () => {});
+  board = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.4, 0.08), [mat('#5a3a22'), mat('#5a3a22'), mat('#5a3a22'), mat('#5a3a22'), new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.95 }), mat('#5a3a22')]);
+  board.position.set(-3.2, 2.2, -hd + 0.22); group.add(board);
+  paintBoard();
+  // lamps
+  for (const [x, z] of [[-2, -3.5], [3, -3.5], [-2, 3.5], [3, 3.5]]) {
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 6), mat('#222')); cord.position.set(x, h - 0.5, z);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.3, 18, 1, true), new THREE.MeshStandardMaterial({ color: '#f2c94c', emissive: '#f2c94c', emissiveIntensity: 0.35, side: THREE.DoubleSide }));
+    shade.position.set(x, h - 1.1, z);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshStandardMaterial({ color: '#fff4cc', emissive: '#ffe9a8', emissiveIntensity: 2 })); bulb.position.set(x, h - 1.2, z);
+    group.add(cord, shade, bulb);
+  }
+  light = new THREE.PointLight('#ffd9a0', 18, 16, 1.6); light.position.set(0, h - 1.2, 0); group.add(light);
+  // plants by the door, a painting
+  for (const z of [-door - 0.7, door + 0.7]) { const p = buildKit(W.kits, 'potplant'); p.position.set(hw - 0.7, 0, z); group.add(p); }
+  const art = buildKit(W.kits, 'painting'); art.position.set(4, 2.2, -hd + 0.3); group.add(art);
+  api.scene.add(group);
+  group.updateMatrixWorld(true);
+  // colliders: walls (a row of small circles, with the door left open), the bar
+  const C = (x, z, r) => api.collider(B.cx + x, B.cz + z, r);
+  for (let x = -hw; x <= hw; x += 0.8) { C(x, -hd, 0.42); C(x, hd, 0.42); }
+  for (let z = -hd; z <= hd; z += 0.8) { C(-hw, z, 0.42); if (Math.abs(z) > door + 0.5) C(hw, z, 0.42); }
+  for (let z = -3.5; z <= 4.5; z += 0.8) C(-hw + 2.4, z, 0.6);
+  // tables with chairs, plates and glasses: real vocabulary objects (click them to learn them)
+  const spots = [[-2.2, -3.4], [3.6, -3.4], [-2.2, 3.4], [3.6, 3.4]];
+  spots.forEach(([x, z], i) => {
+    const wx = B.cx + x, wz = B.cz + z;
+    put('table', 'table', wx, wz, 0); C(x, z, 0.85);
+    put('chair', 'chair', wx - 1.1, wz, Math.PI / 2); put('chair', 'chair', wx + 1.1, wz, -Math.PI / 2);
+    put('plate', 'plate', wx - 0.4, wz, 0, 0.8); put('glass', 'glass', wx - 0.4, wz + 0.4, 0, 0.8);
+    if (i === 0) put('menu', 'menu', wx + 0.35, wz - 0.1, 0.3, 0.8);
+    tables.push([wx, wz]);
+  });
+}
+function put(vid, kind, x, z, yaw, lift = 0) {
+  const g = buildKit(W.kits, kind);
+  g.position.set(x, floorY + lift, z); g.rotation.y = yaw;
+  g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  api.scene.add(g); api.register(g, vid, [x, floorY + lift, z]);
+  return g;
+}
+function paintBoard() {
+  if (!R || !boardTex) return;
+  const c = boardTex.image.getContext('2d'), w = 512, h = 384, L = S.lang;
+  c.fillStyle = '#26332b'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#f5f0e1'; c.textAlign = 'center'; c.font = '700 42px "Barlow Condensed", "Arial Narrow", sans-serif';
+  c.fillText(R.menuTitle[L], w / 2, 50);
+  c.textAlign = 'left'; let y = 92;
+  for (const cat of R.menu) {
+    c.fillStyle = '#f2c94c'; c.font = '700 22px "Barlow Condensed", sans-serif'; c.fillText(cat.title[L].toUpperCase(), 28, y); y += 24;
+    c.fillStyle = '#f5f0e1'; c.font = '20px "Atkinson Hyperlegible", system-ui, sans-serif';
+    for (const it of cat.items.slice(0, 3)) { c.fillText(it.name[L], 40, y); c.textAlign = 'right'; c.fillText(it.p + ' ' + R.currency, w - 28, y); c.textAlign = 'left'; y += 22; }
+    y += 6;
+  }
+  boardTex.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------------------------- camera + walls
+const seeThrough = new Map();
+export function tick(P, camera) {
+  if (!group) return;
+  const inn = inside(P.x, P.z, 0.2);
+  roof.visible = !inn;
+  // inside: fade the walls on the camera's side; outside: everything solid
+  const cx = camera.position.x - B.cx, cz = camera.position.z - B.cz;
+  const fade = { n: inn && cz < -B.hd + 0.4, s: inn && cz > B.hd - 0.4, w: inn && cx < -B.hw + 0.4, e: inn && cx > B.hw - 0.4 };
+  for (const [k, list] of Object.entries(walls)) for (const m of list) {
+    const want = fade[k] ? 0.14 : 1;
+    if (m.material.opacity === want) continue;
+    m.material.transparent = want < 1; m.material.opacity = want; m.material.depthWrite = want === 1; m.castShadow = want === 1;
+  }
+  light.intensity = inn ? 18 : 6;
+}
+export const camLimit = (P) => (group && inside(P.x, P.z, 0.2) ? 6.5 : Infinity);
+export function setVisible(v) { if (group) group.visible = v; }
+export function onLang() { paintBoard(); }
+
+// ---------------------------------------------------------------------------------- ordering
+const L = o => (o ? o[S.lang] || o.en : '');
+let conv = null;
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+export function order() {
+  if (!R) return;
+  conv = { i: 0, log: [], picks: {}, right: 0, first: true, total: 0, t0: Date.now() };
+  step();
+}
+function say(text, who) { conv.log.push({ who, text }); if (who === 'npc') speak(text); }
+function shell(inner) {
+  const b = openPanel(`<i data-ic="plate"></i> ${esc(L(R.name))} <small>${esc(conv.i + 1 <= R.script.length ? `${Math.min(conv.i + 1, R.script.length)} / ${R.script.length}` : '')}</small>`, `
+    <div class="resto">
+      <div class="chatlog">${conv.log.map(m => `<p class="bub ${m.who}">${m.who === 'npc' ? '<b>Sara</b> ' : `<b>${esc(L(R.ui.you))}</b> `}${esc(m.text)}${m.who === 'npc' ? ` <button class="ib sm" data-rep="${esc(m.text)}" title="Listen again"><i data-ic="speaker"></i></button>` : ''}</p>`).join('')}</div>
+      <div class="turn">${inner}</div>
+    </div>`, true);
+  $('#panel').classList.add('chal');
+  const log = b.querySelector('.chatlog'); log.scrollTop = log.scrollHeight;
+  b.addEventListener('click', e => { const r = e.target.closest('[data-rep]'); if (r) speak(r.dataset.rep); });
+  b.addEventListener('keydown', e => e.stopPropagation());
+  return b;
+}
+function micButton(target) {
+  return Rec ? `<button data-mic data-target="${esc(target)}"><i data-ic="mic"></i> Say it aloud</button>` : '';
+}
+function listen(btn, target, b) {
+  const r = new Rec(); r.lang = W.world.languages[S.lang].speech; r.interimResults = false; r.maxAlternatives = 3;
+  btn.disabled = true; btn.textContent = 'Listening…';
+  const out = b.querySelector('.heard');
+  r.onresult = e => {
+    const alts = [...e.results[0]].map(a => a.transcript);
+    const ok = alts.some(a => near(a, target));
+    out.innerHTML = `${ok ? '<i data-ic="checkCircle"></i> ' : ''}I heard: “${esc(alts[0])}”${ok ? ' — very clear!' : ' — try again, or listen to the model.'}`;
+    if (ok) { S.points += 2; save(); }
+  };
+  r.onerror = () => { out.textContent = 'The microphone is not available here. Listen to the model and repeat it.'; };
+  r.onend = () => { btn.disabled = false; btn.innerHTML = '<i data-ic="mic"></i> Say it again'; };
+  try { r.start(); } catch { r.onerror(); }
+}
+function next() { conv.i++; conv.first = true; conv.i < R.script.length ? setTimeout(step, 450) : finish(); }
+
+function step() {
+  const s = R.script[conv.i];
+  if (s.type === 'total') return totalStep();
+  if (s.npc) say(L(s.npc), 'npc');
+  if (s.serve) serve();
+  if (s.type === 'choice') {
+    const opts = s.order ||= shuffle(s.options.map((o, k) => ({ o, k })));
+    const b = shell(`<p class="muted">What do you say?</p><div class="opts">${opts.map(({ o, k }) => `<button class="opt" data-k="${k}">${esc(L(o))}</button>`).join('')}</div>`);
+    b.querySelector('.opts').addEventListener('click', e => {
+      const o = e.target.closest('[data-k]'); if (!o || o.disabled) return;
+      if (+o.dataset.k === 0) { if (conv.first) conv.right++; conv.log.push({ who: 'me', text: L(s.options[0]) }); practise(L(s.options[0])); }
+      else { o.classList.add('no'); o.disabled = true; conv.first = false; }
+    });
+  } else if (s.type === 'order') {
+    const cats = R.menu.filter(c => s.cats.includes(c.cat));
+    const chosen = new Map();
+    const b = shell(`<p class="muted">${s.need ? 'Choose from the menu.' : 'Choose from the menu, or say no thanks.'} Your sentence is built as you choose.</p>
+      <div class="menucard">${cats.map(c => `<section><h4>${esc(L(c.title))}</h4>${c.items.map(it => `<button class="dish" data-cat="${c.cat}" data-id="${it.id}"><span>${esc(L(it.name))}</span><b>${it.p} ${R.currency}</b></button>`).join('')}</section>`).join('')}</div>
+      <p class="mine" aria-live="polite"></p>
+      <div class="foot"><button class="primary" data-send disabled><i data-ic="chat"></i> Order</button>${s.need ? '' : `<button data-none>${esc(L(R.frames.none))}</button>`}</div>`);
+    const sentence = () => {
+      const ords = [...chosen.values()].map(it => L(it.ord));
+      return ords.length === 1 ? L(R.frames.one).replace('{a}', ords[0]) : ords.length ? L(R.frames.two).replace('{a}', ords.slice(0, -1).join(', ')).replace('{b}', ords[ords.length - 1]) : '';
+    };
+    b.addEventListener('click', e => {
+      const d = e.target.closest('[data-id]');
+      if (d) {
+        const cat = d.dataset.cat, it = R.menu.find(c => c.cat === cat).items.find(x => x.id === d.dataset.id);
+        if (chosen.get(cat)?.id === it.id) { chosen.delete(cat); d.classList.remove('on'); }
+        else { b.querySelectorAll(`[data-cat="${cat}"]`).forEach(x => x.classList.remove('on')); chosen.set(cat, it); d.classList.add('on'); speak(L(it.name)); }
+        const t = sentence(); b.querySelector('.mine').textContent = t; b.querySelector('[data-send]').disabled = !t;
+      }
+      if (e.target.closest('[data-send]')) {
+        for (const [cat, it] of chosen) { conv.picks[cat] = it; conv.total += it.p; }
+        conv.right++; conv.log.push({ who: 'me', text: sentence() }); practise(sentence(), L(R.frames.ok));
+      }
+      if (e.target.closest('[data-none]')) { conv.right++; conv.log.push({ who: 'me', text: L(R.frames.none) }); practise(L(R.frames.none)); }
+    });
+  }
+}
+/** After each of your lines: hear it, and (where possible) say it yourself before going on. */
+function practise(text, reply) {
+  speak(text);
+  const b = shell(`<p class="you">${esc(text)}</p>
+    <div class="row"><button data-model><i data-ic="speaker"></i> Listen</button>${micButton(text)}<button class="primary" data-on><i data-ic="chevR"></i> Continue</button></div>
+    <p class="heard muted small" aria-live="polite">${Rec ? 'Say it aloud to practise, then continue.' : 'Repeat it aloud to practise, then continue.'}</p>`);
+  b.querySelector('[data-model]').onclick = () => speak(text);
+  b.querySelector('[data-mic]')?.addEventListener('click', e => listen(e.currentTarget, text, b));
+  b.querySelector('[data-on]').onclick = () => { if (reply) say(reply, 'npc'); next(); };
+}
+function totalStep() {
+  const n = conv.total || 14, line = L(R.frames.total).replace('{n}', n);
+  speak(line);
+  const wrong = shuffle([n + 3, n - 2 > 0 ? n - 2 : n + 5, n + 10, n * 2].filter(x => x !== n)).slice(0, 2);
+  const opts = shuffle([n, ...wrong]);
+  const b = shell(`<p class="bub npc"><b>Sara</b> ${esc(L(R.frames.total).replace('{n}', '…'))} <button class="ib sm" data-again title="Listen again"><i data-ic="speaker"></i></button></p>
+    <p class="muted">${esc(L(R.ui.how))}</p><div class="opts row">${opts.map(o => `<button class="opt" data-n="${o}">${o} ${R.currency}</button>`).join('')}</div>`);
+  b.querySelector('[data-again]').onclick = () => speak(line);
+  b.querySelector('.opts').addEventListener('click', e => {
+    const o = e.target.closest('[data-n]'); if (!o || o.disabled) return;
+    if (+o.dataset.n === n) { if (conv.first) conv.right++; o.classList.add('ok'); conv.log.push({ who: 'npc', text: line }); next(); }
+    else { o.classList.add('no'); o.disabled = true; conv.first = false; speak(line); }
+  });
+}
+function finish() {
+  const n = R.script.length, score = Math.round(100 * conv.right / n);
+  say(L(R.bye), 'npc');
+  const st = (S.chal ||= { done: {}, log: [], notes: [] });
+  const firstTime = st.done['talk|waiter'] === undefined;
+  st.done['talk|waiter'] = Math.max(st.done['talk|waiter'] ?? 0, score);
+  st.log.unshift({ t: 'order', o: 'npc', id: 'waiter', z: 'restaurant', s: conv.right, n, l: S.lang, at: Date.now() });
+  const pts = (firstTime ? 15 : 5) + conv.right * 2; S.points += pts; save();
+  const items = Object.values(conv.picks);
+  const b = shell(`<div class="done"><i data-ic="sparkle"></i><h3>${conv.right} / ${n} · +${pts} points</h3>
+    <p>You ordered: <b>${items.map(it => esc(L(it.name))).join(', ') || '—'}</b> · ${conv.total} ${R.currency}</p>
+    <div class="foot"><button class="primary" data-again>Order again</button><button data-back>Back to the world</button></div></div>`);
+  b.querySelector('[data-again]').onclick = () => { clearServed(); order(); };
+  b.querySelector('[data-back]').onclick = closePanels;
+  announce(`${conv.right} / ${n}`);
+  api.refresh?.();
+}
+function serve() {
+  clearServed();
+  const P = api.P;
+  const [tx, tz] = tables.slice().sort((a, b) => Math.hypot(a[0] - P.x, a[1] - P.z) - Math.hypot(b[0] - P.x, b[1] - P.z))[0];
+  const add = (kind, dx, dz) => { const g = buildKit(W.kits, kind); g.position.set(tx + dx, floorY + 0.82, tz + dz); api.scene.add(g); served.push(g); };
+  const main = conv.picks.mains, start = conv.picks.starters;
+  add('plate', 0.35, 0); if (main?.id === 'pizza') add('pizza', 0.35, 0);
+  else { const food = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(main?.id === 'risotto' ? '#e9d8a6' : main?.id === 'fish' ? '#d8c3a5' : '#c8452c')); food.position.set(tx + 0.35, floorY + 0.88, tz); api.scene.add(food); served.push(food); }
+  if (start) add('plate', 0.35, -0.45);
+  if (conv.picks.drinks) add('glass', 0.6, 0.35);
+}
+function clearServed() { served.forEach(g => g.removeFromParent()); served = []; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+export async function init(a) {
+  api = a;
+  try { const r = await fetch(`${W.base}data/restaurant.json`); if (r.ok) R = await r.json(); } catch { /* no data: the building still stands */ }
+  build();
+}
+export const chestSpot = () => [B.cx + B.hw - 1.4, B.cz + B.hd - 1.4];

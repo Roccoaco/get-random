@@ -2,7 +2,7 @@
 // storytelling, debate, cultural bingo, memory flashcards (3 modes) and audio comprehension.
 // 60 versions of each per language (A1 1-30, A2 31-60), built by tools/culture.py
 // from the game's own words, zone phrases and the workbooks.
-import { S, W, save, langMeta, langColor, speak, speakSeq, stopSpeech, toast, esc, announce } from './state.js';
+import { S, W, save, langMeta, langColor, speak, speakSeq, stopSpeech, toast, esc, announce, lvl } from './state.js';
 import { kitImage, drawKit } from './thumbs.js';
 import { ico as icon } from './ui.js';
 import * as AT from './atlas.js';
@@ -55,7 +55,8 @@ export function init(a) {
   const tools = $('#tools');
   tools.insertAdjacentHTML('afterbegin', '<button data-p="culture" title="Cultural challenges: 6 activities, 60 versions each"><i data-ic="culture"></i><span>Culture</span></button>');
   tools.addEventListener('click', e => { if (e.target.closest('[data-p=culture]')) open(); });
-  document.body.insertAdjacentHTML('beforeend', '<button id="challenge" title="Play a cultural challenge here"><i data-ic="culture"></i> <span>Challenges</span></button>');
+  // the floating "Challenges" button is kept (hidden): the challenges are found at the poster column now (js/portals.js)
+  document.body.insertAdjacentHTML('beforeend', '<button id="challenge" hidden title="Play a cultural challenge here"><i data-ic="culture"></i> <span>Challenges</span></button>');
   $('#challenge').onclick = () => open(null, api.currentZone()?.id);
 }
 
@@ -78,7 +79,8 @@ function bindSay(b) {
 // ------------------------------------------------------------------------------------------- hub
 export async function open(act = null, zone = null) {
   const lang = actLang();
-  view = { act: null, lang, zone, tab: act || view?.tab || 'gaps', level: view?.level || S.level };
+  view = { act: null, lang, zone, tab: (act || view?.tab || 'story').replace(/^gaps$/, 'story'),   // cultural gaps became the chests in the world (js/backpack.js)
+    level: view?.level || lvl() };
   let d;
   try { d = await data(lang); } catch (e) { shell('Cultural challenges', `<p class="lead">${esc(e.message)}</p>`); return; }
   const note = lang !== S.lang ? `<p class="note">Cultural activities come in Italian, English, French and German; showing English for ${esc(langMeta(S.lang).name)}.</p>` : '';
@@ -86,7 +88,7 @@ export async function open(act = null, zone = null) {
   const b = shell(`Cultural challenges <small>${lang.toUpperCase()} · ${esc(langMeta(lang).name)}</small>`, `${note}
     ${here.length ? `<h3>Here: ${esc(api.world.zones.find(z => z.id === zone)?.name[lang] || zone)}</h3><div class="here">${here.map(([a, x]) =>
       `<button class="pick" data-go="${a}:${x.v}">${icon(ACTS[a].icon)}<b>${esc(ACTS[a].title)} ${x.v}</b><span>${esc(x.title || x.motion || '')}</span></button>`).join('')}</div>` : ''}
-    <div class="tabs" role="tablist">${Object.entries(ACTS).map(([k, a]) => `<button role="tab" aria-selected="${view.tab === k}" data-tab="${k}">${icon(a.icon)}<span>${a.title}</span></button>`).join('')}</div>
+    <div class="tabs" role="tablist">${Object.entries(ACTS).filter(([k]) => k !== 'gaps').map(([k, a]) => `<button role="tab" aria-selected="${view.tab === k}" data-tab="${k}">${icon(a.icon)}<span>${a.title}</span></button>`).join('')}</div>
     <div class="tabbody"></div>`);
   b.addEventListener('click', e => {
     const t = e.target.closest('[data-tab]'); if (t) { view.tab = t.dataset.tab; drawTab(b, d); }

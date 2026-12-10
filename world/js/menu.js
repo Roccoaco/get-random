@@ -1,20 +1,27 @@
-// The M menu: the eight places of the game (Play, Culture, Atlas, Explore, Lens, Curriculum,
-// Notebook, Passport) as a small pop-up card. Each destination is a real HTML button (keyboard, VoiceOver),
+// The M menu: Riddle, Listening hunt, Backpack, Lens and Passport as a small pop-up card. Each destination is a real HTML button (keyboard, VoiceOver),
 // and a Three.js scene behind the card draws its 3D model on a soft pedestal: they pop in one
 // after another on a spring, bob gently, and lift and turn towards you on hover or focus.
 import * as THREE from '../vendor/three.bundle.js';
 import { makeIcon } from './icons.js';
 import { S } from './state.js';
 
+// What the menu shows. Atlas, Explore, the train to Milano Centrale, the other activities, the
+// curriculum map and the cultural challenges are still there (HIDDEN keeps their entries), but they are
+// found as things in the world now (js/portals.js), so the menu keeps only what you use anywhere.
 const ITEMS = [
-  { p: 'play', model: 'compass', label: 'Play', hint: 'Riddles, listening, recipes', col: '#8fd19e' },
-  { p: 'culture', model: 'masks', label: 'Culture', hint: 'Six challenges to explore', col: '#f3d27a' },
-  { p: 'atlas', model: 'globe', label: 'Atlas', hint: 'Spin the globe, collect flags', col: '#a9cfe3' },
-  { p: 'explore', model: 'planet', label: 'Explore', hint: 'Walk among the cities’ landmarks', col: '#f2c230' },
+  { p: 'riddle', model: 'puzzle', label: 'Riddle', hint: 'Read a clue, find the thing', col: '#8fd19e' },
+  { p: 'listen', model: 'headphones', label: 'Listening hunt', hint: 'Hear a word, find it', col: '#a9cfe3' },
+  { p: 'bag', model: 'backpack', label: 'Backpack', hint: 'Words, notes, sketches', col: '#f3d27a' },
   { p: 'lens', model: 'lens', label: 'Lens', hint: 'Choose what you see', col: '#c9b5e6' },
-  { p: 'map', model: 'map', label: 'Curriculum', hint: 'Themes and workbook', col: '#f2b6a5' },
-  { p: 'book', model: 'notebook', label: 'Notebook', hint: 'Your words and sketches', col: '#a8dcd1' },
-  { p: 'me', model: 'passport', label: 'Passport', hint: 'Language, level, voice', col: '#efc9b0' },
+  { p: 'me', model: 'passport', label: 'Passport', hint: 'Languages, level, school, themes', col: '#efc9b0' },
+];
+export const HIDDEN = [
+  { p: 'play', model: 'compass', label: 'Play', where: 'riddles and listening are above; the rest are in the world' },
+  { p: 'culture', model: 'masks', label: 'Culture', where: 'the poster column in the city centre' },
+  { p: 'atlas', model: 'globe', label: 'Atlas', where: 'the globe at the school' },
+  { p: 'explore', model: 'planet', label: 'Explore', where: 'the telescope on the hill' },
+  { p: 'map', model: 'map', label: 'Curriculum', where: 'the noticeboards' },
+  { p: 'travel', model: 'building', label: 'Train to Milano Centrale', where: 'the train at the station' },
 ];
 const HELLO = { it: 'Ciao!', en: 'Hello!', fr: 'Bonjour !', de: 'Hallo!' };
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -34,7 +41,7 @@ export function init(o) {
         <button class="x" data-close aria-label="Close the menu"><i data-ic="close"></i></button></header>
       <div class="mgrid">${ITEMS.map((it, i) => `<button class="mi" data-go="${it.p}" style="--mc:${it.col}">
         <span class="slot" aria-hidden="true"></span><b>${it.label}</b><small>${it.hint}</small><kbd aria-hidden="true">${i + 1}</kbd></button>`).join('')}</div>
-      <div class="mtravel" aria-label="Travel"></div>
+
       <p class="mfoot"><kbd>M</kbd> opens and closes this menu · <kbd>1</kbd>–<kbd>${ITEMS.length}</kbd> jump straight there · <kbd>Esc</kbd> closes</p>
     </section></div>`);
   root = document.querySelector('#menu'); card = root.querySelector('.mcard'); canvas = card.querySelector('canvas');
@@ -60,7 +67,7 @@ function onKey(e) {
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
   const n = parseInt(e.key, 10);
   if (n >= 1 && n <= ITEMS.length) { e.preventDefault(); e.stopPropagation(); go(ITEMS[n - 1].p); return; }
-  const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 4, ArrowUp: -4 }[e.key];
+  const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 }[e.key];
   if (mv) { e.preventDefault(); e.stopPropagation(); items[Math.max(0, Math.min(items.length - 1, (at < 0 ? 0 : at + mv)))].focus(); return; }
   if (e.key === 'Tab') {      // keep focus inside the menu
     const f = [...card.querySelectorAll('button')], i = f.indexOf(document.activeElement);
@@ -75,7 +82,6 @@ export function open() {
   if (isOpen) return;
   isOpen = true; opener = document.activeElement;
   root.querySelector('.hello').textContent = HELLO[S.lang] || HELLO.en;
-  root.querySelector('.mtravel').innerHTML = opts.travel?.() || '';
   root.hidden = false; document.body.classList.add('menu-open');
   document.querySelector('#menubtn')?.setAttribute('aria-expanded', 'true');
   requestAnimationFrame(() => root.classList.add('on'));

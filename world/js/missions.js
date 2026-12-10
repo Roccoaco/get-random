@@ -154,7 +154,7 @@ function wire(p) {
     const t = e.target.closest('button, .gap'); if (!t) return;
     const d = t.dataset;
     if (d.ed) { api.setLang(d.ed); return; }
-    if (d.tr) { cur.track = d.tr; S.track = d.tr; S.level = W.world.workbook.tracks[d.tr].cefr; save(); api.applyLens(); render(); return; }
+    if (d.tr) { cur.track = d.tr; S.track = d.tr; save(); api.applyLens(); render(); return; }
     if (d.say) speak(d.say, d.l || L);
     if (d.find) { const r = api.nearest(d.find); if (r) { api.setTarget([r.o.p[0], r.o.p[2]]); toast('Follow the arrow and click it.'); } }
     if (d.listen !== undefined) speak(les(+d.listen).text, d.l);
@@ -182,7 +182,7 @@ function wire(p) {
     if (d.pad !== undefined) { const k = key(); sketchPad(les(+d.pad).task.slice(0, 60), () => { toast('Saved to your notebook.'); openTheme(cur.theme, cur.track); }); }
     if (d.done !== undefined) {
       const k = key(); const was = S.missions[k]?.done;
-      S.missions[k] = { done: !was, lang: L, at: Date.now() };
+      S.missions[k] = { done: !was, lang: L, at: Date.now() }; api.refresh?.();
       if (!was) { S.points += 20; toast(`${HEAD[bridge ? 'en' : L].done}! +20`); speak(langMeta(L).well, L); }
       save(); render();
     }

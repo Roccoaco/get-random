@@ -274,6 +274,19 @@ The seven templates today:
 - **Spacing that follows real places** (`worldsmith.py`, `designed()`): houses stand in a row along the street with a pavement in front, doors to the road; market stalls form a ring facing the square; supermarket shelves make aisles; restaurant tables a grid; park benches and museum statues face the fountain and the hall. Big objects keep at least a 1.2 m path between them, and the forest has 60 trees instead of 28. Every object's front is its `+z` in `kits.json`.
 - **Wording**: minimap names start with a capital and drop the article (*Mercato*); signposts and labels keep the article, so gender stays visible where you learn the word.
 
+### 3.11 Place cards, object cards, chests and the Backpack
+- **Place card** (*il mercato*): the place's name with a speaker, then one expression you hear there, picked at random from 200 per place and language (`data/expressions.json`, made by `tools/expressions.py`: the place's own lines, place and object frames, everyday expressions). The dice gives another one, and *(3/200)* counts how many you have met (`S.seen`). No translations and no closing question. Two counters, *Words 3/15* (the place's words you have collected) and *Missions 1/7* (read the sign, open the chest, talk to the character or order a meal, two object challenges, use the place's object, the workbook themes, find every word); each opens its list.
+- **Object card**: the name at the top, no translation. The language chip (*IT*) shows the name in the next language for a moment. Four buttons: speaker (says it), four squares (choose the right word among four), draw (the sketch tool) and write (copy or from memory, letter-by-letter check and an accent keyboard). Every object you click goes into the Backpack.
+- **Chests** (`js/backpack.js`) replace Cultural gaps: one per place, each with three of the place's words to listen to and locate. Opening one gives 10 points and puts the words in the Backpack.
+- **Backpack** (button above the minimap, key B; the Notebook moved here): Words, Notes and Sketches, each with folders (new, rename, delete, drag words onto a folder), search and sorting. Notes are written, saved, downloaded one at a time (`.txt`) or a folder at a time (`.md`).
+- **Student Passport**: name and stamps, the language you learn, the languages you speak, level A1–C2 (content stops at A2 for now), school (primary, middle, high school, which picks the workbook track), themes, and voices.
+
+### 3.12 The trattoria
+`js/restaurant.js` with `data/restaurant.json`: a room you walk into through the door on the road (roof hidden and near walls faded while you are inside), with a bar, a chalkboard menu in the current language, four laid tables and Sara the waiter. Talking to her runs an ordering conversation: greet, order a drink, order a starter and main (the sentence builds as you choose from the menu), thank her when the food arrives, dessert or not, ask for the bill, understand the total by ear, say goodbye. Each line can be heard and practised aloud (speech recognition where the browser has it). The dishes then appear on the table.
+
+### 3.13 The menu and the world objects
+The menu keeps Riddle, Listening hunt, Backpack, Lens and Passport. The other features stay in the code (`HIDDEN` in `js/menu.js`) and are found as objects with a yellow marker (`js/portals.js`): the globe at school (Atlas), the telescope on the hill (Explore), the lectern at the market (Recipes), the lantern in the forest (Lost!), the easel in the museum (Sketch), the poster column in the city (Cultural challenges), and the train at the station (Milano Centrale).
+
 ---
 
 ## 4. Runtime modules (Three.js, no build step)
@@ -302,6 +315,10 @@ The seven templates today:
 | `js/ui.js` | line icons and rounded buttons in place of emoji |
 | `js/thumbs.js` | one shared offscreen renderer for kit thumbnails, memory cards and live-rotating 3D faces |
 | `js/icons.js` | the 3D icon models used by the menu |
+| `js/backpack.js` | chests, and the Backpack: words, notes and sketches in folders |
+| `js/wordcard.js` | the object card's choose-the-word and writing activities |
+| `js/portals.js` | world objects that open the features hidden from the menu |
+| `js/restaurant.js` | the trattoria's interior and the ordering conversation |
 
 `window.openWorld` exposes the runtime API (`teleport`, `setLang`, `nearest`, `learn`…) for teachers' devtools and automated checks.
 
@@ -321,6 +338,8 @@ The seven templates today:
 | `encounters.json` | world-originated challenges: `frames` (want, nameIt, whereIs, readSign, goTo) and `npcs[]: {id, zone, at:[dx,dz], tint, name, role, turns[]: {npc, options[3]}}`, the first option right; IT/EN/FR/DE |
 | `activities_<lang>.json` | generated: `{gaps, story, debate, bingo, memory, audio}` × 60 versions `{v, level, …}` + `regions`, `aspects`, `memoryModes`. Workbook-based audio goes to a private overlay, `activities_<lang>.workbook.json` |
 | `countries.json` | generated by `worldsmith atlas`: `palette`, `countries[]: {cc, name, continent, capital, c: [lon,lat], bbox, col, nb[], rings[{p:[lon,lat,…], h?}], point?}` |
+| `expressions.json` | generated by `tools/expressions.py`: `{per: 200, langs, zones: {zone: {en[], it[], fr[], de[], kind[]}}}` |
+| `restaurant.json` | the trattoria: menu with prices and ordering phrases, sentence frames, the conversation script, UI strings; IT/EN/FR/DE |
 | `voices.json` (optional) | `{lang: [hash…]}`: which ElevenLabs clips exist in `audio/<lang>/` |
 | `assets.json` (optional) | `foundation: {path, scale, replaceTerrain, replaceObjects}`, `byWord: {fox: "…/fox.glb"}`, `nodeTags: {glb: {nodeName: vocabId}}`, `unmatched[]` |
 
@@ -361,6 +380,9 @@ python3 world/tools/worldsmith.py atlas --world-atlas package-world-atlas/ --fla
 ELEVENLABS_API_KEY=… python3 world/tools/worldsmith.py voices --dry-run   # count characters first
 ELEVENLABS_API_KEY=… python3 world/tools/worldsmith.py voices
 
+# Place expressions (200 per place and language)
+python3 world/tools/expressions.py
+
 # Bingo flags inside the code (after changing the bingo countries)
 python3 world/tools/flagpics.py
 
@@ -397,6 +419,7 @@ cd world/motion && npm install && npm start      # editor; set variables lang / 
 - Menu, Atlas and Milan (headless Chromium, in IT and DE, French for culture): no emoji left in the page; M opens the menu, Esc closes it and 2 opens Culture; the globe stays upright when dragged; 3D flags render and the selected one waves; Find me copies decimal and DMS coordinates and C copies; *Explore Milan in 3D* arrives at Centrale; the guide gives distance and direction in the target language; the metro rides from Duomo to Cairoli; clicking places gives labels; the big minimap; the Navigli, San Siro and Porta Nuova; the train home. No console errors. In software WebGL Milan draws about 430,000 triangles at 5 fps (the village runs at 9.5 fps there); a real GPU is much faster.
 - Explore (headless Chromium with software WebGL, in IT): M → Explore opens the globe in the frame and pauses the world. Paris, Tokyo, New York, Rome, Prague, Vienna, Milan and a planet load as sites in about 2 s each, with 13 to 21 labelled sights and 5,000 to 14,000 colliders. The survey panel draws its plan, contours and section on Prague. ▶ on Milan closes Explore and enters the Milan zone. The back button returns to the world. No console errors. The render finish switches itself off on software WebGL, so it was not seen here.
 - Levels, languages, UI and challenges (headless Chromium, software WebGL, in IT and FR): only A1 and A2 in the hub and the rail has IT, EN, FR, DE; Bingo draws all its flags with no broken pictures; Cultural gaps has no same/different/new marks; C opens and Esc closes the controls card, and the help line is gone; the place card closes to a tab and reopens; the gradient sky, roads with centre lines, signposts and the houses along the street render; the stallholder's conversation (3/3), a sign (scored 0/1 after a wrong first try), an object request, a place to reach with its hint, and a friend's note made, opened and turned into a hunt. No console errors.
+- Place cards, Backpack and trattoria (headless Chromium, software WebGL, in IT and FR): the place card shows an expression with *(1/200)*, Words and Missions counters and their lists; the object card's language chip, choose-the-word and writing check; a chest giving three words; Backpack folders, a saved note and its download; the Passport; the menu's five entries; walking into the trattoria and a full order in French (8/8, total 16 €, dishes served); the globe opening the Atlas; and a French voice that fails handing over to the next French voice (with simulated voices). No console errors.
 - Not tested here: ElevenLabs (needs a key), Open Topo Data and Overpass (unreachable from the test machine; the offline fallbacks were tested), the external Street View / Wayback links, VoiceOver itself (live regions and labels are in place).
 - Not tested: real speech voices (they depend on the device), touch devices, and `build_kits.py --tag` on a real `.blend`.
 

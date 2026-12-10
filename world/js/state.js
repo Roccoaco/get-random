@@ -3,19 +3,27 @@ const KEY = 'getrandom.openworld.v1';
 export const TRIAD = ['it', 'en', 'fr'];
 /** Languages on the top rail (the four with ElevenLabs voices and cultural activities). */
 export const RAIL = ['it', 'en', 'fr', 'de'];
+/** The six CEFR levels a learner can declare in the Passport. The world's content stops at A2, so B1–C2
+ *  learners get all of it (lvl() below) and the Passport says so. */
+export const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 const defaults = () => ({
   lang: 'it', gloss: 'en', track: 'primaria', level: 'A1', onboarded: false,
   themes: [], groups: ['nature', 'urban', 'culture'], grammar: [], culture: true,
   labelSecs: 6, rate: 0.9, triad: true,
   collected: {}, missions: {}, sketches: [], notes: {}, points: 0, best: {},
+  spoken: [], voice: {},
+  bag: { folders: [], wf: {}, notes: [], chests: {}, when: {}, src: {} },
+  seen: {},             // place -> language -> indices of the everyday expressions already shown
 });
 
 export const S = Object.assign(defaults(), (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
 // Spanish and Danish were retired, and levels stop at A2: move old saves onto what is still offered
 if (!['it', 'en', 'fr', 'de'].includes(S.lang)) S.lang = 'it';
 if (!['it', 'en', 'fr', 'de'].includes(S.gloss)) S.gloss = S.lang === 'en' ? 'it' : 'en';
-if (!['A1', 'A2'].includes(S.level)) S.level = 'A2';
+if (!CEFR.includes(S.level)) S.level = 'A2';
+S.bag = Object.assign({ folders: [], wf: {}, notes: [], chests: {}, when: {}, src: {} }, S.bag || {});
+S.seen ||= {}; S.spoken ||= []; S.voice ||= {};
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ } };
 export const reset = () => { localStorage.removeItem(KEY); location.reload(); };
 
@@ -31,18 +39,21 @@ export const others = (l = S.lang) => (TRIAD.includes(l) ? TRIAD.filter(x => x !
 /** Workbook edition for a language: it and fr have one; English is the bridge between them. */
 export const editionFor = l => (W.books[l] ? l : null);
 
-export function collect(id) {
-  const c = (S.collected[S.lang] ||= {});
+/** A word found in the world goes into the Backpack (once per language); src says where: world or chest. */
+export function collect(id, src = 'world', lang = S.lang) {
+  const c = (S.collected[lang] ||= {});
   const first = !c[id];
   c[id] = (c[id] || 0) + 1;
-  if (first) S.points += 5;
+  if (first) { S.points += 5; (S.bag.when[lang] ||= {})[id] = Date.now(); S.bag.src[id] ||= src; }
   save();
   return first;
 }
 
+/** The content level: the declared level, capped at the highest the world has (A2). */
+export const lvl = () => (S.level === 'A1' ? 'A1' : 'A2');
 export function levelOk(cefr) {
   const L = W.world.levels;
-  return L.indexOf(cefr) <= L.indexOf(S.level);
+  return L.indexOf(cefr) <= L.indexOf(lvl());
 }
 
 /** Lens filter: is this vocabulary id part of the learner's current selection? */
@@ -85,6 +96,7 @@ export function announce(text, lang) {
 function stopAll() {
   queue = [];
   if (clip) { clip.onended = null; clip.pause(); clip = null; }
+  live = null;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
 function sayOne(text, lang, slow, done) {
@@ -98,17 +110,40 @@ function sayOne(text, lang, slow, done) {
   }
   return webSpeech(text, lang, slow, done);
 }
-function webSpeech(text, lang, slow, done) {
+/** Voices for a language, best first: exact region, then any of the language; voices on this device
+ *  before network ones (Chrome's online "Google français" often fails without a word, and that was
+ *  what left French silent), and the learner's preferred voice first. */
+const norm = s => String(s || '').replace('_', '-').toLowerCase();
+function voicesFor(lang) {
+  const code = norm(langMeta(lang).speech), pre = lang.toLowerCase();
+  const pool = voices.filter(v => norm(v.lang) === code || norm(v.lang).startsWith(pre + '-') || norm(v.lang) === pre);
+  const score = v => (norm(v.lang) === code ? 0 : 2) + (v.localService ? 0 : 1) - (S.voice?.[lang] === v.name ? 10 : 0);
+  return pool.sort((a, b) => score(a) - score(b));
+}
+export const voiceList = lang => voicesFor(lang).map(v => ({ name: v.name, lang: v.lang, local: v.localService }));
+let live = null;      // keep the utterance referenced: Chrome drops callbacks of collected ones
+function webSpeech(text, lang, slow, done, tried = 0) {
   if (!('speechSynthesis' in window) || !text) { done?.(); return false; }
-  const code = langMeta(lang).speech;
+  if (!voices.length) loadVoices();
+  const list = voicesFor(lang);
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = code;
+  u.lang = langMeta(lang).speech;
   u.rate = slow ? Math.max(0.5, S.rate - 0.35) : S.rate;
-  const v = voices.find(v => v.lang === code) || voices.find(v => v.lang?.startsWith(lang));
+  const v = list[tried];
   if (v) u.voice = v;
-  else if (!warned[lang] && voices.length) { warned[lang] = 1; toast(`No ${langMeta(lang).name} voice is installed, so your browser will choose one.`); }
-  u.onend = () => done?.();
-  speechSynthesis.speak(u);
+  else if (!tried && !warned[lang] && voices.length) { warned[lang] = 1; toast(`No ${langMeta(lang).name} voice is installed, so your browser will choose one.`); }
+  let ended = false;
+  u.onend = () => { if (!ended) { ended = true; live = null; done?.(); } };
+  u.onerror = e => {
+    if (ended) return; ended = true; live = null;
+    // a voice that fails: try the next one for the same language
+    if (!['interrupted', 'canceled'].includes(e.error) && tried + 1 < list.length) webSpeech(text, lang, slow, done, tried + 1);
+    else done?.();
+  };
+  live = u;
+  if (speechSynthesis.paused) speechSynthesis.resume();
+  // Safari and Chrome can drop an utterance queued in the same tick as cancel(): queue it just after
+  setTimeout(() => { if (live === u) speechSynthesis.speak(u); }, 30);
   return true;
 }
 export function speak(text, lang = S.lang, slow = false) {

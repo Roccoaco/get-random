@@ -15,12 +15,16 @@ import * as EX from './explore.js';
 import * as CTRL from './controls.js';
 import * as SC from './scenery.js';
 import * as CH from './challenges.js';
+import * as BAG from './backpack.js';
+import * as WC from './wordcard.js';
+import * as PORT from './portals.js';
+import * as RESTO from './restaurant.js';
 
 const $ = s => document.querySelector(s);
 const base = new URL('.', import.meta.url).href.replace(/js\/$/, '');
 const getJSON = (p, optional) => fetch(base + p).then(r => (r.ok ? r.json() : optional ? null : Promise.reject(new Error(p + ' ' + r.status))));
 
-const [world, kits, tokens] = await Promise.all([getJSON('data/world.json'), getJSON('data/kits.json'), getJSON('data/motion_tokens.json')]);
+const [world, kits, tokens, expressions] = await Promise.all([getJSON('data/world.json'), getJSON('data/kits.json'), getJSON('data/motion_tokens.json'), getJSON('data/expressions.json', 1)]);
 const eds = Object.keys(world.workbook.editions || {});
 const [assets, voiceMan, ...books] = await Promise.all([world.assets ? getJSON('data/assets.json', 1) : null, world.voices ? getJSON('data/voices.json', 1) : null,
   ...eds.map(l => getJSON(`data/workbook_${l}.json`, 1))]);
@@ -57,6 +61,7 @@ const { ground, water } = buildTerrain(T, world.zones);
 scene.add(ground, water);
 const around = SC.surroundings(T), roadMesh = SC.roads(T);
 scene.add(around, roadMesh);
+RESTO.prepare(world, (x, z) => heightAt(x, z, T));       // the trattoria's tables move indoors (js/restaurant.js)
 const signs = SC.signs(T, world.zones, (x, z) => heightAt(x, z, T));
 scene.add(signs.group);
 const signPick = [];
@@ -149,6 +154,7 @@ function groundAt(x, z) {
     if (hit) h = hit.point.y;
   }
   if (roadDist(x, z, T) < T.roadW + 1.3) h += 0.14;     // you walk on the road surface, not under it
+  const fl = RESTO.floorAt(x, z); if (fl !== null) return fl;   // the trattoria's floor
   for (const b of bridges) {
     const dx = x - b.p[0], dz = z - b.p[2], c = Math.cos(b.yaw), s = Math.sin(b.yaw);
     const lx = dx * c - dz * s, lz = dx * s + dz * c;
@@ -244,7 +250,7 @@ function updateHero(dt) {
 }
 
 function updateCamera() {
-  const d = P.dist, cp = Math.cos(P.camPitch);
+  const d = Math.min(P.dist, RESTO.camLimit(P)), cp = Math.cos(P.camPitch);
   const tx = P.x + Math.sin(P.camYaw) * d * cp, tz = P.z + Math.cos(P.camYaw) * d * cp;
   let ty = P.y + 2 + Math.sin(P.camPitch) * d;
   ty = Math.max(ty, groundAt(tx, tz) + 1.2);
@@ -269,7 +275,12 @@ function pick(cx, cy) {
     return;
   }
   const nh = ray.intersectObjects(CH.pickList(), false).find(h => h.object.visible);
-  if (nh) { CH.talk(nh.object.userData.npc); return; }
+  const ph = ray.intersectObjects(PORT.pickList(), false).find(h => h.object.visible);
+  const chh = ray.intersectObjects(BAG.pickList(), false).find(h => h.object.visible);
+  const near = [nh, ph, chh].filter(Boolean).sort((a, b) => a.distance - b.distance)[0];
+  if (near === nh && nh) { CH.talk(nh.object.userData.npc); return; }
+  if (near === ph && ph) { PORT.open(ph.object.userData.portal); return; }
+  if (near === chh && chh) { BAG.openChest(chh.object.userData.chest); return; }
   const sh = ray.intersectObjects(signPick, false)[0];
   const hits = ray.intersectObjects([...pickables, ground, water], false).concat(foundation ? ray.intersectObject(foundation, true) : []).sort((a, b) => a.distance - b.distance);
   const hit = hits.find(h => { let o = h.object; while (o) { if (!o.visible) return false; o = o.parent; } return true; });
@@ -289,27 +300,51 @@ function pick(cx, cy) {
   learn(rec.id, new THREE.Vector3((box.min.x + box.max.x) / 2, box.max.y + 0.3, (box.min.z + box.max.z) / 2), rec);
 }
 
-/** The core interaction: any object becomes a temporary label with its name and pronunciation. */
+/** Crop the last frame around a 3D box: the object's own picture for the card's practice pop-ups. */
+function snapOf(box) {
+  const pts = [];
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) pts.push(new THREE.Vector3(x, y, z).project(camera));
+  const W2 = canvas.width, H2 = canvas.height;
+  let x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)), y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, half = Math.max(x1 - x0, (y1 - y0) * H2 / W2, 0.06) * 0.8;
+  const sx = ((cx - half) * 0.5 + 0.5) * W2, sw = half * W2, hh = sw * 0.75, sy = (-cy * 0.5 + 0.5) * H2 - hh / 2;
+  const c = document.createElement('canvas'); c.width = 320; c.height = 240;
+  try { c.getContext('2d').drawImage(canvas, Math.max(0, sx), Math.max(0, sy), Math.min(sw, W2), Math.min(hh, H2), 0, 0, 320, 240); return c.toDataURL('image/jpeg', 0.8); } catch { return null; }
+}
+
+/** The core interaction: any object becomes a card with its name, its sound and four ways to practise it.
+ *  No translation on the card: the language chip shows the word in another language for a moment. */
 function learn(id, pos, rec) {
   if (rec && !inLens(id)) { toast('That one is outside your Lens filters. Change them in Lens.'); return; }
   renderer.render(scene, camera);
-  const snap = renderer.domElement.toDataURL('image/jpeg', 0.7);
+  const snap = rec ? snapOf(new THREE.Box3().setFromObject(rec.group)) : renderer.domElement.toDataURL('image/jpeg', 0.7);
   const first = collect(id);
+  if (first) BAG.refresh();
   const w = word(id);
   if (S.autoSpeak !== false) speak(w);
   const el = document.createElement('div');
-  el.className = 'label';
+  el.className = 'label wc';
+  el.dataset.cl = S.lang;
   el.style.setProperty('--c', langColor(S.lang));
-  const tri = S.triad ? others().map(l => `<span class="tri" style="--c:${langColor(l)}"><b>${l.toUpperCase()}</b> ${esc(word(id, l))}</span>`).join('') : '';
-  const gl = !S.triad && S.gloss !== S.lang ? `<span class="gloss">${esc(word(id, S.gloss))}</span>` : '';
-  el.innerHTML = `<div class="w"><span class="lg">${S.lang.toUpperCase()}</span>${esc(w)}${first ? '<span class="new">new</span>' : ''}</div>
-    <div class="row">${tri}${gl}</div>
-    <div class="acts"><button data-a="say" title="Say it"><i data-ic="speaker"></i></button><button data-a="slow" title="Slowly"><i data-ic="slow"></i></button><button data-a="sketch" title="Sketch it from memory"><i data-ic="pencil"></i></button><button data-a="x" title="Close"><i data-ic="close"></i></button></div>`;
+  const act = rec && actionFor(rec);
+  el.innerHTML = `<button class="x" data-a="x" aria-label="Close"><i data-ic="close"></i></button>
+    <div class="w"><b class="nm">${esc(w)}</b><button class="lgc" data-a="lang" title="See it in another language for a moment">${S.lang.toUpperCase()}</button></div>
+    ${first && W.world.words[id] ? '<div class="got"><i data-ic="backpack"></i> New in your Backpack</div>' : ''}
+    <div class="acts4"><button data-a="say" title="Listen"><i data-ic="speaker"></i></button><button data-a="quiz" title="Choose the right word"><i data-ic="grid4"></i></button><button data-a="sketch" title="Draw it"><i data-ic="pencil"></i></button><button data-a="write" title="Write it"><i data-ic="write"></i></button></div>
+    ${act ? `<button class="primary portal" data-a="act"><i data-ic="${act.icon}"></i> ${esc(act.label)}</button>` : ''}`;
+  const cl = () => el.dataset.cl;
   el.addEventListener('click', e => {
     const a = e.target.closest('button')?.dataset.a;
-    if (a === 'say') speak(word(id));
-    if (a === 'slow') speak(word(id), S.lang, true);
+    if (a === 'say') speak(word(id, cl()), cl());
+    if (a === 'lang') {
+      const l = WC.nextLang(cl()); el.dataset.cl = l;
+      el.querySelector('.nm').textContent = word(id, l); e.target.closest('button').textContent = l.toUpperCase();
+      el.style.setProperty('--c', langColor(l)); speak(word(id, l), l);
+    }
+    if (a === 'quiz') WC.choose(id, cl(), snap);
     if (a === 'sketch') A.sketch(id, snap);
+    if (a === 'write') WC.write(id, cl(), snap);
+    if (a === 'act') { el.remove(); act.run(); }
     if (a === 'x') el.remove();
   });
   addLabel(el, pos, id);
@@ -317,7 +352,14 @@ function learn(id, pos, rec) {
   A.onLearn(id, rec);
   CH.onLearn(id);
   if (rec && rec.id !== 'noticeboard') CH.origin.object(rec, pos);
+  if (rec?.zone === curZone?.id) zoneBanner(true);
 }
+/** Some objects lead somewhere: the train at the station goes to Milano Centrale. */
+function actionFor(rec) {
+  if ((rec.id === 'train' || rec.id === 'platform') && MI.available()) return { icon: 'train', label: 'Travel to Milano Centrale', run: () => { usePortal('train'); MI.enter(); } };
+  return null;
+}
+function usePortal(id) { (S.portals ||= {})[id] = 1; save(); }
 
 function addLabel(el, pos, id) {
   labelsEl.appendChild(el);
@@ -332,12 +374,14 @@ function card(pos, { html, say }) {
   el.innerHTML = `${html}<div class="acts"><button data-a="say" title="Say it"><i data-ic="speaker"></i></button><button data-a="x" title="Close"><i data-ic="close"></i></button></div>`;
   el.addEventListener('click', e => { const a = e.target.closest('button')?.dataset.a; if (a === 'say') say(); if (a === 'x') el.remove(); });
   addLabel(el, pos, null);
+  return el;
 }
 
 function updateLabels(now) {
   const v = new THREE.Vector3();
   for (let i = labels.length - 1; i >= 0; i--) {
     const L = labels[i];
+    if (L.el.matches(':hover, :focus-within')) L.until = Math.max(L.until, now + 2500);   // reading or using it
     if (now > L.until || !L.el.isConnected) { L.el.classList.add('out'); setTimeout(() => L.el.remove(), 260); labels.splice(i, 1); continue; }
     v.copy(L.pos).project(camera);
     const hidden = v.z > 1;
@@ -347,10 +391,11 @@ function updateLabels(now) {
 }
 function relabel() {
   for (const L of labels) {
-    if (!L.id) continue;
-    L.el.querySelector('.w').innerHTML = `<span class="lg">${S.lang.toUpperCase()}</span>${esc(word(L.id))}`;
+    if (!L.id || !L.el.querySelector('.nm')) continue;
+    L.el.dataset.cl = S.lang;
+    L.el.querySelector('.nm').textContent = word(L.id);
+    const chip = L.el.querySelector('.lgc'); if (chip) chip.textContent = S.lang.toUpperCase();
     L.el.style.setProperty('--c', langColor(S.lang));
-    L.el.querySelector('.row').innerHTML = S.triad ? others().map(l => `<span class="tri" style="--c:${langColor(l)}"><b>${l.toUpperCase()}</b> ${esc(word(L.id, l))}</span>`).join('') : '';
   }
 }
 
@@ -385,41 +430,83 @@ export function setLang(l) {
   wipe.innerHTML = `<div><b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><small>${W.books[l] ? esc(W.books[l].title) : 'English bridge: Italian and French side by side'}</small></div>`;
   wipe.classList.remove('go'); void wipe.offsetWidth; wipe.classList.add('go');
   scarfMat.color.set(langColor(l));
-  renderRail(); relabel(); paintSigns(); zoneBanner(true); A.onLang(from, l); M.onLang(from, l); C.onLang(from, l); AT.onLang(from, l);
+  renderRail(); relabel(); paintSigns(); zoneBanner(true); RESTO.onLang(); A.onLang(from, l); M.onLang(from, l); C.onLang(from, l); AT.onLang(from, l);
   document.documentElement.lang = l;
 }
 
 // ---------------------------------------------------------------- zone banner + minimap
 let curZone = null;
 export const currentZone = () => curZone;
-function zoneBanner(force) {
+// The place card: the name (with its sound), one everyday expression of this place drawn at random
+// from its 200 (with how many you have met), and two counts: words found here, missions done here.
+const PER = expressions?.per || 200;
+function zoneWords(zid) { return Object.keys(world.words).filter(id => world.words[id].zone === zid && !id.startsWith('zone:') && id !== 'noticeboard' && inLens(id)); }
+function missionsOf(z) {
+  const st = S.chal || { done: {} }, got = S.collected[S.lang] || {};
+  const words = zoneWords(z.id), list = [];
+  const npc = CH.npcIn(z.id);
+  list.push({ t: 'Read the sign', ok: st.done['read-sign|zone:' + z.id] !== undefined, how: 'Click the signpost by the road' });
+  if (BAG.hasChest(z.id)) list.push({ t: 'Open the chest', ok: BAG.chestsDone(z.id), how: 'Look for the glow' });
+  if (npc) list.push({ t: z.id === 'restaurant' ? `Order a meal from ${npc.name}` : `Talk to ${npc.name}`, ok: st.done['talk|' + npc.id] !== undefined, how: 'Click the person with the speech mark' });
+  const objDone = new Set(Object.keys(st.done).filter(k => /^(name-it|ask-for-it|where-is-it)\|/.test(k) && world.words[k.split('|')[1]]?.zone === z.id).map(k => k.split('|')[1])).size;
+  list.push({ t: 'Play a challenge with something here', ok: objDone >= 1, how: 'Click things: a challenge appears' });
+  list.push({ t: 'Play a second one', ok: objDone >= 2, how: 'Click something else' });
+  const pt = PORT.inZone(z.id); if (pt) list.push({ t: `Use ${pt.name[S.lang] || pt.name.en}`, ok: !!S.portals?.[pt.id], how: 'Click the yellow marker' });
+  for (const n of world.missions[z.id] || []) list.push({ t: `Workbook theme ${n}`, ok: !!S.missions[`${n}:${S.track}`]?.done, how: 'Open the noticeboard', board: true });
+  if (words.length) list.push({ t: 'Find every word here', ok: words.every(id => got[id]), how: 'Click everything you see' });
+  return list;
+}
+function expression(z, fresh) {
+  const E = expressions?.zones?.[z.id]; if (!E) return null;
+  const seen = ((S.seen[z.id] ||= {})[S.lang] ||= []);
+  if (fresh || !seen.length) {
+    const left = []; for (let i = 0; i < PER; i++) if (!seen.includes(i)) left.push(i);
+    const pick = left.length ? left[Math.floor(Math.random() * left.length)] : Math.floor(Math.random() * PER);
+    if (!seen.includes(pick)) seen.push(pick);
+    S.seenAt = pick; save();
+  }
+  const i = seen.includes(S.seenAt) ? S.seenAt : seen[seen.length - 1];
+  return { text: E[S.lang][i], n: seen.length };
+}
+let zoneOpen = '';
+function zoneBanner(force, fresh) {
   if (MI.isOn()) { MI.banner(force); return; }
   let best = null, bd = 1e9;
   for (const z of world.zones) { const d = Math.hypot(P.x - z.center[0], P.z - z.center[1]); if (d < z.radius && d / z.radius < bd) { bd = d / z.radius; best = z; } }
   if (best?.id === curZone?.id && !force) return;
+  const entering = best?.id !== curZone?.id;
   curZone = best;
   if (best && !force) CH.enterZone(best);
   const el = $('#zone');
   if (!best) { el.classList.remove('show'); return; }
-  const note = S.culture && world.culture[S.lang]?.[best.id];
-  const themes = world.missions[best.id] || [];
+  const ex = expression(best, entering && !force || fresh);
+  const words = zoneWords(best.id), got = S.collected[S.lang] || {}, have = words.filter(id => got[id]).length;
+  const ms = missionsOf(best), done = ms.filter(m => m.ok).length;
+  const bar = (a, b) => `<span class="bar"><i style="width:${b ? Math.round(100 * a / b) : 0}%"></i></span>`;
   el.style.setProperty('--c', langColor(S.lang));
-  el.innerHTML = `<div class="zn">${esc(best.name[S.lang])}<button data-say="name" title="Say it"><i data-ic="speaker"></i></button></div>
-    <div class="ph">“${esc(best.phrase[S.lang])}” <button data-say="phrase" title="Say it"><i data-ic="speaker"></i></button></div>
-    <div class="ph gl">${others().map(l => `<span><b>${l.toUpperCase()}</b> ${esc(best.phrase[l])}</span>`).join('')}</div>
-    <div class="chips"><span class="chip">${esc(world.grammar[best.grammar].label)}</span><span class="chip">${best.cefr}</span><button class="chip go" data-culture><i data-ic="culture"></i> Challenges here</button>${best.id === 'station' ? MI.trainButton() : ''}<button class="chip" data-note><i data-ic="notebook"></i> Notes for friends</button>${themes.length ? `<button class="chip go" data-board><i data-ic="board"></i> ${themes.length} workbook theme${themes.length > 1 ? 's' : ''}: open the noticeboard</button>` : ''}</div>
-    ${note ? `<div class="note">${esc(note)}</div>` : ''}`;
+  el.innerHTML = `<div class="zn">${esc(best.name[S.lang])}<button data-say="name" title="Listen"><i data-ic="speaker"></i></button></div>
+    ${ex ? `<div class="ex"><p class="ph">“${esc(ex.text)}”</p>
+      <div class="exrow"><button data-say="expr" title="Listen"><i data-ic="speaker"></i></button><button data-more title="Another expression of this place"><i data-ic="dice"></i></button><span class="exn" title="Everyday expressions of this place you have met">(${ex.n}/${PER})</span></div></div>` : ''}
+    <div class="counts">
+      <button class="cnt" data-open="words" aria-expanded="${zoneOpen === 'words'}"><i data-ic="pin"></i><span>Words</span><b>${have}/${words.length}</b>${bar(have, words.length)}</button>
+      <button class="cnt" data-open="missions" aria-expanded="${zoneOpen === 'missions'}"><i data-ic="flag"></i><span>Missions</span><b>${done}/${ms.length}</b>${bar(done, ms.length)}</button>
+    </div>
+    ${zoneOpen === 'words' ? `<div class="zlist words">${words.map(id => got[id] ? `<button class="zw ok" data-w="${id}">${esc(word(id))}</button>` : '<span class="zw">?</span>').join('')}</div>` : ''}
+    ${zoneOpen === 'missions' ? `<ul class="zlist missions">${ms.map(m => `<li class="${m.ok ? 'ok' : ''}"><i data-ic="${m.ok ? 'checkCircle' : 'chevR'}"></i><span>${esc(m.t)}${m.ok ? '' : `<small>${esc(m.how)}</small>`}</span>${m.board && !m.ok ? '<button class="linkish" data-board>Open</button>' : ''}</li>`).join('')}</ul>` : ''}`;
+  el.dataset.expr = ex?.text || '';
   el.classList.add('show');
   if (!force) speak(best.name[S.lang]);
 }
 $('#zone').addEventListener('change', e => { if (MI.isOn()) MI.onZoneChange(e); });
 $('#zone').addEventListener('click', e => {
   if (MI.isOn()) { MI.onZoneClick(e); return; }
-  const s = e.target.dataset.say;
-  if (s && curZone) speak(curZone[s][S.lang]);
+  const s = e.target.closest('[data-say]')?.dataset.say;
+  if (s === 'name' && curZone) speak(curZone.name[S.lang]);
+  if (s === 'expr') speak($('#zone').dataset.expr);
+  if (e.target.closest('[data-more]') && curZone) { zoneBanner(true, true); speak($('#zone').dataset.expr); }
+  const o = e.target.closest('[data-open]')?.dataset.open; if (o) { zoneOpen = zoneOpen === o ? '' : o; zoneBanner(true); }
+  const w = e.target.closest('[data-w]')?.dataset.w; if (w) speak(word(w));
   if (e.target.closest('[data-board]') && curZone) M.openBoard(curZone.id);
-  if (e.target.closest('[data-culture]') && curZone) C.open(null, curZone.id);
-  if (e.target.closest('[data-note]') && curZone) CH.notesPanel();
 });
 
 const mm = $('#minimap'), mctx = mm.getContext('2d');
@@ -468,7 +555,7 @@ function setRegion(r) {
   const v = r !== 'milan';
   ground.visible = water.visible = around.visible = roadMesh.visible = signs.group.visible = skyDome.visible = v;
   for (const o of objects) o.group.visible = v && !o.hidden;
-  CH.setVisible(v);
+  CH.setVisible(v); BAG.setVisible(v); PORT.setVisible(v); RESTO.setVisible(v);
   if (foundation) foundation.visible = v;
   camera.far = v ? 2000 : 6000; camera.updateProjectionMatrix();
   scene.fog.near = v ? 90 : 240; scene.fog.far = v ? 520 : 2200;
@@ -490,6 +577,7 @@ function loop(now) {
   for (const [m, ph] of anims) animate(m, t, ph);
   water.position.y = T.water + Math.sin(t * 0.8) * 0.04;
   if (MI.isOn()) MI.tick(t, camera);
+  else { BAG.tick(t); PORT.tick(t); RESTO.tick(P, camera); }
   if (frame++ % 10 === 0) { zoneBanner(false); drawMinimap(); A.tick(P); CH.tick(curZone); }
   drawArrow();
   renderer.render(scene, camera);
@@ -505,11 +593,30 @@ export const api = {
   fog(near, far) { scene.fog.near = near; scene.fog.far = far; },
   nearest(id) { let b = null, bd = 1e9; for (const r of objects) if (r.id === id && !r.hidden) { const d = Math.hypot(r.o.p[0] - P.x, r.o.p[2] - P.z); if (d < bd) { bd = d; b = r; } } return b; },
   setTarget, applyLens, setLang, cycleLang, learn, paused: false, currentZone: () => curZone,
+  blocked, roadDist: (x, z) => roadDist(x, z, T),
+  collider: (x, z, r) => colliders.push([x, z, r]),
+  register: (group, vid, pos) => register(group, vid, pos),
+  bag: tab => BAG.open(tab), order: () => RESTO.order(), refresh: () => zoneBanner(true),
+  portal(id) {
+    usePortal(id);
+    if (id === 'atlas' || id === 'explore' || id === 'culture') { if (id !== 'atlas') AT.close(); if (id !== 'explore') EX.close(); document.querySelector(`#tools [data-p="${id}"]`)?.click(); }
+    if (id === 'recipes') A.recipesPanel();
+    if (id === 'lost') A.startLost();
+    if (id === 'sketch') A.sketchModel();
+    zoneBanner(true);
+  },
 };
-A.init(api); M.init(api); C.init(api); AT.init(api); MI.init(api); EX.init(api); CTRL.init(); CH.init(api);
+A.init(api); M.init(api); C.init(api); AT.init(api); MI.init(api); EX.init(api); CTRL.init();
+await RESTO.init(api);            // before the chests and portals: they stand on its floor and around it
+await CH.init(api); BAG.init(api); PORT.init(api);
+BAG.addChest('restaurant', ...RESTO.chestSpot(), -Math.PI / 2);
 MENU.init({
-  go: p => { if (p !== 'atlas') AT.close(); if (p !== 'explore') EX.close(); document.querySelector(`#tools [data-p="${p}"]`)?.click(); },
-  travel: () => MI.trainButton('wi soft'),
+  go: p => {
+    if (p !== 'atlas') AT.close(); if (p !== 'explore') EX.close();
+    if (p === 'riddle' || p === 'listen') return A.startRiddle(p === 'listen');
+    if (p === 'bag') return BAG.open();
+    document.querySelector(`#tools [data-p="${p}"]`)?.click();
+  },
 });
 fillIcons(document.body);
 window.openWorld = api;   // handy in devtools and for automated checks

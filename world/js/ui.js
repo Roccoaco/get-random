@@ -43,6 +43,20 @@ const G = {
   plus: ['M12 5v14', 'M5 12h14'],
   chevR: ['M9.5 6l6 6-6 6'],
   keyboard: ['r 3 6 18 12 2.5', 'M7 10h.01', 'M10.3 10h.01', 'M13.7 10h.01', 'M17 10h.01', 'M7.5 14h9'],
+  grid4: ['r 4 4 7 7 1.8', 'r 13 4 7 7 1.8', 'r 4 13 7 7 1.8', 'r 13 13 7 7 1.8'],
+  write: ['M4 19.5h7', 'M4 15.5h4', 'M13 18l1-4L19.5 8.5a1.8 1.8 0 0 1 2.5 2.5L16.5 16.5z'],
+  backpack: ['M7 9.5a5 5 0 0 1 10 0v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z', 'M10 4.8V4a2 2 0 0 1 4 0v.8', 'M9.5 13.5h5', 'r 9.5 13.5 5 4 1'],
+  folder: ['M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z'],
+  folderPlus: ['M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z', 'M12 11v5', 'M9.5 13.5h5'],
+  download: ['M12 4v11', 'M7.5 10.5L12 15l4.5-4.5', 'M5 19.5h14'],
+  trash: ['M5 7h14', 'M9.5 7V5h5v2', 'M7 7l1 12.5h8L17 7'],
+  edit: ['M5 19l1-4.2L15.8 5a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L9.2 18z', 'M13.5 7.5l3 3'],
+  mic: ['r 9 3.5 6 11 3', 'M5.5 11.5a6.5 6.5 0 0 0 13 0', 'M12 18v2.5'],
+  chest: ['r 3.5 10 17 9.5 1.5', 'M3.5 10a5 5 0 0 1 5-5h7a5 5 0 0 1 5 5', 'M3.5 13h17', 'r 10.5 11.5 3 3.5 .8'],
+  note: ['M6 3.5h8.5L19 8v12.5H6z', 'M14 3.5V8h5', 'M9 12.5h6', 'M9 16h6'],
+  train: ['r 6 3.5 12 13 3', 'M6 11h12', 'M9 20.5l1.5-2.5', 'M15 20.5l-1.5-2.5', 'f M8.6 14a1 1 0 1 0 2 0a1 1 0 1 0-2 0z', 'f M13.4 14a1 1 0 1 0 2 0a1 1 0 1 0-2 0z'],
+  telescope: ['M4 13.5l11-5.5 2 4-11 5.5z', 'M15 8l3-1.5 2 4-3 1.5', 'M10 15.5l-2 5', 'M11.5 15l2.5 5.5'],
+  plate: ['c 12 12 8.5', 'c 12 12 4.5'],
   palette: ['M12 3.5a8.5 8.5 0 0 0 0 17c1.1 0 1.6-.8 1.6-1.6 0-1.2-1-1.6-1-2.6 0-.9.7-1.6 1.6-1.6h2.1a4.2 4.2 0 0 0 4.2-4.2c0-3.9-3.8-7-8.5-7z', 'f M7.3 11.2a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0z', 'f M10.4 7.5a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0z', 'f M14.5 8.6a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0z'],
 };
 // readable names: used for icon-only buttons that have no title
@@ -50,7 +64,9 @@ const NAME = { speaker: 'Listen', slow: 'Slowly', pencil: 'Sketch', close: 'Clos
   passport: 'Passport', puzzle: 'Riddle', headphones: 'Listen', cloud: 'Fog', pot: 'Recipe', sparkle: 'Well done', pin: 'Find it', culture: 'Culture',
   board: 'Workbook', check: 'Check', checkCircle: 'Correct', help: 'Not quite', bulb: 'Model answer', chat: 'Say it', play: 'Play', dice: 'Random',
   globe: 'Atlas', cards: 'Cards', book: 'Story', bingo: 'Bingo', copy: 'Copy', locate: 'Find me', menu: 'Menu', mountain: 'Elevation', external: 'Open',
-  flag: 'Flag', lens: 'Lens', plus: 'Add', palette: 'Colour', chevR: 'Open', keyboard: 'Controls' };
+  flag: 'Flag', lens: 'Lens', plus: 'Add', palette: 'Colour', chevR: 'Open', keyboard: 'Controls',
+  grid4: 'Choose the right word', write: 'Write it', backpack: 'Backpack', folder: 'Folder', folderPlus: 'New folder', download: 'Download',
+  trash: 'Delete', edit: 'Rename', mic: 'Say it aloud', chest: 'Chest', note: 'Note', train: 'Train', telescope: 'Explore', plate: 'Order' };
 
 function body(spec) {
   return spec.map(p => {

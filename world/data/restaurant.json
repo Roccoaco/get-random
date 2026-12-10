@@ -1,0 +1,70 @@
+{
+  "about": "The trattoria: its menu and the ordering conversation with the waiter (js/restaurant.js). Every line in en, it, fr, de. 'ord' is how you order the dish (German in the accusative). In 'choice' steps the first option is the right one.",
+  "name": {"en": "Trattoria Sara", "it": "Trattoria da Sara", "fr": "Trattoria Sara", "de": "Trattoria Sara"},
+  "menuTitle": {"en": "Menu", "it": "Menù", "fr": "La carte", "de": "Speisekarte"},
+  "currency": "€",
+  "menu": [
+    {"cat": "drinks", "title": {"en": "Drinks", "it": "Bevande", "fr": "Boissons", "de": "Getränke"}, "items": [
+      {"id": "still", "p": 2, "name": {"en": "Still water", "it": "Acqua naturale", "fr": "Eau plate", "de": "Stilles Wasser"}, "ord": {"en": "a still water", "it": "un'acqua naturale", "fr": "une eau plate", "de": "ein stilles Wasser"}},
+      {"id": "sparkling", "p": 2, "name": {"en": "Sparkling water", "it": "Acqua frizzante", "fr": "Eau gazeuse", "de": "Mineralwasser"}, "ord": {"en": "a sparkling water", "it": "un'acqua frizzante", "fr": "une eau gazeuse", "de": "ein Mineralwasser"}},
+      {"id": "orange", "p": 3, "name": {"en": "Orange juice", "it": "Succo d'arancia", "fr": "Jus d'orange", "de": "Orangensaft"}, "ord": {"en": "an orange juice", "it": "un succo d'arancia", "fr": "un jus d'orange", "de": "einen Orangensaft"}},
+      {"id": "lemonade", "p": 3, "name": {"en": "Lemonade", "it": "Limonata", "fr": "Limonade", "de": "Limonade"}, "ord": {"en": "a lemonade", "it": "una limonata", "fr": "une limonade", "de": "eine Limonade"}}
+    ]},
+    {"cat": "starters", "title": {"en": "Starters", "it": "Antipasti", "fr": "Entrées", "de": "Vorspeisen"}, "items": [
+      {"id": "bruschetta", "p": 5, "name": {"en": "Tomato bruschetta", "it": "Bruschetta al pomodoro", "fr": "Bruschetta à la tomate", "de": "Bruschetta mit Tomaten"}, "ord": {"en": "the bruschetta", "it": "la bruschetta", "fr": "la bruschetta", "de": "die Bruschetta"}},
+      {"id": "caprese", "p": 7, "name": {"en": "Tomato and mozzarella salad", "it": "Insalata caprese", "fr": "Salade caprese", "de": "Caprese-Salat"}, "ord": {"en": "the tomato and mozzarella salad", "it": "l'insalata caprese", "fr": "la salade caprese", "de": "den Caprese-Salat"}},
+      {"id": "minestrone", "p": 6, "name": {"en": "Vegetable soup", "it": "Minestrone", "fr": "Soupe de légumes", "de": "Gemüsesuppe"}, "ord": {"en": "the vegetable soup", "it": "il minestrone", "fr": "la soupe de légumes", "de": "die Gemüsesuppe"}}
+    ]},
+    {"cat": "mains", "title": {"en": "Main courses", "it": "Piatti principali", "fr": "Plats", "de": "Hauptgerichte"}, "items": [
+      {"id": "spaghetti", "p": 9, "name": {"en": "Spaghetti with tomato sauce", "it": "Spaghetti al pomodoro", "fr": "Spaghettis à la tomate", "de": "Spaghetti mit Tomatensoße"}, "ord": {"en": "the spaghetti with tomato sauce", "it": "gli spaghetti al pomodoro", "fr": "les spaghettis à la tomate", "de": "die Spaghetti mit Tomatensoße"}},
+      {"id": "lasagne", "p": 11, "name": {"en": "Lasagne", "it": "Lasagne alla bolognese", "fr": "Lasagnes à la bolognaise", "de": "Lasagne Bolognese"}, "ord": {"en": "the lasagne", "it": "le lasagne", "fr": "les lasagnes", "de": "die Lasagne"}},
+      {"id": "risotto", "p": 12, "name": {"en": "Mushroom risotto", "it": "Risotto ai funghi", "fr": "Risotto aux champignons", "de": "Pilzrisotto"}, "ord": {"en": "the mushroom risotto", "it": "il risotto ai funghi", "fr": "le risotto aux champignons", "de": "das Pilzrisotto"}},
+      {"id": "pizza", "p": 8, "name": {"en": "Pizza margherita", "it": "Pizza margherita", "fr": "Pizza margherita", "de": "Pizza Margherita"}, "ord": {"en": "a pizza margherita", "it": "una pizza margherita", "fr": "une pizza margherita", "de": "eine Pizza Margherita"}},
+      {"id": "chicken", "p": 13, "name": {"en": "Roast chicken with potatoes", "it": "Pollo arrosto con patate", "fr": "Poulet rôti et pommes de terre", "de": "Brathähnchen mit Kartoffeln"}, "ord": {"en": "the roast chicken", "it": "il pollo arrosto", "fr": "le poulet rôti", "de": "das Brathähnchen"}},
+      {"id": "fish", "p": 15, "name": {"en": "Grilled fish", "it": "Pesce alla griglia", "fr": "Poisson grillé", "de": "Gegrillter Fisch"}, "ord": {"en": "the grilled fish", "it": "il pesce alla griglia", "fr": "le poisson grillé", "de": "den gegrillten Fisch"}}
+    ]},
+    {"cat": "desserts", "title": {"en": "Desserts", "it": "Dolci", "fr": "Desserts", "de": "Nachspeisen"}, "items": [
+      {"id": "tiramisu", "p": 5, "name": {"en": "Tiramisù", "it": "Tiramisù", "fr": "Tiramisu", "de": "Tiramisu"}, "ord": {"en": "a tiramisù", "it": "un tiramisù", "fr": "un tiramisu", "de": "ein Tiramisu"}},
+      {"id": "gelato", "p": 4, "name": {"en": "Ice cream", "it": "Gelato", "fr": "Glace", "de": "Eis"}, "ord": {"en": "an ice cream", "it": "un gelato", "fr": "une glace", "de": "ein Eis"}},
+      {"id": "fruit", "p": 4, "name": {"en": "Fruit salad", "it": "Macedonia", "fr": "Salade de fruits", "de": "Obstsalat"}, "ord": {"en": "a fruit salad", "it": "una macedonia", "fr": "une salade de fruits", "de": "einen Obstsalat"}}
+    ]}
+  ],
+  "frames": {
+    "one": {"en": "I'd like {a}, please.", "it": "Vorrei {a}, per favore.", "fr": "Je voudrais {a}, s'il vous plaît.", "de": "Ich hätte gern {a}, bitte."},
+    "two": {"en": "For me, {a} and {b}, please.", "it": "Per me {a} e {b}, per favore.", "fr": "Pour moi, {a} et {b}, s'il vous plaît.", "de": "Für mich {a} und {b}, bitte."},
+    "none": {"en": "No, thank you.", "it": "No, grazie.", "fr": "Non, merci.", "de": "Nein, danke."},
+    "total": {"en": "That's {n} euros.", "it": "Sono {n} euro.", "fr": "Ça fait {n} euros.", "de": "Das macht {n} Euro."},
+    "ok": {"en": "Very good.", "it": "Benissimo.", "fr": "Très bien.", "de": "Sehr gut."}
+  },
+  "script": [
+    {"type": "choice", "npc": {"en": "Good evening! Welcome. How many people?", "it": "Buonasera! Benvenuti. Quanti siete?", "fr": "Bonsoir ! Bienvenue. Vous êtes combien ?", "de": "Guten Abend! Willkommen. Wie viele Personen?"},
+      "options": [
+        {"en": "Just me. A table for one, please.", "it": "Solo io. Un tavolo per uno, per favore.", "fr": "Juste moi. Une table pour une personne, s'il vous plaît.", "de": "Nur ich. Einen Tisch für eine Person, bitte."},
+        {"en": "I'm fine, thank you.", "it": "Sto bene, grazie.", "fr": "Ça va bien, merci.", "de": "Mir geht's gut, danke."},
+        {"en": "The bill, please.", "it": "Il conto, per favore.", "fr": "L'addition, s'il vous plaît.", "de": "Die Rechnung, bitte."}]},
+    {"type": "order", "cats": ["drinks"], "need": 1, "npc": {"en": "Please, have a seat. Here's the menu. What would you like to drink?", "it": "Prego, si accomodi. Ecco il menù. Che cosa le porto da bere?", "fr": "Installez-vous, je vous en prie. Voici la carte. Qu'est-ce que je vous sers à boire ?", "de": "Bitte, setzen Sie sich. Hier ist die Speisekarte. Was möchten Sie trinken?"}},
+    {"type": "order", "cats": ["starters", "mains"], "need": 1, "npc": {"en": "And to eat? A starter and a main course?", "it": "E da mangiare? Un antipasto e un piatto principale?", "fr": "Et à manger ? Une entrée et un plat ?", "de": "Und zum Essen? Eine Vorspeise und ein Hauptgericht?"}},
+    {"type": "choice", "serve": true, "npc": {"en": "Here you are. Enjoy your meal!", "it": "Ecco a lei. Buon appetito!", "fr": "Voilà pour vous. Bon appétit !", "de": "Bitte schön. Guten Appetit!"},
+      "options": [
+        {"en": "Thank you! It looks delicious.", "it": "Grazie! Sembra buonissimo.", "fr": "Merci ! Ça a l'air délicieux.", "de": "Danke! Das sieht lecker aus."},
+        {"en": "Good night!", "it": "Buonanotte!", "fr": "Bonne nuit !", "de": "Gute Nacht!"},
+        {"en": "A table for two, please.", "it": "Un tavolo per due, per favore.", "fr": "Une table pour deux, s'il vous plaît.", "de": "Einen Tisch für zwei, bitte."}]},
+    {"type": "order", "cats": ["desserts"], "need": 0, "npc": {"en": "Is everything all right? Would you like a dessert?", "it": "Tutto bene? Desidera un dolce?", "fr": "Tout va bien ? Vous voulez un dessert ?", "de": "Ist alles in Ordnung? Möchten Sie eine Nachspeise?"}},
+    {"type": "choice", "npc": {"en": "Anything else?", "it": "Altro?", "fr": "Autre chose ?", "de": "Sonst noch etwas?"},
+      "options": [
+        {"en": "No, thanks. The bill, please.", "it": "No, grazie. Il conto, per favore.", "fr": "Non, merci. L'addition, s'il vous plaît.", "de": "Nein, danke. Die Rechnung, bitte."},
+        {"en": "Yes, a table for one.", "it": "Sì, un tavolo per uno.", "fr": "Oui, une table pour une personne.", "de": "Ja, einen Tisch für eine Person."},
+        {"en": "Good morning!", "it": "Buongiorno!", "fr": "Bonjour !", "de": "Guten Morgen!"}]},
+    {"type": "total"},
+    {"type": "choice", "npc": null,
+      "options": [
+        {"en": "Here you are. Thank you, goodbye!", "it": "Ecco a lei. Grazie e arrivederci!", "fr": "Voilà. Merci et au revoir !", "de": "Bitte schön. Danke und auf Wiedersehen!"},
+        {"en": "Please, have a seat.", "it": "Prego, si accomodi.", "fr": "Installez-vous.", "de": "Bitte, setzen Sie sich."},
+        {"en": "How many people?", "it": "Quanti siete?", "fr": "Vous êtes combien ?", "de": "Wie viele Personen?"}]}
+  ],
+  "bye": {"en": "Thank you, goodbye! See you soon!", "it": "Grazie a lei, arrivederci! A presto!", "fr": "Merci à vous, au revoir ! À bientôt !", "de": "Danke Ihnen, auf Wiedersehen! Bis bald!"},
+  "ui": {
+    "you": {"en": "You", "it": "Tu", "fr": "Toi", "de": "Du"},
+    "how": {"en": "How much is it? Listen to the waiter.", "it": "Quanto costa? Ascolta il cameriere.", "fr": "Ça fait combien ? Écoute le serveur.", "de": "Wie viel kostet es? Hör dem Kellner zu."}
+  }
+}

@@ -1,6 +1,6 @@
 // Learning layer: passport (personalisation), Lens filters, riddles, listening hunt,
 // recipe quests, the "Lost!" navigation challenge, sketching, notebook and curriculum map.
-import { S, W, save, reset, word, noun, zoneOf, langMeta, langColor, others, TRIAD, RAIL, inLens, levelOk, speak, toast, esc, fmt } from './state.js';
+import { S, W, save, reset, word, noun, zoneOf, langMeta, langColor, others, TRIAD, RAIL, CEFR, inLens, levelOk, speak, toast, esc, fmt, voiceList } from './state.js';
 
 let api;
 const $ = s => document.querySelector(s);
@@ -13,7 +13,7 @@ export function init(a) {
   api = a;
   $('#tools').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    ({ lens, play: activities, book: notebook, map: curriculum, me: passport })[b.dataset.p]?.();
+    ({ lens, play: activities, book: () => api.bag(), map: curriculum, me: passport, riddle: () => riddle(false), listen: () => riddle(true) })[b.dataset.p]?.();
   });
   $('#quest').addEventListener('click', e => {
     const a = e.target.closest('button')?.dataset.q;
@@ -24,7 +24,8 @@ export function init(a) {
   });
 }
 
-export function closePanels() { panel.hidden = true; panel.innerHTML = ''; }
+export function closePanels() { panel.hidden = true; panel.innerHTML = ''; panel.className = ''; }
+export const openPanel = (...a) => open(...a);
 function open(title, html, wide) {
   panel.hidden = false;
   panel.className = wide ? 'wide' : '';
@@ -33,43 +34,70 @@ function open(title, html, wide) {
   return panel.querySelector('.body');
 }
 
-// ------------------------------------------------------------------ passport (onboarding + profile)
+// ------------------------------------------------------------------ Student Passport (onboarding + profile)
+const SPOKEN = [['it', 'Italiano'], ['en', 'English'], ['fr', 'Français'], ['de', 'Deutsch'], ['es', 'Español'], ['pt', 'Português'], ['ro', 'Română'],
+  ['sq', 'Shqip'], ['uk', 'Українська'], ['ar', 'العربية'], ['zh', '中文'], ['hi', 'हिन्दी'], ['bn', 'বাংলা'], ['tl', 'Tagalog']];
+const AGES = [['primaria', 'Primary school', '6–10'], ['secondaria1', 'Middle school', '11–13'], ['secondaria2', 'High school', '14–18']];
+const LEVELS = { A1: 'Beginner', A2: 'Elementary', B1: 'Intermediate', B2: 'Upper intermediate', C1: 'Advanced', C2: 'Proficient' };
 export function passport() {
   const w = W.world;
-  const tracks = w.workbook.tracks;
-  const b = open('Your learning passport', `
-    <p class="lead">Choose what you hear and read in the world. You can switch at any time with the <b>IT · EN · FR · DE</b> rail at the top or the <kbd>L</kbd> key.</p>
-    <h3>I am learning</h3>
-    <div class="big3 five">${RAIL.map(l => `<label class="pick" style="--c:${langColor(l)}"><input type="radio" name="lang" value="${l}" ${S.lang === l ? 'checked' : ''}>
-      <b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><small>${W.books[l] ? 'Workbook: ' + esc(W.books[l].title) : l === 'en' ? 'Bridge: objects in English, workbooks in IT and FR side by side' : 'Objects, phrases, cultural challenges and audio'}</small></label>`).join('')}</div>
-    <details><summary>More languages (objects and phrases only)</summary><div class="row">${w.order.filter(l => !RAIL.includes(l)).map(l => `<label><input type="radio" name="lang" value="${l}" ${S.lang === l ? 'checked' : ''}> ${esc(langMeta(l).name)}</label>`).join('')}</div></details>
-    <h3>My school track (sets the workbook page and level)</h3>
-    <div class="row">${Object.entries(tracks).map(([k, t]) => `<label class="pill"><input type="radio" name="track" value="${k}" ${S.track === k ? 'checked' : ''}> ${esc(t.label)} <small>${t.range}</small></label>`).join('')}</div>
-    <h3>Help me in</h3>
-    <div class="row">${w.order.map(l => `<label class="pill"><input type="radio" name="gloss" value="${l}" ${S.gloss === l ? 'checked' : ''}> ${esc(langMeta(l).name)}</label>`).join('')}</div>
-    <label class="pill"><input type="checkbox" name="triad" ${S.triad ? 'checked' : ''}> Show every label in all three languages (IT · EN · FR)</label>
-    <h3>Pronunciation</h3>
-    <div class="row"><label>Speed <input type="range" name="rate" min="0.6" max="1.2" step="0.05" value="${S.rate}"></label>
-      <label>Labels stay for <input type="number" name="labelSecs" min="2" max="30" value="${S.labelSecs}" style="width:4em"> s</label>
-      <button type="button" data-test><i data-ic="speaker"></i> Test voice</button></div>
-    <div class="foot"><button class="primary" data-go>${S.onboarded ? 'Save' : 'Start exploring'}</button>
-      ${S.onboarded ? '<button class="ghost" data-reset>Reset all progress</button>' : ''}</div>`);
-  b.querySelector('[data-test]').onclick = () => { const l = b.querySelector('[name=lang]:checked').value; speak(W.world.zones[0].phrase[l], l); };
+  const stamps = w.zones.filter(z => Object.keys(S.collected[S.lang] || {}).some(id => w.words[id]?.zone === z.id) || S.bag.chests[z.id]);
+  const vopts = l => {
+    const vs = voiceList(l);
+    return vs.length ? `<label class="vpick">${l.toUpperCase()} voice <select name="voice-${l}"><option value="">Automatic (best on this device)</option>${vs.map(v => `<option value="${esc(v.name)}" ${S.voice[l] === v.name ? 'selected' : ''}>${esc(v.name)} · ${esc(v.lang)}${v.local ? '' : ' · online'}</option>`).join('')}</select></label>`
+      : `<span class="muted small">${l.toUpperCase()}: no voice installed on this device</span>`;
+  };
+  const b = open('<i data-ic="passport"></i> Student Passport', `
+    <div class="pp">
+      <header class="pphead" style="--c:${langColor(S.lang)}">
+        <div class="ppid"><small>Open World · Get Random</small><input name="name" maxlength="28" placeholder="Your name (optional)" value="${esc(S.name || '')}" aria-label="Your name"></div>
+        <div class="ppstamps" aria-label="Places stamped">${stamps.length ? stamps.map(z => `<span class="stamp" title="${esc(z.name[S.lang])}">${esc(z.name[S.lang].replace(/^(the|il|lo|la|le|i|gli|les|der|die|das) |^l'/i, ''))}</span>`).join('') : '<span class="muted small">Stamps appear here for every place where you find words.</span>'}</div>
+      </header>
+      <h3>I am learning</h3>
+      <div class="big3 five">${RAIL.map(l => `<label class="pick" style="--c:${langColor(l)}"><input type="radio" name="lang" value="${l}" ${S.lang === l ? 'checked' : ''}>
+        <b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><small>${W.books[l] ? 'Workbook: ' + esc(W.books[l].title) : 'Objects, places, phrases and audio'}</small></label>`).join('')}</div>
+      <h3>Languages I speak <small>Tick all you know.</small></h3>
+      <div class="row">${SPOKEN.map(([k, n]) => `<label class="pill"><input type="checkbox" name="spoken" value="${k}" ${S.spoken.includes(k) ? 'checked' : ''}> ${esc(n)}</label>`).join('')}
+        <label class="pill">Other <input name="spokenOther" maxlength="40" value="${esc(S.spokenOther || '')}" style="width:9em" aria-label="Other languages"></label></div>
+      <h3>My level in ${esc(langMeta(S.lang).name)} <small>The world's places and words are written for A1 and A2: at B1 and above you get all of them, with fewer hints.</small></h3>
+      <div class="row lv">${CEFR.map(l => `<label class="pill lvl"><input type="radio" name="level" value="${l}" ${S.level === l ? 'checked' : ''}> <b>${l}</b> <small>${LEVELS[l]}</small></label>`).join('')}</div>
+      <h3>My school</h3>
+      <div class="row">${AGES.map(([k, n, age]) => `<label class="pill"><input type="radio" name="track" value="${k}" ${S.track === k ? 'checked' : ''}> ${n} <small>${age}</small></label>`).join('')}</div>
+      <h3>Themes I like <small>None ticked means all of them. Other things turn grey in the world.</small></h3>
+      <div class="row">${Object.entries(w.themes).map(([k, n]) => `<label class="pill"><input type="checkbox" name="themes" value="${k}" ${S.themes.includes(k) ? 'checked' : ''}> ${esc(n)}</label>`).join('')}</div>
+      <details class="more"><summary>Voices and help</summary>
+        <div class="row">${RAIL.map(vopts).join('')}</div>
+        <div class="row"><label>Speed <input type="range" name="rate" min="0.6" max="1.2" step="0.05" value="${S.rate}"></label>
+          <label>Help me in <select name="gloss">${w.order.map(l => `<option value="${l}" ${S.gloss === l ? 'selected' : ''}>${esc(langMeta(l).name)}</option>`).join('')}</select></label>
+          <button type="button" data-test><i data-ic="speaker"></i> Test the voice</button></div>
+      </details>
+      <div class="foot"><button class="primary" data-go>${S.onboarded ? 'Save my passport' : 'Start exploring'}</button>
+        ${S.onboarded ? '<button class="ghost" data-reset>Reset all progress</button>' : ''}</div>
+    </div>`, true);
+  b.addEventListener('keydown', e => e.stopPropagation());
+  b.querySelector('[data-test]').onclick = () => {
+    const l = b.querySelector('[name=lang]:checked').value, v = b.querySelector(`[name=voice-${l}]`)?.value;
+    const keep = S.voice[l]; S.voice[l] = v || undefined; S.rate = +b.querySelector('[name=rate]').value;
+    speak(W.world.zones[0].phrase[l], l); S.voice[l] = keep;
+  };
   b.querySelector('[data-reset]')?.addEventListener('click', e => {   // two-step confirm (dialogs are blocked in embedded viewers)
     const btn = e.currentTarget;
     if (btn.dataset.armed) return reset();
-    btn.dataset.armed = '1'; btn.textContent = 'Click again to delete all words, missions and sketches';
+    btn.dataset.armed = '1'; btn.textContent = 'Click again to delete all words, notes, missions and sketches';
     setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'Reset all progress'; }, 4000);
   });
   b.querySelector('[data-go]').onclick = () => {
-    const v = n => b.querySelector(`[name=${n}]:checked`)?.value;
-    S.track = v('track'); S.level = tracks[S.track].cefr; S.gloss = v('gloss');
-    S.triad = b.querySelector('[name=triad]').checked;
-    S.rate = +b.querySelector('[name=rate]').value; S.labelSecs = +b.querySelector('[name=labelSecs]').value || 6;
+    const v = n => b.querySelector(`[name=${n}]:checked`)?.value, all = n => [...b.querySelectorAll(`[name=${n}]:checked`)].map(i => i.value);
+    S.name = b.querySelector('[name=name]').value.trim(); if (S.name) S.noteBy ||= S.name;
+    S.spoken = all('spoken'); S.spokenOther = b.querySelector('[name=spokenOther]').value.trim();
+    S.level = v('level') || S.level; S.track = v('track') || S.track; S.themes = all('themes');
+    S.gloss = b.querySelector('[name=gloss]').value; S.rate = +b.querySelector('[name=rate]').value;
+    for (const l of RAIL) { const s = b.querySelector(`[name=voice-${l}]`); if (s) S.voice[l] = s.value || undefined; }
+    const first = !S.onboarded;
     S.onboarded = true; save();
     const l = v('lang'); if (l !== S.lang) api.setLang(l);
-    api.applyLens(); closePanels();
-    toast('Walk with WASD or the arrow keys, drag to look, and click anything to hear its name.', 4200);
+    api.applyLens(); closePanels(); api.refresh?.();
+    toast(first ? 'Walk with WASD or the arrow keys, drag to look, and click anything to hear its name.' : 'Passport saved.', first ? 4200 : 2000);
   };
 }
 
@@ -79,7 +107,7 @@ function lens() {
   const chk = (name, val, on, label) => `<label class="pill"><input type="checkbox" name="${name}" value="${val}" ${on ? 'checked' : ''}> ${esc(label)}</label>`;
   const b = open('Lens: what the world teaches you', `
     <p class="lead">Objects outside your lens turn grey and are left out of riddles and challenges.</p>
-    <h3>Level</h3><div class="row">${w.levels.map(l => `<label class="pill"><input type="radio" name="level" value="${l}" ${S.level === l ? 'checked' : ''}> up to ${l}</label>`).join('')}</div>
+    <h3>Level <small>Set in your Student Passport: ${S.level}</small></h3>
     <h3>Areas</h3><div class="row">${[['nature', 'Natural landscapes'], ['urban', 'Urban: hill, river, city, transport'], ['culture', 'Culture & food']].map(([k, l]) => chk('groups', k, S.groups.includes(k), l)).join('')}</div>
     <h3>Themes <small>(none ticked = all)</small></h3><div class="row">${Object.entries(w.themes).map(([k, l]) => chk('themes', k, S.themes.includes(k), l)).join('')}</div>
     <h3>Grammar focus <small>(zones that practise it)</small></h3><div class="row">${Object.entries(w.grammar).map(([k, g]) => chk('grammar', k, S.grammar.includes(k), `${g.label} · ${g.cefr}`)).join('')}</div>
@@ -87,7 +115,7 @@ function lens() {
     <div class="foot"><button class="primary" data-go>Apply</button><button class="ghost" data-clear>Clear filters</button></div>`);
   const all = n => [...b.querySelectorAll(`[name=${n}]:checked`)].map(i => i.value);
   b.querySelector('[data-go]').onclick = () => {
-    S.level = b.querySelector('[name=level]:checked').value; S.groups = all('groups'); S.themes = all('themes');
+    S.groups = all('groups'); S.themes = all('themes');
     S.grammar = all('grammar'); S.culture = !!all('culture').length; save(); api.applyLens(); closePanels();
     const n = api.objects.filter(r => inLens(r.id)).length;
     toast(`${n} of ${api.objects.length} objects are in your lens.`);
@@ -96,10 +124,12 @@ function lens() {
 }
 
 // ------------------------------------------------------------------ activities
-function activities() {
+function activities(only) {
   const w = W.world;
   const recipes = w.recipes.filter(r => levelOk(r.cefr) || true);
-  const b = open('Activities', `
+  const b = open(only === 'recipes' ? '<i data-ic="pot"></i> Recipe book' : 'Activities', only === 'recipes'
+    ? `<p class="lead">Pick a recipe: collect its ingredients at the market and the supermarket, then cook.</p><div class="cards">${recipes.map(r => `<button class="card" data-a="recipe" data-r="${r.id}"><b><i data-ic="pot"></i> ${esc(r.title[S.lang])}</b><span>${r.ingredients.length} ingredients to find.</span></button>`).join('')}</div>`
+    : `
     <div class="cards">
       <button class="card" data-a="riddle"><b><i data-ic="puzzle"></i> Riddle</b><span>Read a clue in ${esc(langMeta(S.lang).name)} and find the object.</span></button>
       <button class="card" data-a="listen"><b><i data-ic="headphones"></i> Listening hunt</b><span>Only sound: hear a word, then find it.</span></button>
@@ -305,3 +335,9 @@ function curriculum() {
     if (t) import('./missions.js').then(M => M.openTheme(+t));
   });
 }
+
+export const startRiddle = listen => riddle(listen);
+export const startLost = () => lost();
+export const startRecipe = id => recipe(id);
+export const recipesPanel = () => activities('recipes');
+export const sketchModel = () => { const pool = candidates(); sketch(pool[Math.floor(Math.random() * pool.length)], null); };

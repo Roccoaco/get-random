@@ -51,7 +51,7 @@
    ]
   },
   {
-   "id": "waiter", "zone": "restaurant", "at": [-4, 6], "tint": "#3e7350", "name": "Sara",
+   "id": "waiter", "zone": "restaurant", "at": [-5.6, 2], "tint": "#3e7350", "name": "Sara",
    "role": { "it": "la cameriera", "en": "the waiter", "fr": "la serveuse", "de": "die Kellnerin" },
    "turns": [
     { "npc": { "it": "Buonasera! Per quante persone?", "en": "Good evening! For how many people?", "fr": "Bonsoir ! Pour combien de personnes ?", "de": "Guten Abend! Für wie viele Personen?" },

@@ -122,6 +122,7 @@ export function signs(T, zones, groundAt) {
       const nx = z.center[0] - best.px, nz = z.center[1] - best.pz, n = Math.hypot(nx, nz);
       x = best.px + nx / n * (T.roadW + 2.2); zz = best.pz + nz / n * (T.roadW + 2.2);
       yaw = Math.atan2(best.px - x, best.pz - zz);
+      if (z.signShift) { x += best.ux * z.signShift; zz += best.uz * z.signShift; }   // keep doorways clear
     } else {
       const a = Math.atan2(-z.center[1], -z.center[0]);
       x = z.center[0] + Math.cos(a) * z.radius * 0.85; zz = z.center[1] + Math.sin(a) * z.radius * 0.85;

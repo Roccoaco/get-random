@@ -14,12 +14,12 @@
 // Adding a challenge means adding a template; adding an origin means adding an adapter that emits
 // encounters. Neither touches the other, and the Director never knows what a template asks.
 import * as THREE from '../vendor/three.bundle.js';
-import { S, W, save, word, noun, langMeta, langColor, others, speak, toast, esc, announce, inLens } from './state.js';
+import { S, W, save, word, noun, langMeta, langColor, others, speak, toast, esc, announce, inLens, lvl } from './state.js';
 import { buildKit } from './kits.js';
 
 let api, E = null;                      // E: data/encounters.json
 const $ = s => document.querySelector(s);
-const LV = () => S.level || 'A1';
+const LV = () => lvl();
 const st = () => (S.chal ||= { done: {}, log: [], notes: [] });
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -237,6 +237,7 @@ function resolve() {
     p.querySelector('[data-back]').onclick = () => { p.hidden = true; p.innerHTML = ''; };
   }
   toast(`${c.title}: ${right}/${n} · +${pts} points`);
+  api.refresh?.();
   announce(`${right} / ${n}`);
 }
 
@@ -248,7 +249,7 @@ function placeNPCs() {
     const x = z.center[0] + n.at[0], zz = z.center[1] + n.at[1];
     const g = buildKit(W.kits, 'person', n.tint);
     g.position.set(x, api.groundAt(x, zz), zz);
-    g.rotation.y = Math.atan2(z.center[0] - x, z.center[1] - zz);
+    g.rotation.y = n.id === 'waiter' ? Math.PI / 2 : Math.atan2(z.center[0] - x, z.center[1] - zz);
     g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.userData.npc = n.id; } });
     // a speech mark over the head: there is someone to talk to
     const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -262,8 +263,13 @@ function placeNPCs() {
   }
 }
 export const pickList = () => actors.flatMap(a => { const l = []; a.g.traverse(m => (m.isMesh || m.isSprite) && l.push(m)); return l; });
-export function talk(npcId) { const a = actors.find(x => x.n.id === npcId); if (a) { origin.npc(a.n); } }
+export function talk(npcId) {
+  if (npcId === 'waiter' && api.order) { api.order(); return; }       // Sara takes your order inside the trattoria (restaurant.js)
+  const a = actors.find(x => x.n.id === npcId); if (a) { origin.npc(a.n); }
+}
 export function setVisible(v) { actors.forEach(a => (a.g.visible = v)); }
+/** The character who lives in a place, if any (the place card lists talking to them as a mission). */
+export const npcIn = zid => E?.npcs.find(n => n.zone === zid) || null;
 
 // ============================================================================ origin: other players (notes)
 // Asynchronous and private: a note is a short code (or link) one learner makes at a place and another
