@@ -2,13 +2,13 @@
    Loads after host.js, explore.js, survey.js and pf-blender.js, and before after.js. ▶ on a city pin opens a walkable site
    built from that city's models (sites/<city>.bin, packed by tools/sites.py from pf-blender.zip): the named landmarks
    stand round a central plaza, each turned to face it, the street's own houses and blocks close the ring, its vehicles
-   wait on the ring road and street furniture dots the plaza. A planet opens its canvas centrepiece in its own palette.
+   wait on the ring road and street furniture dots the plaza, and people and pigeons go about it. A planet opens its canvas centrepiece in its own palette.
    The sun is the real sun over the city now, the survey tools measure the real geometry, and the walls are the models'
    own colliders. The layout is a gathering of the city's sights, not its street plan: only Milan has a real-map zone,
    which ▶ opens in the Open World itself when Explore runs inside it.
    If a pack can't be loaded the kit's stand-in site opens instead. */
 'use strict';
-var SITE = {packs: {}, on: false, labels: [], post: null};
+var SITE = {packs: {}, on: false, labels: [], post: null, life: []};
 
 /* ---------- the packs ---------- */
 function siteFetch(file) {
@@ -144,6 +144,7 @@ async function siteStart(i, file) {
   sun.position.copy(sunDir).multiplyScalar(220); sun.target.position.set(0, 0, 0);
   walker = new PFM.Walker(world, camera); walker.place(0, 0, planet ? 30 : 16, 0);
   if (!controls) controls = new PFM.Controls(renderer.domElement, walker, {layout: 'wasd'}); else controls.w = walker;
+  SITE.life = planet ? [] : [new PFM.Crowd(scene, world, {n: 18, walkers: [walker], range: 45}), new PFM.Flock(scene, world, {flocks: 2, size: 10, walkers: [walker]})];   // people about, pigeons to scatter
   siteLabels(marks);
   $('menu').hidden = true; $('gl').hidden = false; $('hud').hidden = false; $('end').hidden = true;
   $('hudName').textContent = S.name;
@@ -182,7 +183,7 @@ function siteParent() { try { return window.parent !== window && window.parent.o
   frame = function (t) {
     requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1000); last = t;
     if (state === 'menu' || !walker) return;
-    if (state === 'play') walker.update(dt, controls.intent(dt));
+    if (state === 'play') { walker.update(dt, controls.intent(dt)); if (SITE.on) for (const o of SITE.life || []) o.update(dt, t / 1000) }
     L.sun.position.copy(walker.pos).addScaledVector(L.sunDir, 220); L.sun.target.position.copy(walker.pos); L.sun.target.updateMatrixWorld();
     if (SITE.on && SITE.post) SITE.post.render(scene, camera); else renderer.render(scene, camera);
     if (SITE.on) { const w = innerWidth, h = innerHeight;
