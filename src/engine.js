@@ -148,6 +148,7 @@ function save(){try{localStorage.setItem(LSKEY,JSON.stringify(S))}catch(e){}}
 let db=null,me=null,sample=null;
 const REPO='Roccoaco/get-random';
 const HOSTED=!window.claude; /* true outside claude.ai, e.g. on GitHub Pages */
+const IN_WORLD=!HOSTED&&/\/getrandom\//.test(location.pathname); /* a page inside the Open World artifact, which has no Commons database */
 /* ---- bring-your-own-key Claude (hosted mode) ---- */
 const CKEY='getrandom.claude';
 const CL_MODELS=[['claude-haiku-5-5','Haiku 5.5'],['claude-sonnet-5-5','Sonnet 5.5'],['claude-opus-5-5','Opus 5.5']];
@@ -612,7 +613,7 @@ function vCommons(){
   return `<section class="band"><div class="wrap band-in" style="padding-block:22px 20px"><div style="display:grid;gap:8px"><p class="eyebrow">${esc(t('commons_eyebrow'))}</p><h1>${esc(t('commons_h1'))}</h1><p class="lede">${esc(t('commons_lede'))}</p></div></div></section>
   <div class="wrap two">
     <section style="min-width:0">
-      ${!db?`<div class="notice">${esc(t('commons_signin'))}</div>`:''}${C.err?`<div class="notice">${esc(t('commons_err'))}</div>`:''}
+      ${!db&&!IN_WORLD?`<div class="notice">${esc(t('commons_signin'))}</div>`:''}${C.err?`<div class="notice">${esc(t('commons_err'))}</div>`:''}
       <div class="cards" style="padding-top:4px">${posts.map(p=>`<article class="item"><div class="row" style="gap:6px"><span class="tag">${esc(t(p.mine?'tag_yours':'tag_shared'))}</span><span class="tag">${esc(t('adopted',{n:p.adopted}))}</span></div><h4 style="font-family:var(--display);font-size:1.5rem;font-weight:800">${esc(weekName(p.w))}</h4>${p.note?`<p class="muted">“${esc(p.note)}”</p>`:''}
         <ol style="margin:0;padding-left:1.2rem;font-size:.86rem;display:grid;gap:2px">${p.w.days.map((d,i)=>`<li value="${i+1}"><b>${esc(DayS(i))}</b> ${esc(d.map(evTitle).join(' + ')||t('free'))}</li>`).join('')}</ol>
         <div class="row"><button class="btn sm primary" data-act="adopt" data-id="${p.id}">${icon('plus')}${esc(t('adopt'))}</button>${p.mine?`<button class="btn sm" data-act="unpost" data-id="${p.id}">${icon('trash')}<span class="lbl">${esc(t('remove'))}</span></button>`:''}</div></article>`).join('')||(db?`<p class="muted">${esc(t('commons_empty'))}</p>`:'')}</div>
@@ -620,8 +621,8 @@ function vCommons(){
     <aside class="panel"><h2>${esc(t('suggest_h'))}</h2>
       <label class="f" for="cw">${esc(t('f_week'))}<select id="cw">${S.weeks.map(w=>`<option value="${w.id}">${esc(weekName(w))}</option>`).join('')}</select></label>
       <label class="f" for="cn">${esc(t('f_why'))}<textarea id="cn" rows="3" maxlength="280" placeholder="${esc(t('ph_why'))}"></textarea></label>
-      <button class="btn primary" data-act="postWeek" ${db?'':'disabled'}>${icon('share')}${esc(t('post_commons'))}</button>
-      <p class="muted" style="font-size:.8rem">${esc(t('commons_privacy'))}</p>
+      ${IN_WORLD&&!db?'':`<button class="btn primary" data-act="postWeek" ${db?'':'disabled'}>${icon('share')}${esc(t('post_commons'))}</button>
+      <p class="muted" style="font-size:.8rem">${esc(t('commons_privacy'))}</p>`}
       <h3 style="margin-top:6px">${esc(t('sh_h'))}</h3>
       <div class="share-to"><a class="btn wa" id="shwa" href="${esc(waURL(S.weeks[0]||curWeek(),''))}" target="_blank" rel="noopener">${waIcon()}${esc(t('sh_wa'))}</a>
         <button class="btn" data-act="sharePdf">${pdfIcon()}${esc(t('sh_pdf'))}</button></div>
