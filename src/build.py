@@ -15,7 +15,7 @@ SKEL=('<!doctype html><html lang="en"><head><meta charset="utf-8">'
  '</head><body>@@BODY@@</body></html>\n')
 css=rd('v1style.css').replace('#main:focus{outline:none}','')+'\n#main:focus{outline:none}\n'+rd('extra.css')
 sym=rd('v1symbols.html').replace('</svg>','<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></symbol><symbol id="i-chev" viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>',1)
-langs=''.join(rd('i18n/%s.js'%c) for c in ['en','it','fr','es','de','da'])
+langs=''.join(rd('i18n/%s.js'%c) for c in ['en','it','fr','de'])
 eng=rd('engine.js').replace('/*@@META@@*/',rd('meta.js').strip()).replace('/*@@LEGACY@@*/',rd('legacy.js'))
 page=rd('page.html').replace('/*@@CSS@@*/',css).replace('/*@@SYMBOLS@@*/',sym).replace('/*@@LANGS@@*/',langs).replace('/*@@ENGINE@@*/',eng)
 assert '</script>' not in langs and '</script>' not in eng

@@ -7,6 +7,8 @@ const $ = s => document.querySelector(s);
 const panel = $('#panel');
 let quest = null;   // { type, id?, zone?, recipe?, got?, t0 }
 
+import * as CH from './challenges.js';
+
 export function init(a) {
   api = a;
   $('#tools').addEventListener('click', e => {
@@ -15,6 +17,7 @@ export function init(a) {
   });
   $('#quest').addEventListener('click', e => {
     const a = e.target.closest('button')?.dataset.q;
+    if ($('#quest').dataset.chal && CH.onQuestButton(a)) return;     // a world-originated challenge is running
     if (a === 'say') sayQuest();
     if (a === 'hint') hint();
     if (a === 'skip') endQuest(false);
@@ -35,7 +38,7 @@ export function passport() {
   const w = W.world;
   const tracks = w.workbook.tracks;
   const b = open('Your learning passport', `
-    <p class="lead">Choose what you hear and read in the world. You can switch at any time with the <b>IT · EN · FR · DE · ES</b> rail at the top or the <kbd>L</kbd> key.</p>
+    <p class="lead">Choose what you hear and read in the world. You can switch at any time with the <b>IT · EN · FR · DE</b> rail at the top or the <kbd>L</kbd> key.</p>
     <h3>I am learning</h3>
     <div class="big3 five">${RAIL.map(l => `<label class="pick" style="--c:${langColor(l)}"><input type="radio" name="lang" value="${l}" ${S.lang === l ? 'checked' : ''}>
       <b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><small>${W.books[l] ? 'Workbook: ' + esc(W.books[l].title) : l === 'en' ? 'Bridge: objects in English, workbooks in IT and FR side by side' : 'Objects, phrases, cultural challenges and audio'}</small></label>`).join('')}</div>

@@ -1,7 +1,7 @@
 // Open World runtime: scene, explorer, picking, labels, minimap, language switch.
 import * as THREE from '../vendor/three.bundle.js';
 import { GLTFLoader } from '../vendor/three.bundle.js';
-import { heightAt, surfaceAt, buildTerrain } from './terrain.js';
+import { heightAt, surfaceAt, buildTerrain, roadDist } from './terrain.js';
 import { buildKit, animate, greyOf } from './kits.js';
 import { S, W, save, word, noun, zoneOf, langMeta, langColor, others, TRIAD, RAIL, collect, inLens, speak, toast, esc } from './state.js';
 import * as A from './activities.js';
@@ -12,6 +12,9 @@ import { fill as fillIcons } from './ui.js';
 import * as MENU from './menu.js';
 import * as MI from './milan.js';
 import * as EX from './explore.js';
+import * as CTRL from './controls.js';
+import * as SC from './scenery.js';
+import * as CH from './challenges.js';
 
 const $ = s => document.querySelector(s);
 const base = new URL('.', import.meta.url).href.replace(/js\/$/, '');
@@ -33,21 +36,33 @@ const canvas = $('#scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;      // r187: PCF with a radius gives the soft edge
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
 const scene = new THREE.Scene();
-const SKY = new THREE.Color('#bfe1f2');
+const SKY = new THREE.Color(SC.SKY.horizon);
 scene.background = SKY;
-scene.fog = new THREE.Fog(SKY, 70, 330);
-const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 900);
-scene.add(new THREE.HemisphereLight('#e8f6ff', '#5a6b3a', 1.15));
-const sun = new THREE.DirectionalLight('#fff4dc', 1.6);
+scene.fog = new THREE.Fog(SKY, 90, 520);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 2000);
+const skyDome = SC.sky(); scene.add(skyDome);
+scene.add(new THREE.HemisphereLight('#dcefff', '#6b7a4a', 1.35));
+const sun = new THREE.DirectionalLight('#ffeccc', 2.3);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 260 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
 scene.add(sun, sun.target);
 
 const { ground, water } = buildTerrain(T, world.zones);
 scene.add(ground, water);
+const around = SC.surroundings(T), roadMesh = SC.roads(T);
+scene.add(around, roadMesh);
+const signs = SC.signs(T, world.zones, (x, z) => heightAt(x, z, T));
+scene.add(signs.group);
+const signPick = [];
+signs.group.traverse(m => { if (m.isMesh) signPick.push(m); });
+const paintSigns = () => signs.update(S.lang, z => z.at[S.lang], langColor(S.lang));
+paintSigns();
 
 // ---------------------------------------------------------------- objects
 const objects = [];      // { o, group, id, zone }
@@ -133,6 +148,7 @@ function groundAt(x, z) {
     const hit = downRay.intersectObject(foundation, true)[0];
     if (hit) h = hit.point.y;
   }
+  if (roadDist(x, z, T) < T.roadW + 1.3) h += 0.14;     // you walk on the road surface, not under it
   for (const b of bridges) {
     const dx = x - b.p[0], dz = z - b.p[2], c = Math.cos(b.yaw), s = Math.sin(b.yaw);
     const lx = dx * c - dz * s, lz = dx * s + dz * c;
@@ -234,6 +250,7 @@ function updateCamera() {
   ty = Math.max(ty, groundAt(tx, tz) + 1.2);
   camera.position.lerp(new THREE.Vector3(tx, ty, tz), 0.25);
   camera.lookAt(P.x, P.y + 1.6, P.z);
+  skyDome.position.copy(camera.position);
   sun.position.set(P.x + 60, P.y + 110, P.z + 40);
   sun.target.position.set(P.x, P.y, P.z);
 }
@@ -251,8 +268,17 @@ function pick(cx, cy) {
     if (mh) MI.learn(mh);
     return;
   }
+  const nh = ray.intersectObjects(CH.pickList(), false).find(h => h.object.visible);
+  if (nh) { CH.talk(nh.object.userData.npc); return; }
+  const sh = ray.intersectObjects(signPick, false)[0];
   const hits = ray.intersectObjects([...pickables, ground, water], false).concat(foundation ? ray.intersectObject(foundation, true) : []).sort((a, b) => a.distance - b.distance);
   const hit = hits.find(h => { let o = h.object; while (o) { if (!o.visible) return false; o = o.parent; } return true; });
+  if (sh && (!hit || sh.distance < hit.distance)) {
+    let o = sh.object; while (o && !o.userData.zone) o = o.parent;
+    learn('zone:' + o.userData.zone, o.position.clone().add(new THREE.Vector3(0, 3.6, 0)), null);
+    CH.origin.sign(o.userData.zone);
+    return;
+  }
   if (!hit) { const p = ray.ray.at(60, new THREE.Vector3()); return learn('sky', p, null); }
   if (hit.object === ground || hit.object === water || hit.object.userData.obj === undefined) {
     const id = hit.object === water ? (hit.point.z > T.coast.z0 + 20 ? 'sea' : 'water') : surfaceAt(hit.point.x, hit.point.z, T, world.zones);
@@ -289,6 +315,8 @@ function learn(id, pos, rec) {
   addLabel(el, pos, id);
   if (rec?.id === 'noticeboard') M.openBoard(rec.zone);
   A.onLearn(id, rec);
+  CH.onLearn(id);
+  if (rec && rec.id !== 'noticeboard') CH.origin.object(rec, pos);
 }
 
 function addLabel(el, pos, id) {
@@ -357,7 +385,7 @@ export function setLang(l) {
   wipe.innerHTML = `<div><b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><small>${W.books[l] ? esc(W.books[l].title) : 'English bridge: Italian and French side by side'}</small></div>`;
   wipe.classList.remove('go'); void wipe.offsetWidth; wipe.classList.add('go');
   scarfMat.color.set(langColor(l));
-  renderRail(); relabel(); zoneBanner(true); A.onLang(from, l); M.onLang(from, l); C.onLang(from, l); AT.onLang(from, l);
+  renderRail(); relabel(); paintSigns(); zoneBanner(true); A.onLang(from, l); M.onLang(from, l); C.onLang(from, l); AT.onLang(from, l);
   document.documentElement.lang = l;
 }
 
@@ -370,6 +398,7 @@ function zoneBanner(force) {
   for (const z of world.zones) { const d = Math.hypot(P.x - z.center[0], P.z - z.center[1]); if (d < z.radius && d / z.radius < bd) { bd = d / z.radius; best = z; } }
   if (best?.id === curZone?.id && !force) return;
   curZone = best;
+  if (best && !force) CH.enterZone(best);
   const el = $('#zone');
   if (!best) { el.classList.remove('show'); return; }
   const note = S.culture && world.culture[S.lang]?.[best.id];
@@ -378,7 +407,7 @@ function zoneBanner(force) {
   el.innerHTML = `<div class="zn">${esc(best.name[S.lang])}<button data-say="name" title="Say it"><i data-ic="speaker"></i></button></div>
     <div class="ph">“${esc(best.phrase[S.lang])}” <button data-say="phrase" title="Say it"><i data-ic="speaker"></i></button></div>
     <div class="ph gl">${others().map(l => `<span><b>${l.toUpperCase()}</b> ${esc(best.phrase[l])}</span>`).join('')}</div>
-    <div class="chips"><span class="chip">${esc(world.grammar[best.grammar].label)}</span><span class="chip">${best.cefr}</span><button class="chip go" data-culture><i data-ic="culture"></i> Challenges here</button>${best.id === 'station' ? MI.trainButton() : ''}${themes.length ? `<button class="chip go" data-board><i data-ic="board"></i> ${themes.length} workbook theme${themes.length > 1 ? 's' : ''}: open the noticeboard</button>` : ''}</div>
+    <div class="chips"><span class="chip">${esc(world.grammar[best.grammar].label)}</span><span class="chip">${best.cefr}</span><button class="chip go" data-culture><i data-ic="culture"></i> Challenges here</button>${best.id === 'station' ? MI.trainButton() : ''}<button class="chip" data-note><i data-ic="notebook"></i> Notes for friends</button>${themes.length ? `<button class="chip go" data-board><i data-ic="board"></i> ${themes.length} workbook theme${themes.length > 1 ? 's' : ''}: open the noticeboard</button>` : ''}</div>
     ${note ? `<div class="note">${esc(note)}</div>` : ''}`;
   el.classList.add('show');
   if (!force) speak(best.name[S.lang]);
@@ -390,6 +419,7 @@ $('#zone').addEventListener('click', e => {
   if (s && curZone) speak(curZone[s][S.lang]);
   if (e.target.closest('[data-board]') && curZone) M.openBoard(curZone.id);
   if (e.target.closest('[data-culture]') && curZone) C.open(null, curZone.id);
+  if (e.target.closest('[data-note]') && curZone) CH.notesPanel();
 });
 
 const mm = $('#minimap'), mctx = mm.getContext('2d');
@@ -406,14 +436,15 @@ function drawMinimap() {
   mctx.strokeStyle = '#55524f'; mctx.lineWidth = 2;
   for (const [a, b] of T.roads) { mctx.beginPath(); mctx.moveTo(X(a[0]), Z(a[1])); mctx.lineTo(X(b[0]), Z(b[1])); mctx.stroke(); }
   const big = mm.classList.contains('big');
-  mctx.font = `600 ${big ? 15 : 10}px system-ui`; mctx.textAlign = 'center';
+  mctx.font = `700 ${big ? 16 : 11}px "Barlow Condensed", "Arial Narrow", system-ui, sans-serif`; mctx.textAlign = 'center';
   for (const z of world.zones) {
     mctx.fillStyle = z.id === curZone?.id ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.25)';
     mctx.beginPath(); mctx.arc(X(z.center[0]), Z(z.center[1]), z.radius * sc, 0, 7); mctx.fill();
   }
   for (const z of world.zones) {
     if (!big && z.radius < 30 && z.id !== curZone?.id) continue;
-    mctx.fillStyle = '#1d1b19'; mctx.fillText(z.name[S.lang].replace(/^(the|il|lo|la|le|l'|el|der|die|das) |^l'/i, ''), X(z.center[0]), Z(z.center[1]) + 3);
+    const nm = z.name[S.lang].replace(/^(the|il|lo|la|le|i|gli|les|der|die|das) |^l'/i, '');
+    mctx.fillStyle = '#23303d'; mctx.fillText(nm.charAt(0).toUpperCase() + nm.slice(1), X(z.center[0]), Z(z.center[1]) + 3);
   }
   if (target) { mctx.strokeStyle = '#e53935'; mctx.lineWidth = 2; mctx.beginPath(); mctx.arc(X(target[0]), Z(target[1]), 6, 0, 7); mctx.stroke(); }
   mctx.save(); mctx.translate(X(P.x), Z(P.z)); mctx.rotate(-P.camYaw);
@@ -435,12 +466,14 @@ function drawArrow() {
 // ---------------------------------------------------------------- regions: the village, or Milan (js/milan.js)
 function setRegion(r) {
   const v = r !== 'milan';
-  ground.visible = water.visible = v;
+  ground.visible = water.visible = around.visible = roadMesh.visible = signs.group.visible = skyDome.visible = v;
   for (const o of objects) o.group.visible = v && !o.hidden;
+  CH.setVisible(v);
   if (foundation) foundation.visible = v;
-  camera.far = v ? 900 : 6000; camera.updateProjectionMatrix();
-  scene.fog.near = v ? 70 : 240; scene.fog.far = v ? 330 : 2200;
-  scene.background = scene.fog.color = new THREE.Color(v ? '#bfe1f2' : '#d6e4ec');
+  camera.far = v ? 2000 : 6000; camera.updateProjectionMatrix();
+  scene.fog.near = v ? 90 : 240; scene.fog.far = v ? 520 : 2200;
+  scene.background = scene.fog.color = new THREE.Color(v ? SC.SKY.horizon : '#d6e4ec');
+  renderer.toneMappingExposure = v ? 1.12 : 1;
   for (const L of labels.splice(0)) L.el.remove();
   zoneBanner(true); drawMinimap();
 }
@@ -457,7 +490,7 @@ function loop(now) {
   for (const [m, ph] of anims) animate(m, t, ph);
   water.position.y = T.water + Math.sin(t * 0.8) * 0.04;
   if (MI.isOn()) MI.tick(t, camera);
-  if (frame++ % 10 === 0) { zoneBanner(false); drawMinimap(); A.tick(P); }
+  if (frame++ % 10 === 0) { zoneBanner(false); drawMinimap(); A.tick(P); CH.tick(curZone); }
   drawArrow();
   renderer.render(scene, camera);
   updateLabels(now);
@@ -473,7 +506,7 @@ export const api = {
   nearest(id) { let b = null, bd = 1e9; for (const r of objects) if (r.id === id && !r.hidden) { const d = Math.hypot(r.o.p[0] - P.x, r.o.p[2] - P.z); if (d < bd) { bd = d; b = r; } } return b; },
   setTarget, applyLens, setLang, cycleLang, learn, paused: false, currentZone: () => curZone,
 };
-A.init(api); M.init(api); C.init(api); AT.init(api); MI.init(api); EX.init(api);
+A.init(api); M.init(api); C.init(api); AT.init(api); MI.init(api); EX.init(api); CTRL.init(); CH.init(api);
 MENU.init({
   go: p => { if (p !== 'atlas') AT.close(); if (p !== 'explore') EX.close(); document.querySelector(`#tools [data-p="${p}"]`)?.click(); },
   travel: () => MI.trainButton('wi soft'),

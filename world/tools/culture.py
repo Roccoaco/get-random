@@ -2,21 +2,21 @@
 
 Turns data/culture.json + the game's own text (curriculum vocabulary, zone phrases, workbooks)
 into 60 versions of each of the six activities, per language and tiered by level:
-versions 1-20 are A1, 21-40 A2, 41-60 B1. Output: data/activities_<lang>.json.
+versions 1-30 are A1, 31-60 A2. Output: data/activities_<lang>.json.
 
 Version n uses the same random seed in every language, so a class working in Italian, French
 and English on "Bingo 12" sees the same card, each in their own language.
 """
 import random, re
 
-LANGS = ['it', 'en', 'fr', 'es', 'de']
-TIERS = ['A1', 'A2', 'B1']
+LANGS = ['it', 'en', 'fr', 'de']
+TIERS = ['A1', 'A2']
 PER = 60
 SPEAK = ('say', 'q', 'choices', 'passage', 'motion', 'text', 'call', 'w', 'gloss', 'name', 'region', 'bank')
 
 
 def tier(v):
-    return TIERS[min(2, v // (PER // 3))]
+    return TIERS[min(len(TIERS) - 1, v // (PER // len(TIERS)))]
 
 
 def cap(s):
@@ -76,7 +76,7 @@ class Ctx:
 # ------------------------------------------------------------------------------------------- 1 gaps
 def gaps(c, v):
     rng = random.Random('gaps:%d' % v)
-    level, k = tier(v), v % (PER // 3)
+    level, k = tier(v), v % (PER // len(TIERS))
     cul = c.cul['gaps']
     els = [(r, e) for r in cul['regions'] for e in r['elements']]
     if k < 8:
@@ -105,16 +105,14 @@ def gaps(c, v):
     for r, e in pick:
         others = [a for a in aspects if a != e['aspect']]
         rng.shuffle(others)
-        opts = [e['aspect']] + others[:2]
+        opts = [e['aspect']] + others[:1 if level == 'A1' else 2]
         rng.shuffle(opts)
         items.append({'region': r['name'][c.lang], 'rid': r['id'], 'tile': r['tile'], 'name': e['name'],
                       'aspect': e['aspect'], 'label': c.aspect(e['aspect']), 'gloss': e['gloss'][c.lang],
                       'word': e.get('word'), 'options': [{'k': a, 'label': c.aspect(a)} for a in opts],
                       'say': '%s. %s.' % (e['name'], cap(e['gloss'][c.lang]))})
     return {'v': v + 1, 'level': level, 'title': title, 'items': items,
-            'marks': {k2: m[c.lang] for k2, m in cul['marks'].items()},
-            'compare': cul['frames']['compare'][c.lang], 'ask': cul['frames']['ask'][c.lang],
-            'mode': {'A1': 'mark', 'A2': 'aspect', 'B1': 'compare'}[level]}
+            'mode': 'aspect'}
 
 
 # ------------------------------------------------------------------------------------------ 2 story
@@ -231,7 +229,7 @@ def memory_words(c):
 
 def memory(c, v, sets):
     rng = random.Random('memory:%d' % v)
-    level, k = tier(v), v % (PER // 3)
+    level, k = tier(v), v % (PER // len(TIERS))
     keys = list(sets)
     if k < len(keys):
         use = [keys[k]]
@@ -344,7 +342,7 @@ def generated_audio(c, v, level):
 
 
 def audio(c, v, lessons_by_tier):
-    level, k = tier(v), v % (PER // 3)
+    level, k = tier(v), v % (PER // len(TIERS))
     les = lessons_by_tier.get(level, [])
     if k < len(les) and k < 18:
         rng = random.Random('audio-wb:%d' % v)
@@ -359,7 +357,7 @@ def audio(c, v, lessons_by_tier):
 def build(cur, cul, kits, books, lang):
     c = Ctx(cur, cul, kits, books, lang)
     sets = memory_words(c)
-    tracks = {'primaria': 'A1', 'secondaria1': 'A2', 'secondaria2': 'B1'}
+    tracks = {'primaria': 'A1', 'secondaria1': 'A2', 'secondaria2': 'A2'}
     by_tier = {}
     if lang in books:
         for les in sorted(books[lang]['lessons'], key=lambda x: (x['track'], x['theme'])):

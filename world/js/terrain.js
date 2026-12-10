@@ -44,7 +44,7 @@ export function buildTerrain(T, zones) {
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i), h = heightAt(x, z, T);
     pos.setY(i, h);
-    c.copy(grass).lerp(grass2, 0.5 + 0.5 * Math.sin(x * 0.13 + z * 0.07));
+    c.copy(grass).lerp(grass2, 0.5 + 0.22 * Math.sin(x * 0.13 + z * 0.07) + 0.12 * Math.sin(x * 0.031 - z * 0.043));
     for (const zn of zc) {
       const d = Math.hypot(x - zn.center[0], z - zn.center[1]);
       if (d < zn.radius) c.lerp(zn.col, smooth(zn.radius, zn.radius * (zn.paved ? 0.8 : 0.5), d) * (zn.paved ? 0.95 : 0.55));
@@ -54,7 +54,7 @@ export function buildTerrain(T, zones) {
     if (h < 0.4) c.lerp(wet, 0.7);
     const rd = polyDist(x, z, T.river.pts);
     if (rd < T.river.w + 2) c.lerp(mud, smooth(T.river.w + 2, T.river.w * 0.6, rd) * 0.7);
-    if (roadDist(x, z, T) < T.roadW) c.copy(road);
+    // roads are their own meshes now (js/scenery.js): no blurry band painted into the ground
     col.set([c.r, c.g, c.b], i * 3);
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -63,7 +63,7 @@ export function buildTerrain(T, zones) {
   ground.receiveShadow = true;
   ground.name = 'terrain';
 
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(size * 2, size * 2),
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(size * 12, size * 12),
     new THREE.MeshPhongMaterial({ color: '#3e8fc2', transparent: true, opacity: 0.82, shininess: 90, specular: '#cfefff' }));
   water.rotation.x = -Math.PI / 2;
   water.position.y = T.water;

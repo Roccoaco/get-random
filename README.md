@@ -4,7 +4,7 @@
 
 - **Open the app:** https://roccoaco.github.io/get-random/
 
-Available in English, Italiano, Français, Español, Deutsch and Dansk. Use the globe menu in the header to switch.
+Available in English, Italiano, Français and Deutsch. Use the globe menu in the header to switch.
 
 ## Features
 
@@ -24,7 +24,7 @@ Sparks are built from templates with open slots (country, genre, colour, skill, 
 ## Open World (language learning)
 **Play:** https://roccoaco.github.io/get-random/world/ · **Design:** [world/ARCHITECTURE.md](world/ARCHITECTURE.md)
 
-A 3D open world for learning Italian, English and French (plus Spanish, German and Danish words). Walk through a forest, park, beach, hill, river, city centre, station, market, supermarket, restaurant, art and science museums and a school. Click any object to see and hear its name. Workbook missions from *Italiano da usare* and *Le français en pratique* (18 themes × 3 school tracks) are on noticeboards around the map. The **IT · EN · FR** switch (or the <kbd>L</kbd> key) moves the whole world and the open mission between the three languages.
+A 3D open world for learning Italian, English and French (plus German). Walk through a forest, park, beach, hill, river, city centre, station, market, supermarket, restaurant, art and science museums and a school. Click any object to see and hear its name. Workbook missions from *Italiano da usare* and *Le français en pratique* (18 themes × 3 school tracks) are on noticeboards around the map. The **IT · EN · FR** switch (or the <kbd>L</kbd> key) moves the whole world and the open mission between the three languages.
 
 It is built from four toolchains that share one data spine in `world/data/`: Python (`world/tools/worldsmith.py`: imports the workbook PDFs, lays out the world, ingests a zip of 3D assets), Three.js (`world/js/`), Blender (`world/blender/build_kits.py`) and Motion Canvas (`world/motion/`).
 

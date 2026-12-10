@@ -1,6 +1,6 @@
 """ElevenLabs voices: pre-generate one MP3 per spoken line, per language.
 
-  ELEVENLABS_API_KEY=... python3 world/tools/worldsmith.py voices [--langs it,en,fr,es,de] [--dry-run]
+  ELEVENLABS_API_KEY=... python3 world/tools/worldsmith.py voices [--langs it,en,fr,de] [--dry-run]
 
 Collects every line a player can hear (vocabulary, zone names and phrases, and all six cultural
 activities), skips lines already on disk, and calls the ElevenLabs text-to-speech API for the
@@ -13,7 +13,7 @@ Voice per language: --voice it=VOICE_ID, or ELEVENLABS_VOICE_IT, or ELEVENLABS_V
 import json, os, sys, time, urllib.request, urllib.error
 
 API = 'https://api.elevenlabs.io/v1/text-to-speech/%s?output_format=mp3_44100_128'
-DEFAULT_VOICE = '21m00Tcm4TlvDq8ikWAM'   # a stock ElevenLabs voice; the multilingual model speaks all five languages
+DEFAULT_VOICE = '21m00Tcm4TlvDq8ikWAM'   # a stock ElevenLabs voice; the multilingual model speaks all four languages
 
 
 def fnv(lang, text):

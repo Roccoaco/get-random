@@ -378,7 +378,8 @@ def build_layout(cur, kits, seed):
     fp = {k: footprint(kits['kinds'], k) for k in kits['kinds']}
 
     def free(x, z, r, gap=0.6):
-        return all(math.hypot(x - ox, z - oz) > r + orr + gap for ox, oz, orr in occ)
+        # big things keep a path between them (at least ~1.2 m once either side is over 2 m across)
+        return all(math.hypot(x - ox, z - oz) > r + orr + max(gap, 1.2 if max(r, orr) > 2 else gap) for ox, oz, orr in occ)
 
     def add(vid, kind, x, z, yaw=0.0, y=None, scale=1.0, zone=None, tint=None, r=None, float_=False, label=None):
         if y is None:
@@ -439,6 +440,56 @@ def build_layout(cur, kits, seed):
             spot = spot or sample(z, fp['noticeboard'], inner=0.0)
             if spot:
                 add('noticeboard', 'noticeboard', spot[0], spot[1], yaw=math.atan2(cx - spot[0], cz - spot[1]), zone=z['id'])
+
+    # Designed arrangements: where a real place has an order (houses on a street, stalls round a
+    # square, shelves in aisles, tables in a grid, benches round the fountain), follow it, and turn
+    # each object's front (+z in kits.json) to what it serves. Returns (x, z, yaw) or None.
+    def designed(v, z, i, r):
+        kind, (cx, cz), R = v['kind'], z['center'], z['radius']
+        face = lambda x, zz, tx, tz: math.atan2(tx - x, tz - zz)
+        cands = []
+        if kind == 'house' and z.get('paved'):
+            for a, b in T['roads']:
+                dx, dz = b[0] - a[0], b[1] - a[1]
+                L = math.hypot(dx, dz)
+                ux, uz = dx / L, dz / L
+                t0 = (cx - a[0]) * ux + (cz - a[1]) * uz
+                for s in (0, 1, -1, 2, -2, 3, -3):
+                    for side in (1, -1):
+                        t = t0 + s * (2 * r + 1.6)
+                        if not 0 < t < L:
+                            continue
+                        px, pz = a[0] + ux * t, a[1] + uz * t
+                        off = T['roadW'] + r + 2.2           # a pavement between the road and the door
+                        x, zz = px - uz * off * side, pz + ux * off * side
+                        if math.hypot(x - cx, zz - cz) < R * 0.9:
+                            cands.append((x, zz, face(x, zz, px, pz)))
+        elif kind == 'stall':
+            n = v.get('n', 1)
+            for k in range(n * 3):
+                a = math.tau * (i + k * 0.37) / n + 0.5
+                x, zz = cx + math.cos(a) * R * 0.42, cz + math.sin(a) * R * 0.42
+                cands.append((x, zz, face(x, zz, cx, cz)))
+        elif kind == 'shelf':
+            for dx in (-3.5, 3.5, -7, 7):
+                x, zz = cx + dx, cz - 4 + i * 3.4
+                cands.append((x, zz, 0.0))
+        elif kind == 'table':
+            for k in range(8):
+                j = i + k
+                x, zz = cx - 3.2 + 6.4 * (j % 2), cz - 3 + 5 * (j // 2)
+                cands.append((x, zz, face(x, zz, cx, cz + 20)))
+        elif kind in ('bench', 'statue'):
+            n = max(3, v.get('n', 1))
+            for k in range(12):
+                a = math.tau * (i + k * 0.5) / n + 0.3
+                rad = 6.5 if kind == 'bench' else 7.5
+                x, zz = cx + math.cos(a) * rad, cz + math.sin(a) * rad
+                cands.append((x, zz, face(x, zz, cx, cz)))
+        for x, zz, yaw in cands:
+            if ok_ground(x, zz, r):
+                return x, zz, yaw
+        return None
 
     # 2) vocabulary: supports first, then free-standing, then things that sit on supports
     order = sorted([v for v in cur['vocab'] if v['zone'] != '*'], key=lambda v: (1 if v.get('on') else 0))
@@ -531,6 +582,10 @@ def build_layout(cur, kits, seed):
                             add('chair', 'chair', x, zz, a + math.pi, zone=z['id'], r=0.35)
                             break
                     continue
+            d = designed(v, z, i, r)
+            if d:
+                add(v['id'], v['kind'], d[0], d[1], d[2], scale=sc, zone=z['id'], tint=v.get('tint'))
+                continue
             spot = sample(z, r)
             if spot:
                 add(v['id'], v['kind'], spot[0], spot[1], rng.random() * math.tau, scale=sc, zone=z['id'], tint=v.get('tint'))
@@ -683,7 +738,7 @@ def cmd_build(args):
         print('  could not place: ' + ', '.join(sorted(set(missing))))
     for lang, a in acts.items():
         wb = sum(1 for x in a['audioWorkbook'] if x.get('source') == 'workbook')
-        print('activities_%s.json: 6 activities x %d versions (A1/A2/B1), %d audio items from the workbook, %d spoken lines' % (
+        print('activities_%s.json: 6 activities x %d versions (A1/A2), %d audio items from the workbook, %d spoken lines' % (
             lang, a['per'], wb, len(culture.speech_strings(a))))
     print('motion_cards.json: %d word cards, %d zone intros, %d theme cards' % (len(cards['words']), len(cards['zones']), len(cards['themes'])))
 
@@ -1015,7 +1070,7 @@ def main():
     p = sub.add_parser('atlas', help='countries.json + flags for the world map from world-atlas and flag-icons')
     p.add_argument('--world-atlas', required=True); p.add_argument('--flags', required=True); p.set_defaults(fn=cmd_atlas)
     p = sub.add_parser('voices', help='pre-generate ElevenLabs audio for every spoken line (needs ELEVENLABS_API_KEY)')
-    p.add_argument('--langs', default='it,en,fr,es,de'); p.add_argument('--model', default='eleven_multilingual_v2')
+    p.add_argument('--langs', default='it,en,fr,de'); p.add_argument('--model', default='eleven_multilingual_v2')
     p.add_argument('--voice', action='append', default=[], help='lang=VOICE_ID (repeatable); default from ELEVENLABS_VOICE_<LANG> or ELEVENLABS_VOICE')
     p.add_argument('--max-chars', type=int, default=200000, help='stop after this many characters (credit guard)')
     p.add_argument('--dry-run', action='store_true'); p.set_defaults(fn=cmd_voices)

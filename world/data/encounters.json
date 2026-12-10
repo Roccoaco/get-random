@@ -1,0 +1,75 @@
+{
+ "about": "World-originated challenges (js/challenges.js): the characters you can talk to and the sentence frames that turn objects and places into challenges. Languages: it, en, fr, de. In each dialogue turn the first option is the right reply; the game shuffles them.",
+ "frames": {
+  "want": { "it": "Vorrei {the}, per favore.", "en": "I would like {the}, please.", "fr": "Je voudrais {the}, s'il vous plaît.", "de": "Ich möchte {acc}, bitte." },
+  "nameIt": { "it": "Come si chiama?", "en": "What is it called?", "fr": "Comment ça s'appelle ?", "de": "Wie heißt das?" },
+  "whereIs": { "it": "Dove si trova {the}?", "en": "Where is {the}?", "fr": "Où se trouve {the} ?", "de": "Wo ist {the}?" },
+  "readSign": { "it": "Che cosa dice il cartello?", "en": "What does the sign say?", "fr": "Que dit le panneau ?", "de": "Was steht auf dem Schild?" },
+  "goTo": { "it": "Raggiungi {the}. Segui i cartelli!", "en": "Get to {the}. Follow the signs!", "fr": "Rejoins {the}. Suis les panneaux !", "de": "Geh zu {the}. Folge den Schildern!" }
+ },
+ "npcs": [
+  {
+   "id": "stallholder", "zone": "market", "at": [4, -2], "tint": "#c8553d", "name": "Rosa",
+   "role": { "it": "la fruttivendola", "en": "the greengrocer", "fr": "la marchande", "de": "die Obsthändlerin" },
+   "turns": [
+    { "npc": { "it": "Buongiorno! Cosa desidera?", "en": "Good morning! What would you like?", "fr": "Bonjour ! Vous désirez ?", "de": "Guten Morgen! Was darf es sein?" },
+      "options": [
+       { "it": "Vorrei un chilo di pomodori, per favore.", "en": "I'd like a kilo of tomatoes, please.", "fr": "Je voudrais un kilo de tomates, s'il vous plaît.", "de": "Ich möchte ein Kilo Tomaten, bitte." },
+       { "it": "Mi chiamo pomodoro.", "en": "My name is tomato.", "fr": "Je m'appelle tomate.", "de": "Ich heiße Tomate." },
+       { "it": "Sono le tre.", "en": "It's three o'clock.", "fr": "Il est trois heures.", "de": "Es ist drei Uhr." } ] },
+    { "npc": { "it": "Ecco a lei. Altro?", "en": "Here you are. Anything else?", "fr": "Voilà. Et avec ceci ?", "de": "Bitte schön. Sonst noch etwas?" },
+      "options": [
+       { "it": "No, grazie. Quanto costa?", "en": "No, thank you. How much is it?", "fr": "Non, merci. Ça coûte combien ?", "de": "Nein, danke. Was kostet das?" },
+       { "it": "Sì, ho dieci anni.", "en": "Yes, I am ten years old.", "fr": "Oui, j'ai dix ans.", "de": "Ja, ich bin zehn Jahre alt." },
+       { "it": "Il treno è in ritardo.", "en": "The train is late.", "fr": "Le train est en retard.", "de": "Der Zug hat Verspätung." } ] },
+    { "npc": { "it": "Sono tre euro.", "en": "That's three euros.", "fr": "Ça fait trois euros.", "de": "Das macht drei Euro." },
+      "options": [
+       { "it": "Ecco a lei. Arrivederci!", "en": "Here you are. Goodbye!", "fr": "Voilà. Au revoir !", "de": "Bitte schön. Auf Wiedersehen!" },
+       { "it": "Buonanotte, mamma.", "en": "Good night, mum.", "fr": "Bonne nuit, maman.", "de": "Gute Nacht, Mama." },
+       { "it": "Dov'è la spiaggia?", "en": "Where is the beach?", "fr": "Où est la plage ?", "de": "Wo ist der Strand?" } ] }
+   ]
+  },
+  {
+   "id": "clerk", "zone": "station", "at": [-5, 5], "tint": "#2f4356", "name": "Marco",
+   "role": { "it": "il bigliettaio", "en": "the ticket clerk", "fr": "le guichetier", "de": "der Schalterbeamte" },
+   "turns": [
+    { "npc": { "it": "Buongiorno, dove va?", "en": "Good morning, where are you going?", "fr": "Bonjour, vous allez où ?", "de": "Guten Tag, wohin fahren Sie?" },
+      "options": [
+       { "it": "Un biglietto per Milano, per favore.", "en": "A ticket to Milan, please.", "fr": "Un billet pour Milan, s'il vous plaît.", "de": "Eine Fahrkarte nach Mailand, bitte." },
+       { "it": "Vorrei una pizza.", "en": "I would like a pizza.", "fr": "Je voudrais une pizza.", "de": "Ich möchte eine Pizza." },
+       { "it": "Il mare è blu.", "en": "The sea is blue.", "fr": "La mer est bleue.", "de": "Das Meer ist blau." } ] },
+    { "npc": { "it": "Solo andata o andata e ritorno?", "en": "Single or return?", "fr": "Aller simple ou aller-retour ?", "de": "Einfach oder hin und zurück?" },
+      "options": [
+       { "it": "Andata e ritorno, grazie.", "en": "Return, thank you.", "fr": "Aller-retour, merci.", "de": "Hin und zurück, danke." },
+       { "it": "Ho fame.", "en": "I'm hungry.", "fr": "J'ai faim.", "de": "Ich habe Hunger." },
+       { "it": "Mi piace il calcio.", "en": "I like football.", "fr": "J'aime le foot.", "de": "Ich mag Fußball." } ] },
+    { "npc": { "it": "Il treno parte dal binario due.", "en": "The train leaves from platform two.", "fr": "Le train part de la voie deux.", "de": "Der Zug fährt von Gleis zwei ab." },
+      "options": [
+       { "it": "Grazie, buona giornata!", "en": "Thanks, have a nice day!", "fr": "Merci, bonne journée !", "de": "Danke, schönen Tag noch!" },
+       { "it": "Due chili, per favore.", "en": "Two kilos, please.", "fr": "Deux kilos, s'il vous plaît.", "de": "Zwei Kilo, bitte." },
+       { "it": "Il conto, per favore.", "en": "The bill, please.", "fr": "L'addition, s'il vous plaît.", "de": "Die Rechnung, bitte." } ] }
+   ]
+  },
+  {
+   "id": "waiter", "zone": "restaurant", "at": [-4, 6], "tint": "#3e7350", "name": "Sara",
+   "role": { "it": "la cameriera", "en": "the waiter", "fr": "la serveuse", "de": "die Kellnerin" },
+   "turns": [
+    { "npc": { "it": "Buonasera! Per quante persone?", "en": "Good evening! For how many people?", "fr": "Bonsoir ! Pour combien de personnes ?", "de": "Guten Abend! Für wie viele Personen?" },
+      "options": [
+       { "it": "Per due, grazie.", "en": "For two, thank you.", "fr": "Pour deux, merci.", "de": "Für zwei, danke." },
+       { "it": "Alle due.", "en": "At two o'clock.", "fr": "À deux heures.", "de": "Um zwei Uhr." },
+       { "it": "Sono di Roma.", "en": "I'm from Rome.", "fr": "Je suis de Rome.", "de": "Ich komme aus Rom." } ] },
+    { "npc": { "it": "Che cosa prendete?", "en": "What will you have?", "fr": "Qu'est-ce que vous prenez ?", "de": "Was nehmen Sie?" },
+      "options": [
+       { "it": "Una pizza margherita e un'acqua, per favore.", "en": "A margherita pizza and a water, please.", "fr": "Une pizza margherita et une eau, s'il vous plaît.", "de": "Eine Pizza Margherita und ein Wasser, bitte." },
+       { "it": "Un biglietto per Roma.", "en": "A ticket to Rome.", "fr": "Un billet pour Rome.", "de": "Eine Fahrkarte nach Rom." },
+       { "it": "Gira a sinistra.", "en": "Turn left.", "fr": "Tourne à gauche.", "de": "Bieg links ab." } ] },
+    { "npc": { "it": "Ecco il conto.", "en": "Here is the bill.", "fr": "Voici l'addition.", "de": "Hier ist die Rechnung." },
+      "options": [
+       { "it": "Grazie! Posso pagare con la carta?", "en": "Thanks! Can I pay by card?", "fr": "Merci ! Je peux payer par carte ?", "de": "Danke! Kann ich mit Karte zahlen?" },
+       { "it": "Buongiorno, professore.", "en": "Good morning, sir.", "fr": "Bonjour, monsieur le professeur.", "de": "Guten Morgen, Herr Lehrer." },
+       { "it": "Il cane dorme.", "en": "The dog is sleeping.", "fr": "Le chien dort.", "de": "Der Hund schläft." } ] }
+   ]
+  }
+ ]
+}

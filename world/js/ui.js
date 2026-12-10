@@ -41,6 +41,8 @@ const G = {
   flag: ['M5.5 21V4', 'M5.5 4.5h11l-2.2 4 2.2 4h-11'],
   lens: ['c 11 11 6', 'M19.5 19.5l-4.2-4.2', 'M8.5 11h5'],
   plus: ['M12 5v14', 'M5 12h14'],
+  chevR: ['M9.5 6l6 6-6 6'],
+  keyboard: ['r 3 6 18 12 2.5', 'M7 10h.01', 'M10.3 10h.01', 'M13.7 10h.01', 'M17 10h.01', 'M7.5 14h9'],
   palette: ['M12 3.5a8.5 8.5 0 0 0 0 17c1.1 0 1.6-.8 1.6-1.6 0-1.2-1-1.6-1-2.6 0-.9.7-1.6 1.6-1.6h2.1a4.2 4.2 0 0 0 4.2-4.2c0-3.9-3.8-7-8.5-7z', 'f M7.3 11.2a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0z', 'f M10.4 7.5a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0z', 'f M14.5 8.6a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0z'],
 };
 // readable names: used for icon-only buttons that have no title
@@ -48,7 +50,7 @@ const NAME = { speaker: 'Listen', slow: 'Slowly', pencil: 'Sketch', close: 'Clos
   passport: 'Passport', puzzle: 'Riddle', headphones: 'Listen', cloud: 'Fog', pot: 'Recipe', sparkle: 'Well done', pin: 'Find it', culture: 'Culture',
   board: 'Workbook', check: 'Check', checkCircle: 'Correct', help: 'Not quite', bulb: 'Model answer', chat: 'Say it', play: 'Play', dice: 'Random',
   globe: 'Atlas', cards: 'Cards', book: 'Story', bingo: 'Bingo', copy: 'Copy', locate: 'Find me', menu: 'Menu', mountain: 'Elevation', external: 'Open',
-  flag: 'Flag', lens: 'Lens', plus: 'Add', palette: 'Colour' };
+  flag: 'Flag', lens: 'Lens', plus: 'Add', palette: 'Colour', chevR: 'Open', keyboard: 'Controls' };
 
 function body(spec) {
   return spec.map(p => {

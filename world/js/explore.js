@@ -11,7 +11,6 @@ const T = {
   it: ['Esplora', "Torna all'Open World", 'Il globo, i monumenti delle città e i pianeti dipinti'],
   fr: ['Explorer', "Retour à l'Open World", 'Le globe, les monuments des villes et les planètes peintes'],
   de: ['Entdecken', 'Zurück zur Open World', 'Der Globus, die Sehenswürdigkeiten der Städte und die gemalten Planeten'],
-  es: ['Explorar', 'Volver al Open World', 'El globo, los monumentos de las ciudades y los planetas pintados'],
 };
 const tr = i => (T[S.lang] || T.en)[i];
 const ZONES = { mxp: () => MI.available() };   // cities that have a real-map zone in the Open World

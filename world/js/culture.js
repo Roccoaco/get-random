@@ -1,11 +1,12 @@
 // Cultural activities, played from the open world: cultural gaps (Italian regions), word-bank
 // storytelling, debate, cultural bingo, memory flashcards (3 modes) and audio comprehension.
-// 60 versions of each per language (A1 1-20, A2 21-40, B1 41-60), built by tools/culture.py
+// 60 versions of each per language (A1 1-30, A2 31-60), built by tools/culture.py
 // from the game's own words, zone phrases and the workbooks.
 import { S, W, save, langMeta, langColor, speak, speakSeq, stopSpeech, toast, esc, announce } from './state.js';
 import { kitImage, drawKit } from './thumbs.js';
 import { ico as icon } from './ui.js';
 import * as AT from './atlas.js';
+import { FLAG } from './flagpics.js';
 
 let api;
 const $ = s => document.querySelector(s);
@@ -15,7 +16,7 @@ let view = null;     // { act, v, lang, zone }
 let raf = 0;
 
 export const ACTS = {
-  gaps: { icon: 'culture', title: 'Cultural gaps', blurb: 'Italian regions: what each element says about the culture, and how far it is from yours.' },
+  gaps: { icon: 'culture', title: 'Cultural gaps', blurb: 'Italian regions: find what each element says about the culture, and fill your map of Italy.' },
   story: { icon: 'book', title: 'Word-bank story', blurb: 'Fill the story from the word bank; every sentence carries a cultural aspect.' },
   debate: { icon: 'chat', title: 'Debate', blurb: 'Hear each participant’s perspective, then give yours with evidence from the world.' },
   bingo: { icon: 'bingo', title: 'Cultural bingo', blurb: 'Listen to the call and mark the cultural element from that country.' },
@@ -24,7 +25,6 @@ export const ACTS = {
 };
 const ABBR = { valledaosta: 'VdA', piemonte: 'PIE', lombardia: 'LOM', trentino: 'TAA', veneto: 'VEN', friuli: 'FVG', liguria: 'LIG', emilia: 'EMR', toscana: 'TOS',
   umbria: 'UMB', marche: 'MAR', lazio: 'LAZ', abruzzo: 'ABR', molise: 'MOL', campania: 'CAM', puglia: 'PUG', basilicata: 'BAS', calabria: 'CAL', sicilia: 'SIC', sardegna: 'SAR' };
-const MARK = { same: { c: '#8fd19e', s: '=' }, different: { c: '#f6c26b', s: '≠' }, new: { c: '#c4a7ec', s: '+' } };
 
 const st = () => (S.cult ||= { done: {}, gaps: {}, stories: [], debates: [] });
 const actLang = () => (W.world.activities?.includes(S.lang) ? S.lang : 'en');
@@ -70,7 +70,6 @@ function shell(title, html, cls = '') {
   return p.querySelector('.body');
 }
 function close() { cancelAnimationFrame(raf); stopSpeech(); const p = panel(); p.hidden = true; p.innerHTML = ''; delete p.dataset.culture; view = null; }
-const lvlOf = v => (v <= 20 ? 'A1' : v <= 40 ? 'A2' : 'B1');
 const sayBtn = (text, lang, label = 'Listen') => `<button class="say" data-say="${esc(text)}" data-l="${lang}" aria-label="${esc(label)}: ${esc(text)}, ${esc(langMeta(lang).name)}" title="Listen"><i data-ic="speaker"></i></button>`;
 function bindSay(b) {
   b.addEventListener('click', e => { const s = e.target.closest('[data-say]'); if (s) speak(s.dataset.say, s.dataset.l); });
@@ -82,7 +81,7 @@ export async function open(act = null, zone = null) {
   view = { act: null, lang, zone, tab: act || view?.tab || 'gaps', level: view?.level || S.level };
   let d;
   try { d = await data(lang); } catch (e) { shell('Cultural challenges', `<p class="lead">${esc(e.message)}</p>`); return; }
-  const note = lang !== S.lang ? `<p class="note">Cultural activities come in Italian, English, French, Spanish and German; showing English for ${esc(langMeta(S.lang).name)}.</p>` : '';
+  const note = lang !== S.lang ? `<p class="note">Cultural activities come in Italian, English, French and German; showing English for ${esc(langMeta(S.lang).name)}.</p>` : '';
   const here = zone ? recommend(d, zone, view.level) : [];
   const b = shell(`Cultural challenges <small>${lang.toUpperCase()} · ${esc(langMeta(lang).name)}</small>`, `${note}
     ${here.length ? `<h3>Here: ${esc(api.world.zones.find(z => z.id === zone)?.name[lang] || zone)}</h3><div class="here">${here.map(([a, x]) =>
@@ -119,7 +118,7 @@ function drawTab(b, d) {
   const n = Object.keys(done).length;
   b.querySelector('.tabbody').innerHTML = `
     <p class="lead">${icon(ACTS[act].icon, 'big')} ${esc(ACTS[act].blurb)}</p>
-    <div class="row">${['A1', 'A2', 'B1'].map(l => `<button class="pill ${view.level === l ? 'on' : ''}" data-level="${l}" aria-pressed="${view.level === l}">${l}</button>`).join('')}
+    <div class="row">${(d.tiers || ['A1', 'A2']).map(l => `<button class="pill ${view.level === l ? 'on' : ''}" data-level="${l}" aria-pressed="${view.level === l}">${l}</button>`).join('')}
       <button class="primary" data-random><i data-ic="dice"></i> Play a new one</button><span class="muted">${n} of ${list.length} done in ${view.lang.toUpperCase()}</span></div>
     <div class="versions">${list.filter(x => x.level === view.level).map(x => `<button class="ver ${done[x.v] !== undefined ? 'done' : ''}" data-go="${act}:${x.v}"
       aria-label="${esc(ACTS[act].title)} ${x.v}${done[x.v] !== undefined ? ', done, ' + done[x.v] + '%' : ''}"><b>${x.v}</b><span>${esc(x.title || x.motion || '')}</span>${done[x.v] !== undefined ? `<i>${done[x.v]}%</i>` : ''}</button>`).join('')}</div>`;
@@ -131,8 +130,8 @@ export async function play(act, v) {
   const d = await data(lang);
   const x = d[act].find(y => y.v === v);
   view = { act, v, lang, zone: view?.zone, tab: act, level: x.level };
-  const head = `<div class="vhead"><button class="ghost" data-hub>← All challenges</button><span class="chip">${x.level}</span><span class="chip">${esc(ACTS[act].title)} ${v} / 60</span>
-    <button class="ghost" data-prev ${v === 1 ? 'disabled' : ''} aria-label="Previous version">‹</button><button class="ghost" data-next ${v === 60 ? 'disabled' : ''} aria-label="Next version">›</button></div>`;
+  const head = `<div class="vhead"><button class="ghost" data-hub>← All challenges</button><span class="chip">${x.level}</span><span class="chip">${esc(ACTS[act].title)} ${v} / ${d.per || 60}</span>
+    <button class="ghost" data-prev ${v === 1 ? 'disabled' : ''} aria-label="Previous version">‹</button><button class="ghost" data-next ${v === (d.per || 60) ? 'disabled' : ''} aria-label="Next version">›</button></div>`;
   const b = shell(`${icon(ACTS[act].icon)} ${esc(ACTS[act].title)}`, head + '<div class="act"></div>', act);
   b.querySelector('.vhead').addEventListener('click', e => {
     if (e.target.closest('[data-hub]')) open(act, view.zone);
@@ -154,72 +153,69 @@ function findInWorld(id) {
 
 // ---------------------------------------------------------------------------------- 1 cultural gaps
 function gaps(el, x, d, lang) {
-  const marks = st().gaps;
+  const found = st().gaps;                       // "rid:name" -> { a: aspect, r: region }
   const key = it => it.rid + ':' + it.name;
-  const state = x.items.map(() => ({ aspect: x.mode === 'mark', mark: null, text: '' }));
+  const state = x.items.map(it => ({ ok: false, first: undefined, seen: !!found[key(it)] }));
   const card = (it, i) => {
     const s = state[i];
-    return `<article class="gapcard" data-i="${i}">
+    return `<article class="gapcard ${s.ok ? 'ok' : ''}" data-i="${i}">
       <header><b>${esc(it.name)}</b> ${sayBtn(it.say, lang)} <span class="muted">${esc(it.region)}</span></header>
-      ${x.mode === 'mark' || s.aspect ? `<p>${esc(it.gloss)}</p><span class="chip asp">${esc(it.label)}</span>` : `<p class="q">${esc(it.gloss)}</p>
-        <div class="row" role="group" aria-label="Which aspect?">${it.options.map(o => `<button class="pill" data-asp="${o.k}">${esc(o.label)}</button>`).join('')}</div>`}
-      ${s.aspect ? `<div class="row" role="group" aria-label="${esc(x.ask)}">${Object.entries(x.marks).map(([k, l]) => `<button class="pill mk ${s.mark === k ? 'on' : ''}" data-mark="${k}" aria-pressed="${s.mark === k}" style="--m:${MARK[k].c}"><i aria-hidden="true">${MARK[k].s}</i> ${esc(l)}</button>`).join('')}</div>` : ''}
-      ${x.mode === 'compare' && s.mark ? `<textarea data-cmp rows="2" placeholder="${esc(x.compare)}" aria-label="${esc(x.compare)}">${esc(s.text)}</textarea>` : ''}
+      <p class="${s.ok ? '' : 'q'}">${esc(it.gloss)}</p>
+      ${s.ok ? `<span class="chip asp" style="--a:${ASP(it.aspect)}">${esc(it.label)}</span>${s.first ? ' <span class="muted small">first try</span>' : ''}`
+        : `<div class="row" role="group" aria-label="Which aspect of the culture?">${it.options.map(o => `<button class="pill" data-asp="${o.k}">${esc(o.label)}</button>`).join('')}</div>`}
       ${it.word ? `<button class="ghost small" data-find="${it.word}"><i data-ic="pin"></i> Find it in the world</button>` : ''}
     </article>`;
   };
   const draw = () => {
-    el.innerHTML = `<p class="lead">${esc(x.title)} · ${esc(x.ask)}</p>
+    const n = state.filter(s => s.ok).length;
+    el.innerHTML = `<p class="lead">${esc(x.title)} · Which aspect of the culture does each element show?</p>
       <div class="gapgrid"><div class="cards2">${x.items.map(card).join('')}</div>
-      <aside class="gapviz"><h3>Your gap map</h3>${italySVG(d.regions, x, marks)}${aspectBars(d, marks)}
-      <p class="muted small">Colour and symbol: <span style="color:#2e7d4f">= same</span> · <span style="color:#a8651b">≠ different</span> · <span style="color:#6b44b0">+ new to you</span>. It grows with every version you play.</p></aside></div>
-      <div class="foot"><button class="primary" data-done>Finish</button></div>`;
+      <aside class="gapviz"><h3>Your map of Italy</h3>${italySVG(d.regions, x, found)}${aspectBars(d, found)}
+      <p class="muted small">Each region darkens with every element you place there. It grows with every version you play.</p></aside></div>
+      <div class="foot"><span class="muted">${n} of ${x.items.length} placed</span><button class="primary" data-done ${n < x.items.length ? 'disabled' : ''}>Finish</button></div>`;
   };
   draw();
   el.addEventListener('click', e => {
     const c = e.target.closest('.gapcard'); const i = c ? +c.dataset.i : -1;
     if (e.target.closest('[data-find]')) return findInWorld(e.target.closest('[data-find]').dataset.find);
-    if (e.target.dataset.asp && i >= 0) {
-      const ok = e.target.dataset.asp === x.items[i].aspect;
-      if (ok) { state[i].aspect = true; state[i].first ??= true; speak(x.items[i].label, lang); draw(); }
-      else { state[i].first = false; e.target.classList.add('no'); e.target.setAttribute('aria-label', e.target.textContent + ': try again'); }
+    const b = e.target.closest('[data-asp]');
+    if (b && i >= 0) {
+      const it = x.items[i];
+      if (b.dataset.asp === it.aspect) {
+        state[i].ok = true; state[i].first ??= true;
+        found[key(it)] = { a: it.aspect, r: it.rid }; save();
+        speak(it.label, lang); draw();
+      } else { state[i].first = false; b.classList.add('no'); b.disabled = true; b.setAttribute('aria-label', b.textContent + ': try again'); }
     }
-    const m = e.target.closest('[data-mark]');
-    if (m && i >= 0) { state[i].mark = m.dataset.mark; marks[key(x.items[i])] = { m: m.dataset.mark, a: x.items[i].aspect, r: x.items[i].rid }; save(); draw(); }
-    if (e.target.closest('[data-done]')) {
-      const n = state.filter(s => s.mark).length;
-      if (n < x.items.length) return toast(`Mark all ${x.items.length} elements first (${n} done).`);
-      if (x.mode === 'compare' && state.some(s => s.text.trim().split(/\s+/).length < 3)) return toast('Write a short comparison for each element.');
-      const score = x.mode === 'mark' ? n : state.filter(s => s.first).length;
-      finish('gaps', x.v, score, x.items.length);
-      if (x.mode === 'compare') { (S.notes.gaps ||= []).push({ v: x.v, lang, t: state.map((s, j) => `${x.items[j].name}: ${s.text}`) }); save(); }
-    }
+    if (e.target.closest('[data-done]')) finish('gaps', x.v, state.filter(s => s.first).length, x.items.length);
   });
-  el.addEventListener('input', e => { const c = e.target.closest('.gapcard'); if (e.target.dataset.cmp !== undefined && c) state[+c.dataset.i].text = e.target.value; });
 }
-function italySVG(regions, x, marks) {
+// one hue per aspect of the culture, shared by the cards, the bars and the legend
+const ASP_COL = { food: '#e0823a', landscape: '#5a9e4b', art: '#7d5cc4', heritage: '#b0754a', tradition: '#d0453a', music: '#3a7fc4', craft: '#c49a2a', industry: '#62707d', transport: '#2a9d8f' };
+const ASP = a => ASP_COL[a] || '#8a8170';
+function italySVG(regions, x, found) {
   const S2 = 46, on = new Set(x.items.map(i => i.rid));
   const by = {};
-  for (const v of Object.values(marks)) { (by[v.r] ||= { same: 0, different: 0, new: 0 })[v.m]++; }
+  for (const v of Object.values(found)) if (v.r) by[v.r] = (by[v.r] || 0) + 1;
+  const max = Math.max(3, ...Object.values(by));
   const cells = regions.map(r => {
-    const t = by[r.id], top = t ? Object.entries(t).sort((a, b) => b[1] - a[1])[0] : null;
-    const fill = top && top[1] ? MARK[top[0]].c : '#efe9dc';
+    const n = by[r.id] || 0, k = n / max;
+    const fill = n ? `color-mix(in srgb, #1f8a4c ${Math.round(25 + 60 * k)}%, #f4efe4)` : '#efe9dc';
     const [cx, cy] = r.tile;
-    return `<g><rect x="${cx * S2 + 2}" y="${cy * S2 + 2}" width="${S2 - 4}" height="${S2 - 4}" rx="8" fill="${fill}" stroke="${on.has(r.id) ? '#1d1b19' : '#cfc6b3'}" stroke-width="${on.has(r.id) ? 3 : 1}"/>
-      <text x="${cx * S2 + S2 / 2}" y="${cy * S2 + S2 / 2 + 1}" text-anchor="middle" font-size="11" font-weight="700" fill="#1d1b19">${ABBR[r.id]}</text>
-      ${top && top[1] ? `<text x="${cx * S2 + S2 / 2}" y="${cy * S2 + S2 - 8}" text-anchor="middle" font-size="12" fill="#1d1b19">${MARK[top[0]].s}</text>` : ''}<title>${esc(r.name)}</title></g>`;
+    return `<g><rect x="${cx * S2 + 2}" y="${cy * S2 + 2}" width="${S2 - 4}" height="${S2 - 4}" rx="8" style="fill:${fill}" stroke="${on.has(r.id) ? '#1d1b19' : '#cfc6b3'}" stroke-width="${on.has(r.id) ? 3 : 1}"/>
+      <text x="${cx * S2 + S2 / 2}" y="${cy * S2 + S2 / 2 + 1}" text-anchor="middle" font-size="11" font-weight="700" fill="${k > 0.5 ? '#fff' : '#1d1b19'}">${ABBR[r.id]}</text>
+      ${n ? `<text x="${cx * S2 + S2 / 2}" y="${cy * S2 + S2 - 8}" text-anchor="middle" font-size="10" fill="${k > 0.5 ? '#fff' : '#1d1b19'}">${n}</text>` : ''}<title>${esc(r.name)}: ${n}</title></g>`;
   }).join('');
-  return `<svg class="italy" viewBox="0 0 ${6 * S2} ${8 * S2}" role="img" aria-label="Tile map of the 20 Italian regions; this version's regions are outlined">${cells}</svg>`;
+  return `<svg class="italy" viewBox="0 0 ${6 * S2} ${8 * S2}" role="img" aria-label="Tile map of the 20 Italian regions; this version's regions are outlined, darker regions hold more of your elements">${cells}</svg>`;
 }
-function aspectBars(d, marks) {
+function aspectBars(d, found) {
   const by = {};
-  for (const v of Object.values(marks)) { (by[v.a] ||= { same: 0, different: 0, new: 0 })[v.m]++; }
-  const rows = Object.entries(by);
-  if (!rows.length) return '<p class="muted small">Mark elements to see your gaps by aspect.</p>';
-  return `<table class="bars"><caption class="muted small">Gaps by aspect (same · different · new)</caption>${rows.map(([a, t]) => {
-    const n = t.same + t.different + t.new;
-    return `<tr><th>${esc(d.aspects[a] || a)}</th><td><div class="bar">${['same', 'different', 'new'].map(k => t[k] ? `<span style="width:${100 * t[k] / n}%;background:${MARK[k].c}">${MARK[k].s}${t[k]}</span>` : '').join('')}</div></td></tr>`;
-  }).join('')}</table>`;
+  for (const v of Object.values(found)) if (v.a) by[v.a] = (by[v.a] || 0) + 1;
+  const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
+  if (!rows.length) return '<p class="muted small">Place elements to see the aspects you have met.</p>';
+  const max = rows[0][1];
+  return `<table class="bars"><caption class="muted small">Aspects you have met</caption>${rows.map(([a, n]) =>
+    `<tr><th>${esc(d.aspects[a] || a)}</th><td><div class="bar"><span style="width:${Math.max(12, 100 * n / max)}%;background:${ASP(a)}">${n}</span></div></td></tr>`).join('')}</table>`;
 }
 
 // --------------------------------------------------------------------------------------- 2 story
@@ -306,14 +302,17 @@ function debate(el, x, d, lang) {
 }
 
 // --------------------------------------------------------------------------------------- 4 bingo
+/** The square's picture: the flag travels inside the code (js/flagpics.js), so it shows on every host;
+ *  if a picture still fails, the country code takes its place. */
+const flagPic = cc => `<span class="pic"><img src="${FLAG[cc] || `${W.base}vendor/flags/${cc.toLowerCase()}.svg`}" alt="" onerror="this.parentNode.classList.add('nopic')"><em>${cc}</em></span>`;
 function bingo(el, x, d, lang) {
   let ci = -1;
   const marked = new Set();
   const call = () => (ci >= 0 ? x.squares[x.calls[ci]] : null);
   el.innerHTML = `<div class="caller"><button class="primary" data-call><i data-ic="play"></i> Next call</button><button class="ghost" data-again aria-label="Say the call again"><i data-ic="speaker"></i></button>
-      <b class="calltext" aria-live="polite">${x.audioOnly ? 'Listen carefully: the calls are audio only at B1.' : 'Press “Next call”.'}</b><span class="muted cnt"></span></div>
+      <b class="calltext" aria-live="polite">Press “Next call”.</b><span class="muted cnt"></span></div>
     <div class="card" style="--n:${x.size}" role="grid" aria-label="Bingo card ${x.size} by ${x.size}">${x.squares.map((s, i) => `<button class="sq" data-i="${i}" role="gridcell" aria-label="${esc(s.name)}${x.flags ? ', ' + esc(s.country) : ''}">
-      ${x.flags ? `<img src="${W.base}vendor/flags/${s.cc.toLowerCase()}.svg" alt="">` : ''}<b>${esc(s.name)}</b>${x.level === 'A1' ? `<small>${esc(s.country)}</small>` : ''}</button>`).join('')}</div>`;
+      ${flagPic(s.cc)}<b>${esc(s.name)}</b>${x.level === 'A1' ? `<small>${esc(s.country)}</small>` : ''}</button>`).join('')}</div>`;
   const cnt = el.querySelector('.cnt');
   const lines = () => {
     const n = x.size, L = [];
@@ -327,7 +326,7 @@ function bingo(el, x, d, lang) {
     if (e.target.closest('[data-call]')) {
       if (ci + 1 >= x.calls.length) return toast('No more calls.');
       ci++; const c = call();
-      el.querySelector('.calltext').textContent = x.audioOnly ? `Call ${ci + 1}` : c.call;
+      el.querySelector('.calltext').textContent = c.call;
       cnt.textContent = `${ci + 1}/${x.calls.length}`;
       speak(c.call, lang);
     }
@@ -412,7 +411,7 @@ function audio(el, x, d, lang) {
   const pick = x.questions.map(() => -1);
   const draw = () => {
     el.innerHTML = `<div class="listen"><button class="primary big" data-play aria-label="Listen to the passage"><i data-ic="play"></i> Listen</button><button class="ghost" data-slow>Slower</button>
-      ${x.level !== 'B1' || answered ? `<button class="ghost" data-text aria-expanded="${shown}">${shown ? 'Hide' : 'Show'} the text</button>` : '<span class="muted">B1: no text until you answer.</span>'}
+      <button class="ghost" data-text aria-expanded="${shown}">${shown ? 'Hide' : 'Show'} the text</button>
       <span class="muted">${x.source === 'workbook' ? `From the workbook${x.page ? ', page ' + x.page : ''}` : 'From the open world'}</span></div>
       ${shown ? `<div class="transcript" lang="${lang}">${x.passage.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
       <ol class="qs">${x.questions.map((q, i) => `<li><p><b>${esc(q.q)}</b> ${sayBtn(q.q, lang)}</p><div class="opts" role="radiogroup" aria-label="${esc(q.q)}">${q.choices.map((c, k) => {

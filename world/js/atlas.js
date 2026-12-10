@@ -13,7 +13,7 @@ import * as MI from './milan.js';
 
 let api, C = null, byCC = {}, root = null, R, scene, cam, globe, earth, tex, map, mctx, pin, raf = 0;
 const TW = 4096, TH = 2048, D2R = Math.PI / 180;
-const START = { IT: 'start', GB: 'start', FR: 'start', DE: 'start', ES: 'start' };
+const START = { IT: 'start', GB: 'start', FR: 'start', DE: 'start' };
 const st = () => (S.atlas ||= { on: { ...START }, colors: {}, title: 'My world map', labels: true, grid: true, ocean: '#a9d6ef', fresh: [] });
 const $ = (s, r = root) => r.querySelector(s);
 let names = null, sel = null, site = null, elev = null, tab = 'country';
@@ -165,7 +165,7 @@ function paint() {
     for (const c of C.countries) {
       if (!isOn(c.cc)) continue;
       const fs = Math.max(13, Math.min(46, (c.bbox[2] - c.bbox[0]) / 360 * TW / 7));
-      g.font = `700 ${fs}px Georgia, serif`;
+      g.font = `700 ${fs}px "Barlow Condensed", "Arial Narrow", system-ui, sans-serif`;
       g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.85)'; g.fillStyle = '#2a2622';
       const n = nameOf(c.cc).toUpperCase(), y = Y(c.c[1]) + (c.rings.length && !c.point ? 0 : -18);
       g.strokeText(n, X(c.c[0]), y); g.fillText(n, X(c.c[0]), y);

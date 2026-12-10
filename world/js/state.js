@@ -1,8 +1,8 @@
 // Learner profile, progress and language helpers (saved in this browser only).
 const KEY = 'getrandom.openworld.v1';
 export const TRIAD = ['it', 'en', 'fr'];
-/** Languages on the top rail (the five with ElevenLabs voices and cultural activities). */
-export const RAIL = ['it', 'en', 'fr', 'de', 'es'];
+/** Languages on the top rail (the four with ElevenLabs voices and cultural activities). */
+export const RAIL = ['it', 'en', 'fr', 'de'];
 
 const defaults = () => ({
   lang: 'it', gloss: 'en', track: 'primaria', level: 'A1', onboarded: false,
@@ -12,6 +12,10 @@ const defaults = () => ({
 });
 
 export const S = Object.assign(defaults(), (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
+// Spanish and Danish were retired, and levels stop at A2: move old saves onto what is still offered
+if (!['it', 'en', 'fr', 'de'].includes(S.lang)) S.lang = 'it';
+if (!['it', 'en', 'fr', 'de'].includes(S.gloss)) S.gloss = S.lang === 'en' ? 'it' : 'en';
+if (!['A1', 'A2'].includes(S.level)) S.level = 'A2';
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage full or blocked */ } };
 export const reset = () => { localStorage.removeItem(KEY); location.reload(); };
 
@@ -22,7 +26,7 @@ export const noun = (id, lang = S.lang) => W.world.nouns[id]?.[lang] ?? word(id,
 export const zoneOf = id => W.world.zones.find(z => z.id === id);
 export const langMeta = l => W.world.languages[l];
 export const langColor = l => W.tokens.lang[l]?.color || '#444';
-/** The other two corners of the IT / EN / FR triangle (or IT/EN/FR when learning es/de/da). */
+/** The other two corners of the IT / EN / FR triangle (or IT/EN/FR when learning German). */
 export const others = (l = S.lang) => (TRIAD.includes(l) ? TRIAD.filter(x => x !== l) : TRIAD);
 /** Workbook edition for a language: it and fr have one; English is the bridge between them. */
 export const editionFor = l => (W.books[l] ? l : null);

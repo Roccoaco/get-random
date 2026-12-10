@@ -19,7 +19,7 @@ const icon=(n,label)=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>${labe
 const reduceMotion=()=>{try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 
 /* ================= i18n ================= */
-const LANGS=window.GR_LANGS;const ORDER=['en','it','fr','es','de','da'];const EN=LANGS.en;
+const LANGS=window.GR_LANGS;const ORDER=['en','it','fr','de'];const EN=LANGS.en;
 let LG='en',T=EN,PR=null,regionDN=null,langDN=null,dayCache={};
 function setLang(code){LG=LANGS[code]?code:'en';T=LANGS[LG];dayCache={};
   try{PR=new Intl.PluralRules(T.locale)}catch(e){PR=null}

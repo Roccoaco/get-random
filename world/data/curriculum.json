@@ -5,9 +5,7 @@
   "en",
   "it",
   "fr",
-  "es",
-  "de",
-  "da"
+  "de"
  ],
  "languages": {
   "en": {
@@ -37,15 +35,6 @@
    "listen": "Écoute et trouve-le.",
    "well": "Bravo !"
   },
-  "es": {
-   "name": "Español",
-   "speech": "es-ES",
-   "flag": "ES",
-   "riddle": "Me encuentras {at}. Empiezo por «{L}» y tengo {n} letras.",
-   "find": "¡Encuentra {name}!",
-   "listen": "Escucha y encuéntralo.",
-   "well": "¡Muy bien!"
-  },
   "de": {
    "name": "Deutsch",
    "speech": "de-DE",
@@ -54,15 +43,6 @@
    "find": "Finde {name}!",
    "listen": "Hör zu und finde es.",
    "well": "Super!"
-  },
-  "da": {
-   "name": "Dansk",
-   "speech": "da-DK",
-   "flag": "DK",
-   "riddle": "Du finder mig {at}. Jeg starter med »{L}« og har {n} bogstaver.",
-   "find": "Find {name}!",
-   "listen": "Lyt og find den.",
-   "well": "Godt klaret!"
   }
  },
  "articles": {
@@ -84,26 +64,15 @@
    "les",
    "l'"
   ],
-  "es": [
-   "el",
-   "la",
-   "los",
-   "las"
-  ],
   "de": [
    "der",
    "die",
    "das"
-  ],
-  "da": [
-   "en",
-   "et"
   ]
  },
  "levels": [
   "A1",
-  "A2",
-  "B1"
+  "A2"
  ],
  "themes": {
   "nature": "Nature",
@@ -166,7 +135,7 @@
   },
   "modals": {
    "label": "Modal verbs (can)",
-   "cefr": "B1"
+   "cefr": "A2"
   },
   "time": {
    "label": "Telling the time",
@@ -266,25 +235,19 @@
     "the forest",
     "il bosco",
     "la forêt",
-    "el bosque",
-    "der Wald",
-    "skoven"
+    "der Wald"
    ],
    "at": [
     "in the forest",
     "nel bosco",
     "dans la forêt",
-    "en el bosque",
-    "im Wald",
-    "i skoven"
+    "im Wald"
    ],
    "phrase": [
     "There is a fox behind the tree.",
     "C'è una volpe dietro l'albero.",
     "Il y a un renard derrière l'arbre.",
-    "Hay un zorro detrás del árbol.",
-    "Hinter dem Baum ist ein Fuchs.",
-    "Der er en ræv bag træet."
+    "Hinter dem Baum ist ein Fuchs."
    ]
   },
   {
@@ -302,25 +265,19 @@
     "the park",
     "il parco",
     "le parc",
-    "el parque",
-    "der Park",
-    "parken"
+    "der Park"
    ],
    "at": [
     "in the park",
     "nel parco",
     "dans le parc",
-    "en el parque",
-    "im Park",
-    "i parken"
+    "im Park"
    ],
    "phrase": [
     "The dog is playing near the fountain.",
     "Il cane gioca vicino alla fontana.",
     "Le chien joue près de la fontaine.",
-    "El perro juega cerca de la fuente.",
-    "Der Hund spielt neben dem Brunnen.",
-    "Hunden leger ved springvandet."
+    "Der Hund spielt neben dem Brunnen."
    ]
   },
   {
@@ -338,31 +295,25 @@
     "the beach",
     "la spiaggia",
     "la plage",
-    "la playa",
-    "der Strand",
-    "stranden"
+    "der Strand"
    ],
    "at": [
     "on the beach",
     "sulla spiaggia",
     "sur la plage",
-    "en la playa",
-    "am Strand",
-    "på stranden"
+    "am Strand"
    ],
    "phrase": [
     "It is hot today. Let's go swimming!",
     "Oggi fa caldo. Andiamo a nuotare!",
     "Il fait chaud aujourd'hui. Allons nager !",
-    "Hoy hace calor. ¡Vamos a nadar!",
-    "Heute ist es heiß. Lass uns schwimmen gehen!",
-    "Det er varmt i dag. Lad os gå ud og svømme!"
+    "Heute ist es heiß. Lass uns schwimmen gehen!"
    ]
   },
   {
    "id": "hill",
    "group": "urban",
-   "cefr": "B1",
+   "cefr": "A2",
    "center": [
     90,
     -150
@@ -374,25 +325,19 @@
     "the hill",
     "la collina",
     "la colline",
-    "la colina",
-    "der Hügel",
-    "bakken"
+    "der Hügel"
    ],
    "at": [
     "on the hill",
     "sulla collina",
     "sur la colline",
-    "en la colina",
-    "auf dem Hügel",
-    "på bakken"
+    "auf dem Hügel"
    ],
    "phrase": [
     "From the hill you can see the whole city.",
     "Dalla collina si vede tutta la città.",
     "De la colline, on peut voir toute la ville.",
-    "Desde la colina se puede ver toda la ciudad.",
-    "Vom Hügel aus kann man die ganze Stadt sehen.",
-    "Fra bakken kan man se hele byen."
+    "Vom Hügel aus kann man die ganze Stadt sehen."
    ]
   },
   {
@@ -410,25 +355,19 @@
     "the river",
     "il fiume",
     "la rivière",
-    "el río",
-    "der Fluss",
-    "floden"
+    "der Fluss"
    ],
    "at": [
     "by the river",
     "vicino al fiume",
     "au bord de la rivière",
-    "junto al río",
-    "am Fluss",
-    "ved floden"
+    "am Fluss"
    ],
    "phrase": [
     "The boat passes under the bridge.",
     "La barca passa sotto il ponte.",
     "La barque passe sous le pont.",
-    "La barca pasa por debajo del puente.",
-    "Das Boot fährt unter der Brücke durch.",
-    "Båden sejler under broen."
+    "Das Boot fährt unter der Brücke durch."
    ]
   },
   {
@@ -447,25 +386,19 @@
     "the city centre",
     "il centro",
     "le centre-ville",
-    "el centro",
-    "die Innenstadt",
-    "centrum"
+    "die Innenstadt"
    ],
    "at": [
     "in the city centre",
     "in centro",
     "au centre-ville",
-    "en el centro",
-    "in der Innenstadt",
-    "i centrum"
+    "in der Innenstadt"
    ],
    "phrase": [
     "Turn left at the traffic light, then go straight on.",
     "Al semaforo gira a sinistra, poi vai sempre dritto.",
     "Au feu, tourne à gauche, puis va tout droit.",
-    "En el semáforo, gira a la izquierda y luego sigue recto.",
-    "Bieg an der Ampel links ab und geh dann geradeaus.",
-    "Drej til venstre ved trafiklyset, og gå så ligeud."
+    "Bieg an der Ampel links ab und geh dann geradeaus."
    ]
   },
   {
@@ -485,25 +418,19 @@
     "the station",
     "la stazione",
     "la gare",
-    "la estación",
-    "der Bahnhof",
-    "stationen"
+    "der Bahnhof"
    ],
    "at": [
     "at the station",
     "alla stazione",
     "à la gare",
-    "en la estación",
-    "am Bahnhof",
-    "på stationen"
+    "am Bahnhof"
    ],
    "phrase": [
     "What time does the train to the beach leave?",
     "A che ora parte il treno per la spiaggia?",
     "À quelle heure part le train pour la plage ?",
-    "¿A qué hora sale el tren para la playa?",
-    "Wann fährt der Zug zum Strand ab?",
-    "Hvornår kører toget til stranden?"
+    "Wann fährt der Zug zum Strand ab?"
    ]
   },
   {
@@ -523,25 +450,19 @@
     "the restaurant",
     "il ristorante",
     "le restaurant",
-    "el restaurante",
-    "das Restaurant",
-    "restauranten"
+    "das Restaurant"
    ],
    "at": [
     "at the restaurant",
     "al ristorante",
     "au restaurant",
-    "en el restaurante",
-    "im Restaurant",
-    "på restauranten"
+    "im Restaurant"
    ],
    "phrase": [
     "I would like a glass of water, please.",
     "Vorrei un bicchiere d'acqua, per favore.",
     "Je voudrais un verre d'eau, s'il vous plaît.",
-    "Quisiera un vaso de agua, por favor.",
-    "Ich hätte gern ein Glas Wasser, bitte.",
-    "Jeg vil gerne have et glas vand, tak."
+    "Ich hätte gern ein Glas Wasser, bitte."
    ]
   },
   {
@@ -561,25 +482,19 @@
     "the supermarket",
     "il supermercato",
     "le supermarché",
-    "el supermercado",
-    "der Supermarkt",
-    "supermarkedet"
+    "der Supermarkt"
    ],
    "at": [
     "at the supermarket",
     "al supermercato",
     "au supermarché",
-    "en el supermercado",
-    "im Supermarkt",
-    "i supermarkedet"
+    "im Supermarkt"
    ],
    "phrase": [
     "How much does the cheese cost?",
     "Quanto costa il formaggio?",
     "Combien coûte le fromage ?",
-    "¿Cuánto cuesta el queso?",
-    "Wie viel kostet der Käse?",
-    "Hvad koster osten?"
+    "Wie viel kostet der Käse?"
    ]
   },
   {
@@ -598,25 +513,19 @@
     "the market",
     "il mercato",
     "le marché",
-    "el mercado",
-    "der Markt",
-    "markedet"
+    "der Markt"
    ],
    "at": [
     "at the market",
     "al mercato",
     "au marché",
-    "en el mercado",
-    "auf dem Markt",
-    "på markedet"
+    "auf dem Markt"
    ],
    "phrase": [
     "A kilo of tomatoes and two lemons, please.",
     "Un chilo di pomodori e due limoni, per favore.",
     "Un kilo de tomates et deux citrons, s'il vous plaît.",
-    "Un kilo de tomates y dos limones, por favor.",
-    "Ein Kilo Tomaten und zwei Zitronen, bitte.",
-    "Et kilo tomater og to citroner, tak."
+    "Ein Kilo Tomaten und zwei Zitronen, bitte."
    ]
   },
   {
@@ -636,31 +545,25 @@
     "the art museum",
     "il museo d'arte",
     "le musée d'art",
-    "el museo de arte",
-    "das Kunstmuseum",
-    "kunstmuseet"
+    "das Kunstmuseum"
    ],
    "at": [
     "at the art museum",
     "al museo d'arte",
     "au musée d'art",
-    "en el museo de arte",
-    "im Kunstmuseum",
-    "på kunstmuseet"
+    "im Kunstmuseum"
    ],
    "phrase": [
     "I really like this painting.",
     "Questo quadro mi piace molto.",
     "J'aime beaucoup ce tableau.",
-    "Me gusta mucho este cuadro.",
-    "Dieses Gemälde gefällt mir sehr.",
-    "Jeg kan rigtig godt lide dette maleri."
+    "Dieses Gemälde gefällt mir sehr."
    ]
   },
   {
    "id": "science",
    "group": "culture",
-   "cefr": "B1",
+   "cefr": "A2",
    "center": [
     75,
     18
@@ -674,25 +577,19 @@
     "the science museum",
     "il museo della scienza",
     "le musée des sciences",
-    "el museo de ciencias",
-    "das Wissenschaftsmuseum",
-    "videnskabsmuseet"
+    "das Wissenschaftsmuseum"
    ],
    "at": [
     "at the science museum",
     "al museo della scienza",
     "au musée des sciences",
-    "en el museo de ciencias",
-    "im Wissenschaftsmuseum",
-    "på videnskabsmuseet"
+    "im Wissenschaftsmuseum"
    ],
    "phrase": [
     "The planet turns around the sun.",
     "Il pianeta gira intorno al sole.",
     "La planète tourne autour du soleil.",
-    "El planeta gira alrededor del sol.",
-    "Der Planet dreht sich um die Sonne.",
-    "Planeten drejer rundt om solen."
+    "Der Planet dreht sich um die Sonne."
    ]
   },
   {
@@ -712,25 +609,19 @@
     "the school",
     "la scuola",
     "l'école",
-    "la escuela",
-    "die Schule",
-    "skolen"
+    "die Schule"
    ],
    "at": [
     "at school",
     "a scuola",
     "à l'école",
-    "en la escuela",
-    "in der Schule",
-    "i skolen"
+    "in der Schule"
    ],
    "phrase": [
     "Lessons start at eight o'clock.",
     "Le lezioni cominciano alle otto.",
     "Les cours commencent à huit heures.",
-    "Las clases empiezan a las ocho.",
-    "Der Unterricht beginnt um acht Uhr.",
-    "Undervisningen begynder klokken otte."
+    "Der Unterricht beginnt um acht Uhr."
    ]
   }
  ],
@@ -741,14 +632,12 @@
    "kind": "tree",
    "theme": "nature",
    "cefr": "A1",
-   "n": 16,
+   "n": 34,
    "w": [
     "the tree",
     "l'albero",
     "l'arbre",
-    "el árbol",
-    "der Baum",
-    "et træ"
+    "der Baum"
    ]
   },
   {
@@ -757,14 +646,12 @@
    "kind": "pine",
    "theme": "nature",
    "cefr": "A2",
-   "n": 12,
+   "n": 26,
    "w": [
     "the pine tree",
     "il pino",
     "le pin",
-    "el pino",
-    "die Kiefer",
-    "et fyrretræ"
+    "die Kiefer"
    ]
   },
   {
@@ -779,9 +666,7 @@
     "the mushroom",
     "il fungo",
     "le champignon",
-    "la seta",
-    "der Pilz",
-    "en svamp"
+    "der Pilz"
    ]
   },
   {
@@ -796,9 +681,7 @@
     "the fox",
     "la volpe",
     "le renard",
-    "el zorro",
-    "der Fuchs",
-    "en ræv"
+    "der Fuchs"
    ]
   },
   {
@@ -812,9 +695,7 @@
     "the stone",
     "la pietra",
     "la pierre",
-    "la piedra",
-    "der Stein",
-    "en sten"
+    "der Stein"
    ]
   },
   {
@@ -830,9 +711,7 @@
     "the bird",
     "l'uccello",
     "l'oiseau",
-    "el pájaro",
-    "der Vogel",
-    "en fugl"
+    "der Vogel"
    ]
   },
   {
@@ -846,9 +725,7 @@
     "the bench",
     "la panchina",
     "le banc",
-    "el banco",
-    "die Bank",
-    "en bænk"
+    "die Bank"
    ]
   },
   {
@@ -862,9 +739,7 @@
     "the fountain",
     "la fontana",
     "la fontaine",
-    "la fuente",
-    "der Brunnen",
-    "et springvand"
+    "der Brunnen"
    ]
   },
   {
@@ -880,9 +755,7 @@
     "the flower",
     "il fiore",
     "la fleur",
-    "la flor",
-    "die Blume",
-    "en blomst"
+    "die Blume"
    ]
   },
   {
@@ -897,9 +770,7 @@
     "the swing",
     "l'altalena",
     "la balançoire",
-    "el columpio",
-    "die Schaukel",
-    "en gynge"
+    "die Schaukel"
    ]
   },
   {
@@ -914,9 +785,7 @@
     "the dog",
     "il cane",
     "le chien",
-    "el perro",
-    "der Hund",
-    "en hund"
+    "der Hund"
    ]
   },
   {
@@ -931,9 +800,7 @@
     "the kite",
     "l'aquilone",
     "le cerf-volant",
-    "la cometa",
-    "der Drachen",
-    "en drage"
+    "der Drachen"
    ]
   },
   {
@@ -949,9 +816,7 @@
     "the shell",
     "la conchiglia",
     "le coquillage",
-    "la concha",
-    "die Muschel",
-    "en musling"
+    "die Muschel"
    ]
   },
   {
@@ -966,9 +831,7 @@
     "the beach umbrella",
     "l'ombrellone",
     "le parasol",
-    "la sombrilla",
-    "der Sonnenschirm",
-    "en parasol"
+    "der Sonnenschirm"
    ]
   },
   {
@@ -982,9 +845,7 @@
     "the sandcastle",
     "il castello di sabbia",
     "le château de sable",
-    "el castillo de arena",
-    "die Sandburg",
-    "et sandslot"
+    "die Sandburg"
    ]
   },
   {
@@ -1000,9 +861,7 @@
     "the crab",
     "il granchio",
     "le crabe",
-    "el cangrejo",
-    "die Krabbe",
-    "en krabbe"
+    "die Krabbe"
    ]
   },
   {
@@ -1017,9 +876,7 @@
     "the towel",
     "l'asciugamano",
     "la serviette",
-    "la toalla",
-    "das Handtuch",
-    "et håndklæde"
+    "das Handtuch"
    ]
   },
   {
@@ -1035,9 +892,7 @@
     "the sailing boat",
     "la barca a vela",
     "le voilier",
-    "el velero",
-    "das Segelboot",
-    "en sejlbåd"
+    "das Segelboot"
    ]
   },
   {
@@ -1045,15 +900,13 @@
    "zone": "hill",
    "kind": "windmill",
    "theme": "places",
-   "cefr": "B1",
+   "cefr": "A2",
    "n": 1,
    "w": [
     "the windmill",
     "il mulino a vento",
     "le moulin à vent",
-    "el molino de viento",
-    "die Windmühle",
-    "en vindmølle"
+    "die Windmühle"
    ]
   },
   {
@@ -1068,9 +921,7 @@
     "the sheep",
     "la pecora",
     "le mouton",
-    "la oveja",
-    "das Schaf",
-    "et får"
+    "das Schaf"
    ]
   },
   {
@@ -1086,9 +937,7 @@
     "the cow",
     "la mucca",
     "la vache",
-    "la vaca",
-    "die Kuh",
-    "en ko"
+    "die Kuh"
    ]
   },
   {
@@ -1096,15 +945,13 @@
    "zone": "hill",
    "kind": "chapel",
    "theme": "places",
-   "cefr": "B1",
+   "cefr": "A2",
    "n": 1,
    "w": [
     "the chapel",
     "la cappella",
     "la chapelle",
-    "la capilla",
-    "die Kapelle",
-    "et kapel"
+    "die Kapelle"
    ]
   },
   {
@@ -1119,9 +966,7 @@
     "the bridge",
     "il ponte",
     "le pont",
-    "el puente",
-    "die Brücke",
-    "en bro"
+    "die Brücke"
    ]
   },
   {
@@ -1137,9 +982,7 @@
     "the rowing boat",
     "la barca",
     "la barque",
-    "la barca",
-    "das Ruderboot",
-    "en robåd"
+    "das Ruderboot"
    ]
   },
   {
@@ -1156,9 +999,7 @@
     "the fish",
     "il pesce",
     "le poisson",
-    "el pez",
-    "der Fisch",
-    "en fisk"
+    "der Fisch"
    ]
   },
   {
@@ -1175,9 +1016,7 @@
     "the duck",
     "l'anatra",
     "le canard",
-    "el pato",
-    "die Ente",
-    "en and"
+    "die Ente"
    ]
   },
   {
@@ -1192,9 +1031,7 @@
     "the house",
     "la casa",
     "la maison",
-    "la casa",
-    "das Haus",
-    "et hus"
+    "das Haus"
    ]
   },
   {
@@ -1209,9 +1046,7 @@
     "the traffic light",
     "il semaforo",
     "le feu",
-    "el semáforo",
-    "die Ampel",
-    "et trafiklys"
+    "die Ampel"
    ]
   },
   {
@@ -1226,9 +1061,7 @@
     "the bus stop",
     "la fermata dell'autobus",
     "l'arrêt de bus",
-    "la parada de autobús",
-    "die Bushaltestelle",
-    "et busstoppested"
+    "die Bushaltestelle"
    ]
   },
   {
@@ -1244,9 +1077,7 @@
     "the bus",
     "l'autobus",
     "le bus",
-    "el autobús",
-    "der Bus",
-    "en bus"
+    "der Bus"
    ]
   },
   {
@@ -1261,9 +1092,7 @@
     "the postbox",
     "la cassetta delle lettere",
     "la boîte aux lettres",
-    "el buzón",
-    "der Briefkasten",
-    "en postkasse"
+    "der Briefkasten"
    ]
   },
   {
@@ -1278,9 +1107,7 @@
     "the street lamp",
     "il lampione",
     "le lampadaire",
-    "la farola",
-    "die Straßenlaterne",
-    "en lygtepæl"
+    "die Straßenlaterne"
    ]
   },
   {
@@ -1296,9 +1123,7 @@
     "the bicycle",
     "la bicicletta",
     "le vélo",
-    "la bicicleta",
-    "das Fahrrad",
-    "en cykel"
+    "das Fahrrad"
    ]
   },
   {
@@ -1313,9 +1138,7 @@
     "the train",
     "il treno",
     "le train",
-    "el tren",
-    "der Zug",
-    "et tog"
+    "der Zug"
    ]
   },
   {
@@ -1329,9 +1152,7 @@
     "the platform",
     "il binario",
     "le quai",
-    "el andén",
-    "das Gleis",
-    "en perron"
+    "das Gleis"
    ]
   },
   {
@@ -1340,15 +1161,13 @@
    "kind": "ticketmachine",
    "tint": "#e0a427",
    "theme": "transport",
-   "cefr": "B1",
+   "cefr": "A2",
    "n": 1,
    "w": [
     "the ticket machine",
     "la biglietteria automatica",
     "le distributeur de billets",
-    "la máquina de billetes",
-    "der Fahrkartenautomat",
-    "en billetautomat"
+    "der Fahrkartenautomat"
    ]
   },
   {
@@ -1362,9 +1181,7 @@
     "the clock",
     "l'orologio",
     "l'horloge",
-    "el reloj",
-    "die Uhr",
-    "et ur"
+    "die Uhr"
    ]
   },
   {
@@ -1380,9 +1197,7 @@
     "the suitcase",
     "la valigia",
     "la valise",
-    "la maleta",
-    "der Koffer",
-    "en kuffert"
+    "der Koffer"
    ]
   },
   {
@@ -1397,9 +1212,7 @@
     "the table",
     "il tavolo",
     "la table",
-    "la mesa",
-    "der Tisch",
-    "et bord"
+    "der Tisch"
    ]
   },
   {
@@ -1413,9 +1226,7 @@
     "the chair",
     "la sedia",
     "la chaise",
-    "la silla",
-    "der Stuhl",
-    "en stol"
+    "der Stuhl"
    ]
   },
   {
@@ -1430,9 +1241,7 @@
     "the plate",
     "il piatto",
     "l'assiette",
-    "el plato",
-    "der Teller",
-    "en tallerken"
+    "der Teller"
    ]
   },
   {
@@ -1447,9 +1256,7 @@
     "the glass",
     "il bicchiere",
     "le verre",
-    "el vaso",
-    "das Glas",
-    "et glas"
+    "das Glas"
    ]
   },
   {
@@ -1465,9 +1272,7 @@
     "the menu",
     "il menù",
     "la carte",
-    "la carta",
-    "die Speisekarte",
-    "et menukort"
+    "die Speisekarte"
    ]
   },
   {
@@ -1482,9 +1287,7 @@
     "the pizza",
     "la pizza",
     "la pizza",
-    "la pizza",
-    "die Pizza",
-    "en pizza"
+    "die Pizza"
    ]
   },
   {
@@ -1499,9 +1302,7 @@
     "the waiter",
     "il cameriere",
     "le serveur",
-    "el camarero",
-    "der Kellner",
-    "en tjener"
+    "der Kellner"
    ]
   },
   {
@@ -1515,9 +1316,7 @@
     "the shopping trolley",
     "il carrello",
     "le chariot",
-    "el carrito",
-    "der Einkaufswagen",
-    "en indkøbsvogn"
+    "der Einkaufswagen"
    ]
   },
   {
@@ -1532,9 +1331,7 @@
     "the shelf",
     "lo scaffale",
     "l'étagère",
-    "la estantería",
-    "das Regal",
-    "en hylde"
+    "das Regal"
    ]
   },
   {
@@ -1549,9 +1346,7 @@
     "the bread",
     "il pane",
     "le pain",
-    "el pan",
-    "das Brot",
-    "et brød"
+    "das Brot"
    ]
   },
   {
@@ -1567,9 +1362,7 @@
     "the milk",
     "il latte",
     "le lait",
-    "la leche",
-    "die Milch",
-    "mælk"
+    "die Milch"
    ]
   },
   {
@@ -1584,9 +1377,7 @@
     "the cheese",
     "il formaggio",
     "le fromage",
-    "el queso",
-    "der Käse",
-    "en ost"
+    "der Käse"
    ]
   },
   {
@@ -1601,9 +1392,7 @@
     "the egg",
     "l'uovo",
     "l'œuf",
-    "el huevo",
-    "das Ei",
-    "et æg"
+    "das Ei"
    ]
   },
   {
@@ -1618,9 +1407,7 @@
     "the checkout",
     "la cassa",
     "la caisse",
-    "la caja",
-    "die Kasse",
-    "en kasse"
+    "die Kasse"
    ]
   },
   {
@@ -1635,9 +1422,7 @@
     "the stall",
     "la bancarella",
     "l'étal",
-    "el puesto",
-    "der Stand",
-    "en bod"
+    "der Stand"
    ]
   },
   {
@@ -1653,9 +1438,7 @@
     "the tomato",
     "il pomodoro",
     "la tomate",
-    "el tomate",
-    "die Tomate",
-    "en tomat"
+    "die Tomate"
    ]
   },
   {
@@ -1671,9 +1454,7 @@
     "the lemon",
     "il limone",
     "le citron",
-    "el limón",
-    "die Zitrone",
-    "en citron"
+    "die Zitrone"
    ]
   },
   {
@@ -1689,9 +1470,7 @@
     "the apple",
     "la mela",
     "la pomme",
-    "la manzana",
-    "der Apfel",
-    "et æble"
+    "der Apfel"
    ]
   },
   {
@@ -1706,9 +1485,7 @@
     "the basil",
     "il basilico",
     "le basilic",
-    "la albahaca",
-    "das Basilikum",
-    "basilikum"
+    "das Basilikum"
    ]
   },
   {
@@ -1724,9 +1501,7 @@
     "the olive oil",
     "l'olio d'oliva",
     "l'huile d'olive",
-    "el aceite de oliva",
-    "das Olivenöl",
-    "olivenolie"
+    "das Olivenöl"
    ]
   },
   {
@@ -1741,9 +1516,7 @@
     "the basket",
     "il cesto",
     "le panier",
-    "la cesta",
-    "der Korb",
-    "en kurv"
+    "der Korb"
    ]
   },
   {
@@ -1751,16 +1524,14 @@
    "zone": "market",
    "kind": "scales",
    "theme": "shopping",
-   "cefr": "B1",
+   "cefr": "A2",
    "n": 1,
    "on": "stall",
    "w": [
     "the scales",
     "la bilancia",
     "la balance",
-    "la báscula",
-    "die Waage",
-    "en vægt"
+    "die Waage"
    ]
   },
   {
@@ -1775,9 +1546,7 @@
     "the painting",
     "il quadro",
     "le tableau",
-    "el cuadro",
-    "das Gemälde",
-    "et maleri"
+    "das Gemälde"
    ]
   },
   {
@@ -1791,9 +1560,7 @@
     "the statue",
     "la statua",
     "la statue",
-    "la estatua",
-    "die Statue",
-    "en statue"
+    "die Statue"
    ]
   },
   {
@@ -1808,9 +1575,7 @@
     "the ticket",
     "il biglietto",
     "le billet",
-    "la entrada",
-    "die Eintrittskarte",
-    "en billet"
+    "die Eintrittskarte"
    ]
   },
   {
@@ -1819,15 +1584,13 @@
    "kind": "vase",
    "tint": "#c2683a",
    "theme": "art",
-   "cefr": "B1",
+   "cefr": "A2",
    "n": 2,
    "w": [
     "the vase",
     "il vaso",
     "le vase",
-    "el jarrón",
-    "die Vase",
-    "en vase"
+    "die Vase"
    ]
   },
   {
@@ -1836,15 +1599,13 @@
    "kind": "telescope",
    "tint": "#f3f3f3",
    "theme": "science",
-   "cefr": "B1",
+   "cefr": "A2",
    "n": 1,
    "w": [
     "the telescope",
     "il telescopio",
     "le télescope",
-    "el telescopio",
-    "das Teleskop",
-    "et teleskop"
+    "das Teleskop"
    ]
   },
   {
@@ -1852,15 +1613,13 @@
    "zone": "science",
    "kind": "microscope",
    "theme": "science",
-   "cefr": "B1",
+   "cefr": "A2",
    "n": 1,
    "w": [
     "the microscope",
     "il microscopio",
     "le microscope",
-    "el microscopio",
-    "das Mikroskop",
-    "et mikroskop"
+    "das Mikroskop"
    ]
   },
   {
@@ -1875,9 +1634,7 @@
     "the planet",
     "il pianeta",
     "la planète",
-    "el planeta",
-    "der Planet",
-    "en planet"
+    "der Planet"
    ]
   },
   {
@@ -1892,9 +1649,7 @@
     "the dinosaur",
     "il dinosauro",
     "le dinosaure",
-    "el dinosaurio",
-    "der Dinosaurier",
-    "en dinosaur"
+    "der Dinosaurier"
    ]
   },
   {
@@ -1908,9 +1663,7 @@
     "the robot",
     "il robot",
     "le robot",
-    "el robot",
-    "der Roboter",
-    "en robot"
+    "der Roboter"
    ]
   },
   {
@@ -1924,9 +1677,7 @@
     "the blackboard",
     "la lavagna",
     "le tableau noir",
-    "la pizarra",
-    "die Tafel",
-    "en tavle"
+    "die Tafel"
    ]
   },
   {
@@ -1941,9 +1692,7 @@
     "the desk",
     "il banco",
     "le pupitre",
-    "el pupitre",
-    "die Schulbank",
-    "et skolebord"
+    "die Schulbank"
    ]
   },
   {
@@ -1959,9 +1708,7 @@
     "the book",
     "il libro",
     "le livre",
-    "el libro",
-    "das Buch",
-    "en bog"
+    "das Buch"
    ]
   },
   {
@@ -1977,9 +1724,7 @@
     "the backpack",
     "lo zaino",
     "le sac à dos",
-    "la mochila",
-    "der Rucksack",
-    "en rygsæk"
+    "der Rucksack"
    ]
   },
   {
@@ -1994,9 +1739,7 @@
     "the globe",
     "il mappamondo",
     "le globe",
-    "el globo terráqueo",
-    "der Globus",
-    "en globus"
+    "der Globus"
    ]
   },
   {
@@ -2010,9 +1753,7 @@
     "the noticeboard",
     "la bacheca",
     "le panneau d'affichage",
-    "el tablón de anuncios",
-    "das Schwarze Brett",
-    "en opslagstavle"
+    "das Schwarze Brett"
    ]
   }
  ],
@@ -2025,9 +1766,7 @@
     "the grass",
     "l'erba",
     "l'herbe",
-    "la hierba",
-    "das Gras",
-    "græs"
+    "das Gras"
    ]
   },
   {
@@ -2038,9 +1777,7 @@
     "the sand",
     "la sabbia",
     "le sable",
-    "la arena",
-    "der Sand",
-    "sand"
+    "der Sand"
    ]
   },
   {
@@ -2051,9 +1788,7 @@
     "the sea",
     "il mare",
     "la mer",
-    "el mar",
-    "das Meer",
-    "et hav"
+    "das Meer"
    ]
   },
   {
@@ -2064,9 +1799,7 @@
     "the water",
     "l'acqua",
     "l'eau",
-    "el agua",
-    "das Wasser",
-    "vand"
+    "das Wasser"
    ]
   },
   {
@@ -2077,9 +1810,7 @@
     "the road",
     "la strada",
     "la rue",
-    "la calle",
-    "die Straße",
-    "en vej"
+    "die Straße"
    ]
   },
   {
@@ -2090,9 +1821,7 @@
     "the sky",
     "il cielo",
     "le ciel",
-    "el cielo",
-    "der Himmel",
-    "himlen"
+    "der Himmel"
    ]
   },
   {
@@ -2103,9 +1832,7 @@
     "the square",
     "la piazza",
     "la place",
-    "la plaza",
-    "der Platz",
-    "en plads"
+    "der Platz"
    ]
   }
  ],
@@ -2124,8 +1851,6 @@
     "Bruschetta",
     "Bruschetta",
     "Bruschetta",
-    "Bruschetta",
-    "Bruschetta",
     "Bruschetta"
    ],
    "steps": [
@@ -2133,25 +1858,19 @@
      "Toast the bread.",
      "Tosta il pane.",
      "Fais griller le pain.",
-     "Tuesta el pan.",
-     "Röste das Brot.",
-     "Rist brødet."
+     "Röste das Brot."
     ],
     [
      "Chop the tomato and the basil.",
      "Taglia il pomodoro e il basilico.",
      "Coupe la tomate et le basilic.",
-     "Corta el tomate y la albahaca.",
-     "Schneide die Tomate und das Basilikum.",
-     "Hak tomaten og basilikummen."
+     "Schneide die Tomate und das Basilikum."
     ],
     [
      "Put everything on the bread and add olive oil.",
      "Metti tutto sul pane e aggiungi l'olio d'oliva.",
      "Mets tout sur le pain et ajoute l'huile d'olive.",
-     "Pon todo sobre el pan y añade el aceite de oliva.",
-     "Leg alles auf das Brot und gib Olivenöl dazu.",
-     "Læg det hele på brødet, og tilsæt olivenolie."
+     "Leg alles auf das Brot und gib Olivenöl dazu."
     ]
    ]
   },
@@ -2168,34 +1887,26 @@
     "Cheese omelette",
     "Frittata al formaggio",
     "Omelette au fromage",
-    "Tortilla francesa con queso",
-    "Käse-Omelett",
-    "Omelet med ost"
+    "Käse-Omelett"
    ],
    "steps": [
     [
      "Beat the eggs with the milk.",
      "Sbatti le uova con il latte.",
      "Bats les œufs avec le lait.",
-     "Bate los huevos con la leche.",
-     "Verquirl die Eier mit der Milch.",
-     "Pisk æggene med mælken."
+     "Verquirl die Eier mit der Milch."
     ],
     [
      "Grate the cheese.",
      "Grattugia il formaggio.",
      "Râpe le fromage.",
-     "Ralla el queso.",
-     "Reib den Käse.",
-     "Riv osten."
+     "Reib den Käse."
     ],
     [
      "Cook everything in a pan for five minutes.",
      "Cuoci tutto in padella per cinque minuti.",
      "Fais cuire le tout à la poêle pendant cinq minutes.",
-     "Cocina todo en la sartén durante cinco minutos.",
-     "Brate alles fünf Minuten in der Pfanne.",
-     "Steg det hele på panden i fem minutter."
+     "Brate alles fünf Minuten in der Pfanne."
     ]
    ]
   }
@@ -2219,23 +1930,11 @@
    "station": "High-speed TGV trains need a seat reservation; regional trains are called TER.",
    "museum": "National museums in France are free for EU residents under 26."
   },
-  "es": {
-   "restaurant": "Lunch in Spain is usually between 2 and 4 pm and dinner after 9 pm. Many restaurants offer a 'menú del día' at lunchtime.",
-   "market": "Covered food markets ('mercados') are at the heart of many Spanish neighbourhoods, often with tapas bars inside.",
-   "station": "Spain's high-speed trains are called AVE; luggage goes through a scanner before the platform.",
-   "museum": "The Prado in Madrid has free entry during the last two opening hours."
-  },
   "de": {
    "restaurant": "In Germany you often pay at the table and say the total including the tip; 'Stimmt so' means 'keep the change'.",
    "market": "The weekly market ('Wochenmarkt') sells regional, seasonal produce. Bring your own bag.",
    "station": "Platform displays show the track ('Gleis') and the section (A–F) where your carriage will stop.",
    "museum": "Berlin's Museum Island ('Museumsinsel') groups five world-famous museums on an island in the Spree."
-  },
-  "da": {
-   "restaurant": "Service is included in Danish bills, so tipping is optional. After a meal people say 'Tak for mad' (thanks for the food).",
-   "market": "Food halls such as Torvehallerne in Copenhagen combine market stalls and small eateries.",
-   "station": "Trains, buses and the metro share one ticket system, and you can pay with the Rejsekort travel card.",
-   "museum": "Louisiana, north of Copenhagen, is a modern art museum with a sculpture park by the sea."
   }
  },
  "workbook": {
@@ -2254,8 +1953,8 @@
    },
    "secondaria2": {
     "label": "Secondaria di secondo grado",
-    "cefr": "B1",
-    "range": "A2–B1 (B2)"
+    "cefr": "A2",
+    "range": "A2"
    }
   },
   "themeZones": {

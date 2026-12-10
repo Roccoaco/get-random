@@ -16,7 +16,7 @@ const ITEMS = [
   { p: 'book', model: 'notebook', label: 'Notebook', hint: 'Your words and sketches', col: '#a8dcd1' },
   { p: 'me', model: 'passport', label: 'Passport', hint: 'Language, level, voice', col: '#efc9b0' },
 ];
-const HELLO = { it: 'Ciao!', en: 'Hello!', fr: 'Bonjour !', de: 'Hallo!', es: '¡Hola!', da: 'Hej!' };
+const HELLO = { it: 'Ciao!', en: 'Hello!', fr: 'Bonjour !', de: 'Hallo!' };
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 let root, card, canvas, R = null, scene, cam, tiles = [], raf = 0, isOpen = false, t0 = 0, last = 0, opts, opener = null;

@@ -239,7 +239,7 @@ function signs() {
 // Names that float over the landmarks, always the same size on screen, so they can be seen from afar
 function labels() {
   for (const p of allSpots()) {
-    const cv = document.createElement('canvas'), g = cv.getContext('2d'), f = '700 34px Georgia, serif';
+    const cv = document.createElement('canvas'), g = cv.getContext('2d'), f = '700 34px "Barlow Condensed", "Arial Narrow", system-ui, sans-serif';
     g.font = f; const w = Math.ceil(g.measureText(p.name).width) + 40; cv.width = w; cv.height = 56;
     g.fillStyle = 'rgba(255,252,245,.94)'; g.beginPath(); g.roundRect(2, 2, w - 4, 52, 26); g.fill(); g.strokeStyle = '#c9b48a'; g.lineWidth = 3; g.stroke();
     g.font = f; g.fillStyle = '#2a2622'; g.textBaseline = 'middle'; g.fillText(p.name, 20, 30);
