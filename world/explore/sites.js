@@ -1,6 +1,6 @@
 /* ============ EXPLORE SITES — the cities' real Blender landmarks in place of the stand-in blocks ============
    Loads after host.js, explore.js, survey.js and pf-blender.js, and before after.js. ▶ on a city pin opens a walkable site
-   built from that city's models (sites/<city>.bin, packed by tools/sites.py from pf-blender.zip): the named landmarks
+   built from that city's models (sites/<city>.zip, packed by tools/sites.py from pf-blender.zip): the named landmarks
    stand round a central plaza, each turned to face it, the street's own houses and blocks close the ring, its vehicles
    wait on the ring road and street furniture dots the plaza, and people and pigeons go about it. A planet opens its canvas centrepiece in its own palette.
    The sun is the real sun over the city now, the survey tools measure the real geometry, and the walls are the models'
@@ -13,14 +13,19 @@ var SITE = {packs: {}, on: false, labels: [], post: null, life: []};
 /* ---------- the packs ---------- */
 function siteFetch(file) {
   if (SITE.packs[file]) return SITE.packs[file];
-  return SITE.packs[file] = fetch('sites/' + file + '.bin').then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return r.arrayBuffer() }).then(async ab => {
-    let u = new Uint8Array(ab);
-    if (u[0] === 0x1f && u[1] === 0x8b) {   // gzip: unzip in the browser
-      const s = new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip')); ab = await new Response(s).arrayBuffer(); u = new Uint8Array(ab);
-    }
-    const n = new DataView(ab).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + n))), base = 4 + n + (-n & 3);
+  return SITE.packs[file] = siteURL(file).then(u => fetch(u)).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return r.arrayBuffer() }).then(async zip => {
+    // a zip with one entry: read its local header, then inflate the entry in the browser
+    const dv = new DataView(zip); if (dv.getUint32(0, true) !== 0x04034b50) throw new Error(file + ': not a zip');
+    const method = dv.getUint16(8, true), size = dv.getUint32(18, true), at = 30 + dv.getUint16(26, true) + dv.getUint16(28, true), raw = new Uint8Array(zip, at, size);
+    const ab = method === 0 ? raw.slice().buffer : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+    const u = new Uint8Array(ab), n = new DataView(ab).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + n))), base = 4 + n + (-n & 3);
     return {models: head.models, buf: ab, base, geo: {}};
   }).catch(e => { delete SITE.packs[file]; throw e });
+}
+// where a pack lives: sites/<city>.zip, or the url sites/assets.json gives it (the published artifact keeps the packs as assets)
+function siteURL(file) {
+  SITE.map = SITE.map || fetch('sites/assets.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  return SITE.map.then(m => m[file] || 'sites/' + file + '.zip');
 }
 function siteTables() { return SITE.tables || (SITE.tables = fetch('sites/materials.json').then(r => r.json()).then(t => { PFB.setTables(t); SITE.T = t; return t })) }
 const pad4 = n => n + (-n & 3);

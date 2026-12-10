@@ -104,7 +104,7 @@ python3 world/tools/milan.py ingest painted-front-milan.zip
 
 Without them, the train to Milan is not offered.
 
-**Explore city sites.** `world/explore/sites/*.bin` (60 MB) are committed. To rebuild them from the Painted Front Blender zip:
+**Explore city sites.** `world/explore/sites/*.zip` (60 MB) are committed. To rebuild them from the Painted Front Blender zip:
 
 ```bash
 python3 world/tools/sites.py pf-blender.zip

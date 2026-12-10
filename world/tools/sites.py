@@ -3,17 +3,17 @@
     python tools/sites.py path/to/pf-blender.zip        (or the unpacked folder)
 
 Reads models/<city>.json (one per city, plus canvas.json for the twelve painted planets and urban.json
-for street furniture) and writes explore/sites/<city>.bin for each. A .bin is gzip of:
+for street furniture) and writes explore/sites/<city>.zip for each: a zip archive holding one deflated file, site.pack, which is:
 
     uint32 header length | header JSON (utf-8) | padding to 4 bytes | the geometry, part after part
 
 The header lists every model: {name: {parts: [[part, vertexCount, indexCount, i32, offset, min xyz, size xyz]],
 col: coarse walls, vox: fine colliders}}. A part's bytes are, in order and each padded to 4 bytes:
 positions as uint16 xyz across the part's own bounding box, normals as int8 xyz, ambient occlusion as
-uint8, and the indices (uint16, or uint32 when i32). The browser unzips it with DecompressionStream.
+uint8, and the indices (uint16, or uint32 when i32). The browser unzips it with DecompressionStream('deflate-raw').
 Units are metres, +y up, north -z, exactly as in the Blender export.
 """
-import base64, gzip, json, struct, sys, zipfile
+import base64, json, struct, sys, zipfile, io
 from pathlib import Path
 from array import array
 
@@ -68,7 +68,11 @@ def pack(raw):
     models = {k: v for k, v in models.items() if v['parts']}
     head = json.dumps({'v': 1, 'models': models}, separators=(',', ':')).encode()
     body = struct.pack('<I', len(head)) + pad4(head) + bytes(blob)
-    return gzip.compress(body, 9, mtime=0), len(models)
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        info = zipfile.ZipInfo('site.pack', date_time=(2026, 1, 1, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED
+        z.writestr(info, body)
+    return out.getvalue(), len(models)
 
 
 def main(src):
@@ -76,7 +80,7 @@ def main(src):
     total = 0
     for city, raw in sources(src):
         data, n = pack(raw)
-        (OUT / f'{city}.bin').write_bytes(data)
+        (OUT / f'{city}.zip').write_bytes(data)
         total += len(data)
         print(f'{city:12s} {n:3d} models  {len(raw) / 1e6:6.1f} MB -> {len(data) / 1e6:5.1f} MB')
     print(f'total {total / 1e6:.1f} MB in {OUT.relative_to(ROOT)}')

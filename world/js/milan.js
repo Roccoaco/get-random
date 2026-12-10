@@ -62,9 +62,17 @@ export const isOn = () => on;
 /** The button the village station, the menu and the Atlas offer. */
 export const trainButton = cls => (D ? `<button class="${cls || 'chip go'}" data-milan="${on ? 'home' : 'go'}"><i data-ic="${on ? 'compass' : 'pin'}"></i> ${on ? 'Train back to the village' : 'Train to Milano Centrale'}</button>` : '');
 
+// the geometry: assets/milan.bin, or the same bytes inside a one-entry zip (how the published artifact keeps it)
+async function geometry(url) {
+  const zip = await (await fetch(url)).arrayBuffer(), dv = new DataView(zip);
+  if (dv.getUint32(0, true) !== 0x04034b50) return zip;
+  const size = dv.getUint32(18, true), at = 30 + dv.getUint16(26, true) + dv.getUint16(28, true), raw = new Uint8Array(zip, at, size);
+  if (dv.getUint16(8, true) === 0) return raw.slice().buffer;
+  return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+}
 async function build() {
   const t0 = performance.now();
-  const buf = await (await fetch(`${W.base}${D.bin.path}`)).arrayBuffer();
+  const buf = await geometry(/^(\/|https:)/.test(D.bin.path) ? D.bin.path : `${W.base}${D.bin.path}`);
   root = new THREE.Group(); root.name = 'milan'; root.visible = false; api.scene.add(root);
   // landmarks
   const geos = {};
