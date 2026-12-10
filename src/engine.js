@@ -622,6 +622,10 @@ function vCommons(){
       <label class="f" for="cn">${esc(t('f_why'))}<textarea id="cn" rows="3" maxlength="280" placeholder="${esc(t('ph_why'))}"></textarea></label>
       <button class="btn primary" data-act="postWeek" ${db?'':'disabled'}>${icon('share')}${esc(t('post_commons'))}</button>
       <p class="muted" style="font-size:.8rem">${esc(t('commons_privacy'))}</p>
+      <h3 style="margin-top:6px">${esc(t('sh_h'))}</h3>
+      <div class="share-to"><a class="btn wa" id="shwa" href="${esc(waURL(S.weeks[0]||curWeek(),''))}" target="_blank" rel="noopener">${waIcon()}${esc(t('sh_wa'))}</a>
+        <button class="btn" data-act="sharePdf">${pdfIcon()}${esc(t('sh_pdf'))}</button></div>
+      <p class="muted" style="font-size:.8rem">${esc(t('sh_note'))}</p>
     </aside>
   </div>`}
 async function postWeek(w,note){if(!db||!w)return;
@@ -742,9 +746,9 @@ document.addEventListener('submit',ev=>{
 document.addEventListener('change',ev=>{const x=ev.target;
   if(x.dataset.move){const v=x.value;if(!v)return;const f=findEv(x.dataset.move);if(!f)return;if(v==='up')moveEv(x.dataset.move,f.key,Math.max(0,f.idx-1));else if(v==='down')moveEv(x.dataset.move,f.key,f.idx+2);else moveEv(x.dataset.move,v,null);render();const sel=$('#mv-'+x.dataset.move);if(sel)sel.focus();toast(t('toast_moved'))}
   if(x.dataset.movefolder){const it=S.items.find(i=>i.id===x.dataset.movefolder);it.folder=x.value;save();render();toast(t('toast_moved_to',{f:folderName(S.folders.find(f=>f.id===x.value))}))}
-  if(HOSTED&&x.id==='cw'){C.pick=x.value;updateGhLink()}
+  if(x.id==='cw'){if(HOSTED)C.pick=x.value;updateGhLink()}
   if(x.dataset.bind==='wkstart'&&x.value){const w=curWeek();w.start=x.value;if(w.auto&&w.auto.k==='week_of')w.auto.d=x.value;save();render()}});
-document.addEventListener('input',ev=>{const x=ev.target;if(HOSTED&&(x.id==='cn'||x.id==='cw'))updateGhLink();if(x.dataset.bind==='dq'){readDiary();dq=x.value;const pos=x.selectionStart;render();const s=$('#dsearch');s.focus();try{s.setSelectionRange(pos,pos)}catch(e){}}});
+document.addEventListener('input',ev=>{const x=ev.target;if(x.id==='cn'||x.id==='cw')updateGhLink();if(x.dataset.bind==='dq'){readDiary();dq=x.value;const pos=x.selectionStart;render();const s=$('#dsearch');s.focus();try{s.setSelectionRange(pos,pos)}catch(e){}}});
 window.addEventListener('hashchange',()=>{const v=location.hash.replace('#','');if(VIEWS.includes(v)&&v!==view){view=v;render();if(v==='commons')subscribeCommons()}});
 
 /* ================= boot ================= */

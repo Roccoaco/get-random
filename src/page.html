@@ -35,12 +35,14 @@
 <main id="main" tabindex="-1"></main>
 <a id="ow-back" href="world/" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back to the Open World</span></a>
 <script>
-/* Coming from the Open World (world/, its "Get Random" button adds ?from=world): keep a way back for the whole visit */
-(function(){var q=/[?&]from=world\b/.test(location.search),k='getrandom.fromWorld';
-try{if(q)sessionStorage.setItem(k,'1');if(!q&&!sessionStorage.getItem(k))return;}catch(e){if(!q)return;}
-var a=document.getElementById('ow-back'),l='en';try{l=(JSON.parse(localStorage.getItem('getrandom.openworld.v1'))||{}).lang||'en'}catch(e){}
+/* The way back to the Open World. On the website it shows when you arrive from world/ (its "Get Random" button adds ?from=world)
+   and stays for the visit; in the claude.ai artifact it is always there and opens the Open World artifact. */
+addEventListener('load',function(){var a=document.getElementById('ow-back'),k='getrandom.fromWorld',art=!!window.claude,q=/[?&]from=world\b/.test(location.search);
+if(art){a.href='https://claude.ai/artifact/RwbpkTtnh6ZLZaiKpzCKkJ';a.target='_blank';a.rel='noopener'}
+else{try{if(q)sessionStorage.setItem(k,'1');if(!q&&!sessionStorage.getItem(k))return;}catch(e){if(!q)return;}}
+var l='en';try{l=(JSON.parse(localStorage.getItem('getrandom.openworld.v1'))||{}).lang||(document.documentElement.lang||'en').slice(0,2)}catch(e){}
 var t={it:"Torna all'Open World",fr:"Retour à l'Open World",es:'Volver al Open World',de:'Zurück zur Open World',da:'Tilbage til Open World'}[l];
-if(t)a.querySelector('span').textContent=t;a.hidden=false;document.body.style.paddingBottom='76px';})();
+if(t)a.querySelector('span').textContent=t;a.hidden=false;document.body.style.paddingBottom='76px';});
 </script>
 <footer><div class="wrap" id="foot"></div></footer>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
