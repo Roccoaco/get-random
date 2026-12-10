@@ -153,7 +153,10 @@ const legs = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.3), new THREE.Mes
 [body, head, scarf, pack, legs].forEach(m => { m.castShadow = true; hero.add(m); });
 scene.add(hero);
 const P = { x: world.spawn[0], z: world.spawn[1], y: 0, yaw: Math.PI, camYaw: 0, camPitch: 0.38, dist: 11, vy: 0 };
+if (S.at && S.region !== 'milan' && !blocked(S.at[0], S.at[1])) { P.x = S.at[0]; P.z = S.at[1]; P.camYaw = S.at[2] || 0; }   // back where you left off
 P.y = groundAt(P.x, P.z);
+// keep your place when you go to Get Random (or close the tab), so coming back puts you where you were
+addEventListener('pagehide', () => { if (!MI.isOn()) S.at = [Math.round(P.x * 10) / 10, Math.round(P.z * 10) / 10, Math.round(P.camYaw * 100) / 100]; save(); });
 const keys = new Set();
 addEventListener('keydown', e => {
   if (e.target.closest('input, textarea, select, [contenteditable]') || document.body.classList.contains('menu-open')) return;
