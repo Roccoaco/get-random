@@ -297,7 +297,7 @@ function renderChrome(){
   $('#langhead').lastChild.textContent=t('lang_label');$('#langlist').setAttribute('aria-label',t('lang_label'));
   $('#langlist').innerHTML='<span class="lang-ind" aria-hidden="true"></span>'+ORDER.map((c,i)=>{const L=LANGS[c];let sub='';try{sub=langDN?langDN.of(c):''}catch(e){}if(!sub||sub.toLocaleLowerCase()===L.native.toLocaleLowerCase())sub=c===LG?'':L.english;
     return `<li role="option" id="lo-${c}" data-lang="${c}" aria-selected="${c===LG}" style="--i:${i}"><span class="lc">${c.toUpperCase()}</span><span class="ln"><b lang="${c}">${esc(L.native)}</b>${sub?`<small>${esc(cap(sub))}</small>`:''}</span><svg class="ck" aria-hidden="true"><use href="#i-check"/></svg></li>`}).join('');
-  $('#foot').textContent=t('footer')+' '+t('tagline');
+  $('#foot').textContent=t(HOSTED?'footer_h':'footer')+' '+t('tagline');
   renderNav()}
 function render(){renderNav();const m=$('#main');const f={compass:vCompass,toolbox:vToolbox,happenings:vHappenings,diary:vDiary,library:vLibrary,commons:vCommons,science:vScience}[view];m.innerHTML=f();if(view==='diary')hydrateDiary()}
 
@@ -587,7 +587,7 @@ function subscribeCommons(){if(HOSTED){loadGH(false);return}if(!db||C.unsub)retu
 function vCommonsGH(){
   const posts=GH.items.map(p=>{const w=decodeWeek(p.code);return w?Object.assign({w},p):null}).filter(Boolean);
   const pickW=S.weeks.find(w=>w.id===C.pick)||curWeek();
-  return `<section class="band"><div class="wrap band-in" style="padding-block:22px 20px"><div style="display:grid;gap:8px"><p class="eyebrow">${esc(t('commons_eyebrow'))}</p><h1>${esc(t('commons_h1'))}</h1><p class="lede">${esc(t('commons_lede'))}</p></div></div></section>
+  return `<section class="band"><div class="wrap band-in" style="padding-block:22px 20px"><div style="display:grid;gap:8px"><p class="eyebrow">${esc(t('commons_eyebrow'))}</p><h1>${esc(t('commons_h1'))}</h1><p class="lede">${esc(t('sh_lede'))}</p></div></div></section>
   <div class="wrap two">
     <section style="min-width:0;display:grid;gap:12px;align-content:start">
       <div class="row" style="justify-content:space-between"><p class="muted" style="font-size:.88rem;max-width:62ch">${esc(t('gh_notice'))}</p><button class="btn sm" data-act="ghRefresh">${icon('reroll')}${esc(t('gh_refresh'))}</button></div>
@@ -595,7 +595,7 @@ function vCommonsGH(){
       ${GH.state==='err'?`<div class="notice">${esc(t('gh_err'))} <a href="https://github.com/${REPO}/issues" target="_blank" rel="noopener">github.com/${REPO}/issues</a></div>`:''}
       <div class="cards">${posts.map(p=>`<article class="item">${p.login?`<div class="row" style="gap:6px"><span class="tag">${esc(t('gh_by',{x:p.login}))}</span><span class="tag">${esc(t('gh_likes',{n:p.likes}))}</span></div>`:''}<h4 style="font-family:var(--display);font-size:1.5rem;font-weight:800">${esc(weekName(p.w))}</h4>${p.note?`<p class="muted">“${esc(p.note)}”</p>`:''}
         <ol style="margin:0;padding-left:1.2rem;font-size:.86rem;display:grid;gap:2px">${p.w.days.map((d,i)=>`<li value="${i+1}"><b>${esc(DayS(i))}</b> ${esc(d.map(evTitle).join(' + ')||t('free'))}</li>`).join('')}</ol>
-        <div class="row"><button class="btn sm primary" data-act="adoptGh" data-id="${esc(p.id)}">${icon('plus')}${esc(t('adopt'))}</button>${/^https:\/\/github\.com\//.test(p.url)?`<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(t('gh_open'))}</a>`:''}</div></article>`).join('')||(GH.state==='ok'?`<p class="muted">${esc(t('commons_empty'))}</p>`:'')}</div>
+        <div class="row"><button class="btn sm primary" data-act="adoptGh" data-id="${esc(p.id)}">${icon('plus')}${esc(t('adopt'))}</button>${/^https:\/\/github\.com\//.test(p.url)?`<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(t('gh_open'))}</a>`:''}</div></article>`).join('')||(GH.state==='ok'?`<p class="muted">${esc(t('sh_empty'))}</p>`:'')}</div>
     </section>
     <aside class="panel"><h2>${esc(t('sh_h'))}</h2>
       <label class="f" for="cw">${esc(t('f_week'))}<select id="cw">${S.weeks.map(w=>`<option value="${w.id}"${w.id===pickW.id?' selected':''}>${esc(weekName(w))}</option>`).join('')}</select></label>
