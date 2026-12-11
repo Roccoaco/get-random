@@ -19,7 +19,7 @@ const $ = s => document.querySelector(s);
 // footprint of the building (world coordinates): the restaurant zone is centred at (-15, 80)
 const B = { cx: -15, cz: 82, hw: 9, hd: 8, h: 4.2, door: 1.25, t: 0.3 };
 const inside = (x, z, m = 0) => Math.abs(x - B.cx) < B.hw - m && Math.abs(z - B.cz) < B.hd - m;
-let floorY = 0, roof, walls = {}, group, board, boardTex, tables = [], served = [], light;
+let signTex, floorY = 0, roof, walls = {}, group, board, boardTex, tables = [], served = [], light;
 
 /** Called before the world is built: the restaurant's tables, plates and waiter move indoors (built
  *  here), and the noticeboard that stood where the building now stands moves outside the door. */
@@ -125,12 +125,9 @@ function build() {
   chim.add(stack, cap, cap2); roof.add(chim);
   group.add(roof);
   // sign over the door
-  const sign = tex(512, 128, (c, w, hh) => {
-    c.fillStyle = '#2f6b46'; c.fillRect(0, 0, w, hh); c.strokeStyle = '#f2c94c'; c.lineWidth = 8; c.strokeRect(8, 8, w - 16, hh - 16);
-    c.fillStyle = '#fbf4e2'; c.font = '700 64px "Barlow Condensed", "Arial Narrow", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Trattoria da Sara', w / 2, hh / 2 + 4);
-  });
+  signTex = tex(1024, 256, () => {}); paintSign();
   // a board facing the street (+x): BoxGeometry face 0 is +x
-  const green = mat('#2f6b46'), sm = new THREE.MeshStandardMaterial({ map: sign });
+  const green = mat('#2f6b46'), sm = new THREE.MeshStandardMaterial({ map: signTex });
   const sg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 3.6), [sm, green, green, green, green, green]);
   sg.position.set(hw + 0.25, 3.35, 0); group.add(sg);
   const awning = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, door * 2 + 1), mat('#a54e2e')); awning.position.set(hw + 0.7, 2.85, 0); awning.rotation.z = -0.25; group.add(awning);
@@ -143,9 +140,9 @@ function build() {
   const coffee = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.7), mat('#b8b8b8', { metalness: 0.7, roughness: 0.3 })); coffee.position.set(-hw + 2.4, 1.43, -2.4); group.add(coffee);
   const kdoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.4, 1.3), mat('#5a3a22')); kdoor.position.set(-hw + 0.2, 1.2, -5.5); group.add(kdoor);
   // chalkboard menu on the north wall (redrawn when the language changes)
-  boardTex = tex(512, 384, () => {});
-  board = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.4, 0.08), [mat('#5a3a22'), mat('#5a3a22'), mat('#5a3a22'), mat('#5a3a22'), new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.95 }), mat('#5a3a22')]);
-  board.position.set(-3.2, 2.2, -hd + 0.22); group.add(board);
+  boardTex = tex(1024, 720, () => {}); boardTex.anisotropy = 8;
+  board = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.95, 0.08), [mat('#5a3a22'), mat('#5a3a22'), mat('#5a3a22'), mat('#5a3a22'), new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.95 }), mat('#5a3a22')]);
+  board.position.set(-3.2, 2.25, -hd + 0.22); group.add(board);
   paintBoard();
   // lamps
   for (const [x, z] of [[-2, -3.5], [3, -3.5], [-2, 3.5], [3, 3.5]]) {
@@ -184,19 +181,60 @@ function put(vid, kind, x, z, yaw, lift = 0) {
   api.scene.add(g); api.register(g, vid, [x, floorY + lift, z]);
   return g;
 }
+const fit = (c, text, max, size, font) => { let z = size; do { c.font = font.replace('{z}', z); z -= 2; } while (c.measureText(text).width > max && z > 12); };
+/** The sign over the door: the restaurant's name in the language you are learning. */
+function paintSign() {
+  if (!R || !signTex) return;
+  const c = signTex.image.getContext('2d'), w = 1024, hh = 256, name = R.name[S.lang] || R.name.it;
+  c.fillStyle = '#2f6b46'; c.fillRect(0, 0, w, hh);
+  c.strokeStyle = '#f2c94c'; c.lineWidth = 12; c.strokeRect(14, 14, w - 28, hh - 28);
+  c.lineWidth = 3; c.strokeRect(32, 32, w - 64, hh - 64);
+  c.fillStyle = '#fbf4e2'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  fit(c, name, w - 120, 120, '700 {z}px "Barlow Condensed", "Arial Narrow", sans-serif'); c.fillText(name, w / 2, hh / 2 - 18);
+  c.fillStyle = '#f2c94c'; c.font = 'italic 600 46px Georgia, "Times New Roman", serif'; c.fillText(R.tagline?.[S.lang] || '', w / 2, hh - 52);
+  signTex.needsUpdate = true;
+}
+/** The chalkboard on the wall: the whole menu in chalk, in two columns, with dotted leaders to the prices. */
 function paintBoard() {
   if (!R || !boardTex) return;
-  const c = boardTex.image.getContext('2d'), w = 512, h = 384, L = S.lang;
-  c.fillStyle = '#26332b'; c.fillRect(0, 0, w, h);
-  c.fillStyle = '#f5f0e1'; c.textAlign = 'center'; c.font = '700 42px "Barlow Condensed", "Arial Narrow", sans-serif';
-  c.fillText(R.menuTitle[L], w / 2, 50);
-  c.textAlign = 'left'; let y = 92;
-  for (const cat of R.menu) {
-    c.fillStyle = '#f2c94c'; c.font = '700 22px "Barlow Condensed", sans-serif'; c.fillText(cat.title[L].toUpperCase(), 28, y); y += 24;
-    c.fillStyle = '#f5f0e1'; c.font = '20px "Atkinson Hyperlegible", system-ui, sans-serif';
-    for (const it of cat.items.slice(0, 3)) { c.fillText(it.name[L], 40, y); c.textAlign = 'right'; c.fillText(it.p + ' ' + R.currency, w - 28, y); c.textAlign = 'left'; y += 22; }
-    y += 6;
-  }
+  const c = boardTex.image.getContext('2d'), w = 1024, h = 720, L = S.lang;
+  // slate with chalk dust, inside a wooden frame
+  c.fillStyle = '#5a3a22'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#7a5232'; c.fillRect(6, 6, w - 12, h - 12);
+  const g = c.createRadialGradient(w / 2, h / 2, 80, w / 2, h / 2, w * 0.7); g.addColorStop(0, '#2f3d34'); g.addColorStop(1, '#1f2a23');
+  c.fillStyle = g; c.fillRect(28, 28, w - 56, h - 56);
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(245,240,225,${0.02 + rnd() * 0.05})`; c.fillRect(28 + rnd() * (w - 56), 28 + rnd() * (h - 56), 1 + rnd() * 3, 1 + rnd() * 2); }
+  for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(245,240,225,0.035)'; c.beginPath(); c.ellipse(80 + rnd() * (w - 160), 80 + rnd() * (h - 160), 60 + rnd() * 90, 18 + rnd() * 20, rnd() * 3, 0, 7); c.fill(); }
+  const chalk = '#f5f0e1', sun = '#f2c94c', pink = '#f0a28a';
+  c.textBaseline = 'alphabetic'; c.textAlign = 'center';
+  c.fillStyle = sun; c.font = '600 26px "Barlow Condensed", "Arial Narrow", sans-serif'; c.fillText((R.name[L] || '').toUpperCase(), w / 2, 76);
+  c.fillStyle = chalk; c.font = 'italic 700 64px Georgia, "Times New Roman", serif'; c.fillText(R.menuTitle[L], w / 2, 140);
+  c.strokeStyle = chalk; c.lineWidth = 3; c.beginPath(); c.moveTo(w / 2 - 150, 160); c.bezierCurveTo(w / 2 - 50, 172, w / 2 + 50, 148, w / 2 + 150, 160); c.stroke();
+  const cols = [R.menu.slice(0, 2), R.menu.slice(2)], cx = [64, w / 2 + 28], cw = w / 2 - 92;
+  cols.forEach((cats, k) => {
+    let y = 222;
+    for (const cat of cats) {
+      c.textAlign = 'left'; c.fillStyle = k ? pink : sun; c.font = '700 30px "Barlow Condensed", "Arial Narrow", sans-serif';
+      c.fillText(cat.title[L].toUpperCase(), cx[k], y);
+      c.strokeStyle = c.fillStyle; c.lineWidth = 2; c.beginPath(); c.moveTo(cx[k], y + 8); c.lineTo(cx[k] + c.measureText(cat.title[L].toUpperCase()).width, y + 8); c.stroke();
+      y += 42;
+      for (const it of cat.items) {
+        const price = `${it.p} ${R.currency}`;
+        c.fillStyle = chalk; c.font = '28px "Atkinson Hyperlegible", system-ui, sans-serif';
+        c.textAlign = 'right'; c.fillText(price, cx[k] + cw, y); const pw = c.measureText(price).width;
+        c.textAlign = 'left'; fit(c, it.name[L], cw - pw - 40, 28, '{z}px "Atkinson Hyperlegible", system-ui, sans-serif'); c.fillText(it.name[L], cx[k], y);
+        const nw = c.measureText(it.name[L]).width;
+        c.fillStyle = 'rgba(245,240,225,0.45)'; for (let x = cx[k] + nw + 10; x < cx[k] + cw - pw - 10; x += 10) c.fillRect(x, y - 4, 3, 3);
+        y += 38;
+      }
+      y += 22;
+    }
+  });
+  // a little chalk drawing: a glass and a fork in the corner
+  c.strokeStyle = 'rgba(245,240,225,0.7)'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(w - 120, 70); c.lineTo(w - 100, 110); c.lineTo(w - 80, 70); c.closePath(); c.moveTo(w - 100, 110); c.lineTo(w - 100, 140); c.moveTo(w - 115, 140); c.lineTo(w - 85, 140); c.stroke();
+  c.beginPath(); for (const dx of [-8, 0, 8]) { c.moveTo(96 + dx, 64); c.lineTo(96 + dx, 86); } c.moveTo(88, 86); c.quadraticCurveTo(96, 96, 104, 86); c.moveTo(96, 92); c.lineTo(96, 140); c.stroke();
   boardTex.needsUpdate = true;
 }
 
@@ -218,7 +256,7 @@ export function tick(P, camera) {
 }
 export const camLimit = (P) => (group && inside(P.x, P.z, 0.2) ? 6.5 : Infinity);
 export function setVisible(v) { if (group) group.visible = v; }
-export function onLang() { paintBoard(); }
+export function onLang() { paintBoard(); paintSign(); }
 
 // ---------------------------------------------------------------------------------- ordering
 const L = o => (o ? o[S.lang] || o.en : '');
@@ -279,7 +317,8 @@ function step() {
     const cats = R.menu.filter(c => s.cats.includes(c.cat));
     const chosen = new Map();
     const b = shell(`<p class="muted">${s.need ? 'Choose from the menu.' : 'Choose from the menu, or say no thanks.'} Your sentence is built as you choose.</p>
-      <div class="menucard">${cats.map(c => `<section><h4>${esc(L(c.title))}</h4>${c.items.map(it => `<button class="dish" data-cat="${c.cat}" data-id="${it.id}"><span>${esc(L(it.name))}</span><b>${it.p} ${R.currency}</b></button>`).join('')}</section>`).join('')}</div>
+      <div class="menucard"><header><small>${esc(L(R.tagline || R.name))}</small><h3>${esc(L(R.name))}</h3><em>${esc(L(R.menuTitle))}</em></header>
+        <div class="mcols">${cats.map(c => `<section><h4><span>${esc(L(c.title))}</span></h4>${c.items.map(it => `<button class="dish" data-cat="${c.cat}" data-id="${it.id}" aria-pressed="false"><i class="tick" aria-hidden="true"></i><span class="dn">${esc(L(it.name))}</span><span class="lead" aria-hidden="true"></span><b>${it.p} ${R.currency}</b></button>`).join('')}</section>`).join('')}</div></div>
       <p class="mine" aria-live="polite"></p>
       <div class="foot"><button class="primary" data-send disabled><i data-ic="chat"></i> Order</button>${s.need ? '' : `<button data-none>${esc(L(R.frames.none))}</button>`}</div>`);
     const sentence = () => {
@@ -290,8 +329,8 @@ function step() {
       const d = e.target.closest('[data-id]');
       if (d) {
         const cat = d.dataset.cat, it = R.menu.find(c => c.cat === cat).items.find(x => x.id === d.dataset.id);
-        if (chosen.get(cat)?.id === it.id) { chosen.delete(cat); d.classList.remove('on'); }
-        else { b.querySelectorAll(`[data-cat="${cat}"]`).forEach(x => x.classList.remove('on')); chosen.set(cat, it); d.classList.add('on'); speak(L(it.name)); }
+        if (chosen.get(cat)?.id === it.id) { chosen.delete(cat); d.classList.remove('on'); d.setAttribute('aria-pressed', 'false'); }
+        else { b.querySelectorAll(`[data-cat="${cat}"]`).forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); chosen.set(cat, it); d.classList.add('on'); d.setAttribute('aria-pressed', 'true'); speak(L(it.name)); }
         const t = sentence(); b.querySelector('.mine').textContent = t; b.querySelector('[data-send]').disabled = !t;
       }
       if (e.target.closest('[data-send]')) {

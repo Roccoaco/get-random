@@ -1,6 +1,7 @@
 {
   "about": "The trattoria: its menu and the ordering conversation with the waiter (js/restaurant.js). Every line in en, it, fr, de. 'ord' is how you order the dish (German in the accusative). In 'choice' steps the first option is the right one.",
-  "name": {"en": "Trattoria Sara", "it": "Trattoria da Sara", "fr": "Trattoria Sara", "de": "Trattoria Sara"},
+  "name": {"en": "Sara's Kitchen", "it": "Trattoria da Sara", "fr": "Chez Sara", "de": "Gasthaus Sara"},
+  "tagline": {"en": "Home cooking", "it": "Cucina casalinga", "fr": "Cuisine maison", "de": "Hausmannskost"},
   "menuTitle": {"en": "Menu", "it": "Menù", "fr": "La carte", "de": "Speisekarte"},
   "currency": "€",
   "menu": [
