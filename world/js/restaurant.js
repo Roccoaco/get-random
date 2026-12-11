@@ -1,6 +1,6 @@
 // The trattoria: a real building you walk into, with a waiter who takes your order.
 //
-// Outside: walls, windows, a sign over the door, a flat roof. Inside: a terracotta floor, a bar with
+// Outside: walls, windows, a sign over the door, a pitched tiled roof. Inside: a terracotta floor, a bar with
 // bottles, four laid tables with chairs, a chalkboard menu written in the language you are learning,
 // warm lamps, and Sara, the waiter. When you are inside, the roof lifts off and the walls between you
 // and the camera turn see-through, so you can always see where you are going.
@@ -76,11 +76,54 @@ function build() {
   };
   for (const x of [-5, 0, 5]) { win(x, -hd, Math.PI, 'n'); win(x, hd, 0, 's'); }
   win(hw, -5, Math.PI / 2, 'e'); win(hw, 5, Math.PI / 2, 'e');
-  // roof: a slab with a cornice, lifted off while you are inside
+  // roof: a pitched roof of terracotta tiles (coppi), the ridge running along the street front, with
+  // plaster gables, eaves, a ridge cap and a chimney. It lifts off while you are inside.
   roof = new THREE.Group();
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 1, 0.35, hd * 2 + 1), mat('#a0522d')); slab.position.y = h + 0.18; slab.castShadow = true;
-  const corn = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 1.3, 0.18, hd * 2 + 1.3), mat('#e8d9bd')); corn.position.y = h + 0.02;
-  roof.add(slab, corn); group.add(roof);
+  const tilesTex = tex(256, 256, (c, w, hh) => {
+    c.fillStyle = '#8f3d22'; c.fillRect(0, 0, w, hh);
+    for (let r = 0; r < 8; r++) for (let k = 0; k < 8; k++) {
+      const x = k * 32 + (r % 2 ? 16 : 0), y = r * 32;
+      const g = c.createLinearGradient(x, 0, x + 32, 0);
+      const tone = ['#c4623a', '#b8572f', '#cc6c40', '#b25230'][(r * 3 + k) % 4];
+      g.addColorStop(0, '#7e3119'); g.addColorStop(0.35, tone); g.addColorStop(0.7, tone); g.addColorStop(1, '#7e3119');
+      c.fillStyle = g; c.beginPath(); c.roundRect(x + 1, y, 30, 34, [0, 0, 14, 14]); c.fill();
+    }
+  });
+  const run = hd + 0.8, rise = 2.9, len = Math.hypot(run, rise), ang = Math.atan2(rise, run), over = hw * 2 + 1.4;
+  const tileTex = (rx, ry) => { const t2 = tilesTex.clone(); t2.wrapS = t2.wrapT = THREE.RepeatWrapping; t2.repeat.set(rx, ry); t2.needsUpdate = true; return t2; };
+  const tileMat = new THREE.MeshStandardMaterial({ map: tileTex(over / 1.1, len / 1.1), roughness: 0.8 });
+  const under = mat('#6b4a33');
+  for (const sgn of [-1, 1]) {      // north (-z) and south (+z) slopes
+    const slope = new THREE.Mesh(new THREE.BoxGeometry(over, 0.16, len), [under, under, tileMat, under, under, under]);
+    slope.position.set(0, h + 0.3 + rise / 2, sgn * run / 2); slope.rotation.x = sgn * ang;
+    slope.castShadow = slope.receiveShadow = true; roof.add(slope);
+    // gutter along the eaves
+    const gut = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, over, 10), mat('#7a5a3a', { metalness: 0.4 }));
+    gut.rotation.z = Math.PI / 2; gut.position.set(0, h + 0.22, sgn * (run + 0.05)); roof.add(gut);
+  }
+  // ridge cap of round tiles
+  const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, over + 0.1, 12), mat('#a94a28'));
+  ridge.rotation.z = Math.PI / 2; ridge.position.set(0, h + 0.36 + rise, 0); ridge.castShadow = true; roof.add(ridge);
+  // plaster gables on the street front (+x) and the back (-x), with a round vent window
+  const ge = hd + t / 2, gy = 0.3 + rise * (run - ge) / run;     // the gable meets the underside of the tiles
+  const gShape = new THREE.Shape([new THREE.Vector2(-ge, 0), new THREE.Vector2(ge, 0), new THREE.Vector2(ge, gy), new THREE.Vector2(0, 0.3 + rise), new THREE.Vector2(-ge, gy)]);
+  const gGeo = new THREE.ExtrudeGeometry(gShape, { depth: t, bevelEnabled: false });
+  for (const sx of [-1, 1]) {
+    const gab = new THREE.Mesh(gGeo, plaster()); gab.rotation.y = Math.PI / 2;
+    gab.position.set(sx * hw - t / 2, h, 0); gab.castShadow = true; roof.add(gab);
+    const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, t + 0.06, 20), mat('#3a2a20'));
+    vent.rotation.z = Math.PI / 2; vent.position.set(sx * hw, h + 1.0, 0); roof.add(vent);
+  }
+  // cornice under the eaves, all round
+  const corn = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 0.5, 0.22, hd * 2 + 0.5), mat('#e8d9bd')); corn.position.y = h + 0.05;
+  roof.add(corn);
+  // chimney on the north slope, behind the kitchen
+  const chim = new THREE.Group(); chim.position.set(-hw + 3, 0, -run * 0.45);
+  const stack = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.2, 0.9), plaster()); stack.position.y = h + rise * 0.55 + 1.0; stack.castShadow = true;
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.16, 1.15), mat('#a94a28')); cap.position.y = stack.position.y + 1.15;
+  const cap2 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.25, 0.7), mat('#8f3d22')); cap2.position.y = cap.position.y + 0.25;
+  chim.add(stack, cap, cap2); roof.add(chim);
+  group.add(roof);
   // sign over the door
   const sign = tex(512, 128, (c, w, hh) => {
     c.fillStyle = '#2f6b46'; c.fillRect(0, 0, w, hh); c.strokeStyle = '#f2c94c'; c.lineWidth = 8; c.strokeRect(8, 8, w - 16, hh - 16);

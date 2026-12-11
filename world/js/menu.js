@@ -18,8 +18,8 @@ const ITEMS = [
 export const HIDDEN = [
   { p: 'play', model: 'compass', label: 'Play', where: 'riddles and listening are above; the rest are in the world' },
   { p: 'culture', model: 'masks', label: 'Culture', where: 'the poster column in the city centre' },
-  { p: 'atlas', model: 'globe', label: 'Atlas', where: 'the globe at the school' },
-  { p: 'explore', model: 'planet', label: 'Explore', where: 'the telescope on the hill' },
+  { p: 'atlas', model: 'globe', label: 'Atlas', where: '' },
+  { p: 'explore', model: 'planet', label: 'Explore', where: '' },
   { p: 'map', model: 'map', label: 'Curriculum', where: 'the noticeboards' },
   { p: 'travel', model: 'building', label: 'Train to Milano Centrale', where: 'the train at the station' },
 ];

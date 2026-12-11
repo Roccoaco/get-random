@@ -1,6 +1,4 @@
 // Things in the world that open the bigger features, now that the menu keeps only the essentials:
-//   the globe at the school          → Atlas
-//   the telescope on the hill        → Explore (the planet and the cities)
 //   the train at the station         → the trip to Milano Centrale (from the train's own card, main.js)
 //   the recipe book at the market    → recipe quests
 //   the lantern in the forest        → Lost! (find a place in the fog)
@@ -17,8 +15,10 @@ const items = [];
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
 
 const DEF = [
-  { id: 'atlas', zone: 'school', icon: 'globe', name: { en: 'the globe', it: 'il mappamondo', fr: 'le globe', de: 'der Globus' }, act: 'Open the Atlas', build: globe },
-  { id: 'explore', zone: 'hill', icon: 'telescope', name: { en: 'the telescope', it: 'il cannocchiale', fr: 'la longue-vue', de: 'das Fernrohr' }, act: 'Look at the planet and its cities', build: telescope },
+  // The globe (Atlas) and the telescope (Explore) were taken out of the world: those features stay
+  // in the code, but nothing in the village opens them for now.
+  // { id: 'atlas', zone: 'school', icon: 'globe', name: { en: 'the globe', it: 'il mappamondo', fr: 'le globe', de: 'der Globus' }, act: 'Open the Atlas', build: globe },
+  // { id: 'explore', zone: 'hill', icon: 'telescope', name: { en: 'the telescope', it: 'il cannocchiale', fr: 'la longue-vue', de: 'das Fernrohr' }, act: 'Look at the planet and its cities', build: telescope },
   { id: 'recipes', zone: 'market', icon: 'pot', name: { en: 'the recipe book', it: 'il ricettario', fr: 'le livre de recettes', de: 'das Kochbuch' }, act: 'Choose a recipe', build: lectern },
   { id: 'lost', zone: 'forest', icon: 'cloud', name: { en: 'the lantern', it: 'la lanterna', fr: 'la lanterne', de: 'die Laterne' }, act: 'Play Lost! in the fog', build: lantern },
   { id: 'sketch', zone: 'museum', icon: 'pencil', name: { en: 'the easel', it: 'il cavalletto', fr: 'le chevalet', de: 'die Staffelei' }, act: 'Sketch a model', build: easel },
