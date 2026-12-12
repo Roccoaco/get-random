@@ -22,6 +22,8 @@ const DEF = [
   { id: 'recipes', zone: 'market', icon: 'pot', name: { en: 'the recipe book', it: 'il ricettario', fr: 'le livre de recettes', de: 'das Kochbuch' }, act: 'Choose a recipe', build: lectern },
   { id: 'lost', zone: 'forest', icon: 'cloud', name: { en: 'the lantern', it: 'la lanterna', fr: 'la lanterne', de: 'die Laterne' }, act: 'Play Lost! in the fog', build: lantern },
   { id: 'sketch', zone: 'museum', icon: 'pencil', name: { en: 'the easel', it: 'il cavalletto', fr: 'le chevalet', de: 'die Staffelei' }, act: 'Sketch a model', build: easel },
+  { id: 'shop', zone: 'city', icon: 'shirt', r: 2.2, name: { en: 'the clothes shop', it: 'il negozio di vestiti', fr: 'la boutique de vêtements', de: 'das Kleidergeschäft' }, act: 'Go shopping', build: boutique },
+  { id: 'salon', zone: 'supermarket', icon: 'sparkle', r: 2.2, name: { en: 'the beauty salon', it: 'il salone di bellezza', fr: 'le salon de beauté', de: 'der Schönheitssalon' }, act: 'Change your look', build: salon },
   { id: 'culture', zone: 'city', icon: 'culture', name: { en: 'the poster column', it: 'la colonna dei manifesti', fr: 'la colonne Morris', de: 'die Litfaßsäule' }, act: 'Cultural challenges', build: column },
 ];
 
@@ -95,6 +97,53 @@ function column() {
   return g;
 }
 
+
+// a small open shopfront: floor, back and side walls, a striped awning; the open side faces +z
+function kiosk(stripe) {
+  const g = new THREE.Group();
+  const wall = M('#efe2c8'), trim = M('#2f4356');
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(4, 0.16, 3), M('#cfc6b4')); floor.position.y = 0.08; g.add(floor);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(4, 2.8, 0.16), wall); back.position.set(0, 1.5, -1.42); g.add(back);
+  for (const s of [-1, 1]) { const side = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.8, 3), wall); side.position.set(s * 1.92, 1.5, 0); g.add(side); }
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.14, 3.3), trim); roof.position.set(0, 2.97, 0); g.add(roof);
+  const tex = canvasTex(256, 64, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#fbf4e2' : stripe; c.fillRect(i * 32, 0, 32, h); } c.fillStyle = stripe; for (let i = 0; i < 8; i++) { c.beginPath(); c.arc(i * 32 + 16, h, 16, Math.PI, 0); c.fill(); } });
+  const aw = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.06, 1.1), [M('#ddd'), M('#ddd'), new THREE.MeshStandardMaterial({ map: tex }), M('#ddd'), M('#ddd'), M('#ddd')]);
+  aw.position.set(0, 2.75, 1.95); aw.rotation.x = 0.35; g.add(aw);
+  return g;
+}
+function boutique() {
+  const g = kiosk('#c2477a');
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.4, 8), M('#b8b8b8', { metalness: 0.6 })); rail.rotation.z = Math.PI / 2; rail.position.set(-0.3, 2, -1.05); g.add(rail);
+  const cols = ['#d23b33', '#2f63c4', '#f2c94c', '#3a9a52', '#7d4fc0', '#22252b'];
+  cols.forEach((c, i) => { const sh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.55, 0.06), M(c)); sh.position.set(-1.35 + i * 0.42, 1.68, -1.05); g.add(sh); });
+  // a mannequin in a dress, and a pile of folded jumpers on a table
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.42, 1.1, 14), M('#e98bb6')); body.position.set(1.15, 0.85, 0.2); g.add(body);
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.5, 12), M('#e98bb6')); torso.position.set(1.15, 1.6, 0.2); g.add(torso);
+  const hd = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), M('#e8e2d6')); hd.position.set(1.15, 2.0, 0.2); g.add(hd);
+  const table = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.7, 0.7), M('#6b4226')); table.position.set(-0.8, 0.5, 0.2); g.add(table);
+  ['#2f63c4', '#f4f1ea', '#d23b33'].forEach((c, i) => { const f = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.42), M(c)); f.position.set(-0.8, 0.9 + i * 0.1, 0.2); g.add(f); });
+  const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.6, 0.7), M('#cfe8f5', { metalness: 0.5, roughness: 0.15 })); mirror.position.set(1.8, 1.3, -0.6); g.add(mirror);
+  return g;
+}
+function salon() {
+  const g = kiosk('#3e8fc2');
+  const mirror = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.2, 0.05), M('#cfe8f5', { metalness: 0.5, roughness: 0.15 })); mirror.position.set(-0.4, 1.7, -1.3); g.add(mirror);
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.35, 0.04), M('#f2c94c')); frame.position.set(-0.4, 1.7, -1.33); g.add(frame);
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.3), M('#6b4226')); shelf.position.set(-0.4, 1.0, -1.18); g.add(shelf);
+  ['#e98bb6', '#3e8fc2', '#f2c94c', '#3a9a52', '#7d4fc0'].forEach((c, i) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.26, 10), M(c, { roughness: 0.3 })); b.position.set(-1.0 + i * 0.3, 1.16, -1.18); g.add(b); });
+  // the chair
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.18, 0.7), M('#a54e2e')); seat.position.set(-0.4, 0.75, -0.4); g.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.8, 0.14), M('#a54e2e')); back.position.set(-0.4, 1.2, -0.72); g.add(back);
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.3, 0.6, 12), M('#b8b8b8', { metalness: 0.6 })); foot.position.set(-0.4, 0.4, -0.4); g.add(foot);
+  // the striped pole by the entrance
+  const stripes = canvasTex(64, 256, (c, w, h) => { c.fillStyle = '#fbf4e2'; c.fillRect(0, 0, w, h); for (let i = -4; i < 12; i++) { c.fillStyle = i % 2 ? '#d23b33' : '#2f63c4'; c.beginPath(); c.moveTo(0, i * 32); c.lineTo(w, i * 32 - 32); c.lineTo(w, i * 32 - 16); c.lineTo(0, i * 32 + 16); c.fill(); } });
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.4, 16), new THREE.MeshStandardMaterial({ map: stripes })); pole.position.set(1.55, 1.6, 1.55); g.add(pole);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), M('#f2c94c')); cap.position.set(1.55, 2.35, 1.55); g.add(cap);
+  const dryer = new THREE.Mesh(new THREE.SphereGeometry(0.35, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), M('#e8e2d6')); dryer.rotation.x = Math.PI; dryer.position.set(1.0, 1.75, -0.7); g.add(dryer);
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.75, 8), M('#b8b8b8', { metalness: 0.6 })); arm.position.set(1.35, 0.9, -0.95); g.add(arm);
+  return g;
+}
+
 function marker(icon) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 128;
   const c = cv.getContext('2d');
@@ -109,12 +158,12 @@ function marker(icon) {
   return sp;
 }
 
-function spot(z, salt) {
+function spot(z, salt, r = 1.5) {
   let h = 7; for (const ch of z.id + salt) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
   for (let k = 0; k < 80; k++) {
     const a = ((h % 360) + k * 53) * Math.PI / 180, r = z.radius * (0.25 + ((h >> 4) % 25 + k * 9) % 45 / 100);
     const x = z.center[0] + Math.cos(a) * r, zz = z.center[1] + Math.sin(a) * r;
-    if (!api.blocked(x, zz) && !api.blocked(x + 1.5, zz) && !api.blocked(x, zz + 1.5) && api.roadDist(x, zz) > 4.5) return [x, zz];
+    if (!api.blocked(x, zz) && [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, -r]].every(([a, b]) => !api.blocked(x + a, zz + b)) && api.roadDist(x, zz) > 3 + r * 1.2) return [x, zz];
   }
   return [z.center[0] - 4, z.center[1] - 4];
 }
@@ -123,7 +172,7 @@ export function init(a) {
   api = a;
   for (const d of DEF) {
     const z = api.world.zones.find(x => x.id === d.zone); if (!z) continue;
-    const [x, zz] = spot(z, d.id);
+    const [x, zz] = spot(z, d.id, d.r || 1.5);
     const g = d.build();
     g.position.set(x, api.groundAt(x, zz), zz);
     g.rotation.y = Math.atan2(z.center[0] - x, z.center[1] - zz);
@@ -132,7 +181,10 @@ export function init(a) {
     const mk = marker(d.icon); mk.position.y = box.max.y - g.position.y + 0.8; g.add(mk);
     g.traverse(m => { m.userData.portal = d.id; });
     api.scene.add(g);
-    api.collider(x, zz, 0.7);
+    if (d.r) {      // a shopfront: its three walls block, the open front lets you step in
+      const ry = g.rotation.y, c = Math.cos(ry), sn = Math.sin(ry), loc = (lx, lz) => [x + lx * c + lz * sn, zz - lx * sn + lz * c];
+      for (const [lx, lz] of [[-1.4, -1.4], [0, -1.4], [1.4, -1.4], [-1.9, -0.5], [-1.9, 0.8], [1.9, -0.5], [1.9, 0.8]]) api.collider(...loc(lx, lz), 0.55);
+    } else api.collider(x, zz, 0.7);
     items.push({ d, g, mk, top: box.max.y });
   }
 }

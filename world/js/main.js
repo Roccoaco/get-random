@@ -19,6 +19,8 @@ import * as BAG from './backpack.js';
 import * as WC from './wordcard.js';
 import * as PORT from './portals.js';
 import * as RESTO from './restaurant.js';
+import * as AV from './avatar.js';
+import * as SHOP from './shop.js';
 
 const $ = s => document.querySelector(s);
 const base = new URL('.', import.meta.url).href.replace(/js\/$/, '');
@@ -165,15 +167,8 @@ function groundAt(x, z) {
 
 // ---------------------------------------------------------------- explorer
 const hero = new THREE.Group();
-const scarfMat = new THREE.MeshLambertMaterial({ color: langColor(S.lang) });
-const skin = new THREE.MeshLambertMaterial({ color: '#d9a77c' });
-const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 1.1, 12), new THREE.MeshLambertMaterial({ color: '#f4efe4' }));
-body.position.y = 0.95;
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), skin); head.position.y = 1.75;
-const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.08, 8, 16), scarfMat); scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.5;
-const pack = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, 0.22), scarfMat); pack.position.set(0, 1.05, -0.35);
-const legs = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.3), new THREE.MeshLambertMaterial({ color: '#3d4a5c' })); legs.position.y = 0.22;
-[body, head, scarf, pack, legs].forEach(m => { m.castShadow = true; hero.add(m); });
+AV.setScarf(langColor(S.lang));
+AV.build(hero, S.look || AV.DEFAULT_LOOK);          // the character the learner dresses in the shop (js/avatar.js)
 scene.add(hero);
 const P = { x: world.spawn[0], z: world.spawn[1], y: 0, yaw: Math.PI, camYaw: 0, camPitch: 0.38, dist: 11, vy: 0 };
 if (S.at && S.region !== 'milan' && !blocked(S.at[0], S.at[1])) { P.x = S.at[0]; P.z = S.at[1]; P.camYaw = S.at[2] || 0; }   // back where you left off
@@ -245,8 +240,8 @@ function updateHero(dt) {
   }
   const g = groundAt(P.x, P.z);
   P.y += (Math.max(g, T.water - 0.9) - P.y) * Math.min(1, dt * 12);
-  hero.position.set(P.x, P.y, P.z);
-  legs.scale.y = m > 0.05 ? 1 + Math.sin(performance.now() / 90) * 0.12 : 1;
+  const bob = m > 0.05 ? Math.abs(Math.sin(performance.now() / 110)) * 0.07 : 0;   // a little step while walking
+  hero.position.set(P.x, P.y + bob, P.z);
 }
 
 function updateCamera() {
@@ -429,7 +424,7 @@ export function setLang(l) {
   wipe.style.setProperty('--c', langColor(l));
   wipe.innerHTML = `<div><b>${l.toUpperCase()}</b><span>${esc(langMeta(l).name)}</span><small>${W.books[l] ? esc(W.books[l].title) : 'English bridge: Italian and French side by side'}</small></div>`;
   wipe.classList.remove('go'); void wipe.offsetWidth; wipe.classList.add('go');
-  scarfMat.color.set(langColor(l));
+  AV.setScarf(langColor(l));
   renderRail(); relabel(); paintSigns(); zoneBanner(true); RESTO.onLang(); A.onLang(from, l); M.onLang(from, l); C.onLang(from, l); AT.onLang(from, l);
   document.documentElement.lang = l;
 }
@@ -596,19 +591,25 @@ export const api = {
   blocked, roadDist: (x, z) => roadDist(x, z, T),
   collider: (x, z, r) => colliders.push([x, z, r]),
   register: (group, vid, pos) => register(group, vid, pos),
-  bag: tab => BAG.open(tab), order: () => RESTO.order(), refresh: () => zoneBanner(true),
+  bag: tab => BAG.open(tab), order: () => RESTO.order(), refresh: () => {
+    zoneBanner(true);
+    // the first time there are points to spend, say where (once)
+    if (!S.shopHint && S.points >= 20) { S.shopHint = 1; save(); toast(`You have ${S.points} points! Spend them on clothes at the shop in the city centre, or on a new look at the beauty salon by the supermarket.`); }
+  },
+  applyLook() { AV.build(hero, S.look); },
   portal(id) {
     usePortal(id);
     if (id === 'atlas' || id === 'explore' || id === 'culture') { if (id !== 'atlas') AT.close(); if (id !== 'explore') EX.close(); document.querySelector(`#tools [data-p="${id}"]`)?.click(); }
     if (id === 'recipes') A.recipesPanel();
     if (id === 'lost') A.startLost();
     if (id === 'sketch') A.sketchModel();
+    if (id === 'shop' || id === 'salon') SHOP.open(id);
     zoneBanner(true);
   },
 };
 A.init(api); M.init(api); C.init(api); AT.init(api); MI.init(api); EX.init(api); CTRL.init();
 await RESTO.init(api);            // before the chests and portals: they stand on its floor and around it
-await CH.init(api); BAG.init(api); PORT.init(api);
+await CH.init(api); BAG.init(api); PORT.init(api); await SHOP.init(api); api.applyLook();
 BAG.addChest('restaurant', ...RESTO.chestSpot(), -Math.PI / 2);
 MENU.init({
   go: p => {

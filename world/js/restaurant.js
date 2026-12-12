@@ -9,6 +9,7 @@
 // to say or by choosing dishes from the menu (your sentence is built from them), and, where the
 // browser can listen, you can say your line aloud and see what it heard. At the end the dishes arrive
 // on your table and Sara tells you the bill, which you have to understand by ear.
+import { dishPic } from './dishes.js';
 import * as THREE from '../vendor/three.bundle.js';
 import { S, W, save, langColor, speak, toast, esc, announce, close as near } from './state.js';
 import { buildKit } from './kits.js';
@@ -318,7 +319,7 @@ function step() {
     const chosen = new Map();
     const b = shell(`<p class="muted">${s.need ? 'Choose from the menu.' : 'Choose from the menu, or say no thanks.'} Your sentence is built as you choose.</p>
       <div class="menucard"><header><small>${esc(L(R.tagline || R.name))}</small><h3>${esc(L(R.name))}</h3><em>${esc(L(R.menuTitle))}</em></header>
-        <div class="mcols">${cats.map(c => `<section><h4><span>${esc(L(c.title))}</span></h4>${c.items.map(it => `<button class="dish" data-cat="${c.cat}" data-id="${it.id}" aria-pressed="false"><i class="tick" aria-hidden="true"></i><span class="dn">${esc(L(it.name))}</span><span class="lead" aria-hidden="true"></span><b>${it.p} ${R.currency}</b></button>`).join('')}</section>`).join('')}</div></div>
+        <div class="mcols">${cats.map(c => `<section><h4><span>${esc(L(c.title))}</span></h4>${c.items.map(it => `<button class="dish" data-cat="${c.cat}" data-id="${it.id}" aria-pressed="false"><i class="tick" aria-hidden="true"></i><span class="pic">${dishPic(it.id, 44)}</span><span class="dn">${esc(L(it.name))}</span><span class="lead" aria-hidden="true"></span><b>${it.p} ${R.currency}</b></button>`).join('')}</section>`).join('')}</div></div>
       <p class="mine" aria-live="polite"></p>
       <div class="foot"><button class="primary" data-send disabled><i data-ic="chat"></i> Order</button>${s.need ? '' : `<button data-none>${esc(L(R.frames.none))}</button>`}</div>`);
     const sentence = () => {
